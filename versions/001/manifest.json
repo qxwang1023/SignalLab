@@ -1,0 +1,35 @@
+{
+  "version": "001",
+  "createdAt": "2026-12-22T22:46:59+08:00",
+  "summary": "Round 1 minimal runnable core, 13/13 Chrome V8 JS tests, Python parity, smoke baseline runs/001",
+  "fileCount": 20,
+  "bundleSha256": "b45139d4e21325dee81c63c884f5dc77152fc1e32650fa08590267c1b631b550",
+  "runsIndex": {
+    "runs/001/results.json": {
+      "bytes": 142281,
+      "sha256": "d22ebf356c38f70d1df6eed3f54835a196d08ec10a5cb9540d78dd0b3f426cce"
+    }
+  },
+  "files": {
+    "configs/ablation.json": "45cbe811dbfcf635cae92b43f1911d719db35e2abe602798b103c14c081e1acd",
+    "configs/ablation_lr.json": "7101b4b24188888b0679df3c0ba1988844d40a15ab2bac8d521a446ed60a643b",
+    "configs/baseline.json": "3e92a14e8fd7d4d1b10f7eb8cfeee255358f71f7516f453401575146fa098d46",
+    "experiment.cjs": "705e62049dd1edba845676acd49afaf3b10d1482910c8cad820367fa8e24469f",
+    "experiment.py": "7cf2a71bcb36d880ecb93aaca6b7ed891e228d98b4cd347d7d08d2ad1c744cd3",
+    "scripts/run_browser_tests.py": "26aa2303a667c9e980e89741f1cfe7cc196ea8c3d3da53f64a470039e19dfa8e",
+    "scripts/save_version.py": "cae65f9855e81af551b8cd351eac2ee6792283740b904e3a1aa9938a10654b3d",
+    "scripts/signallab_py.py": "c13cb111a65f6c9407b196ea0d65551e5416b3044c3863faf1fb16d926237a6f",
+    "src/core/index.js": "199f5de50bf50a928a50fd05d6e54a367b36fdbd6fecf463d16ec35b12b3d76a",
+    "src/core/metrics.js": "59a281424e8715569999760142863b0a5d498a78444f2f92317d8c83b21bfe02",
+    "src/core/policy.js": "e1238e7705a2a6b110c67ca9ba83b7f396ff5566752b406253b85073cfaf56cc",
+    "src/core/population.js": "a7d738555a386d735aee8cd6ea73e92bfa816aa710d6109321f1ac812fde684e",
+    "src/core/prng.js": "1dea07a70f57b2eae6ff1ef798804216ba714d9695c02c3906b5ad0b27d0dd58",
+    "src/core/serialization.js": "9de9d1d0bfed23f1bbe68030f92f24c92a3f31846b3d333090ee5ede2dcc4f8b",
+    "src/core/trainer.js": "442d29f20ce702b748a670f9a00b090f0a855e4e2ec88ec148b51202ebe90ba0",
+    "src/core/world.js": "62f757740b68896d3e804a3d4e4f4725a9fad53b39d1f2b919765f9125a3ebeb",
+    "tests/browser-tests.html": "0653f749e9fcde5903ef4b01c52c67df50127a766da11d2f6bc30121a34f91a1",
+    "tests/core.test.cjs": "924fb0d768553fd5ebd301db7c8e8bf5bee080796501aa73e1708b2ee4d50f61",
+    "tests/suite.js": "c08ba58ad9b7872ed62457d06b6b3e0106972380c41c7408025613aac43a91a4",
+    "tests/test_core.py": "3c15129a29c2a9eb58143befdc5ef8974e6d7b8b59ebb4731fe5fd1cc5f6a688"
+  }
+}

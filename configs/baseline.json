@@ -1,0 +1,26 @@
+{
+  "methodName": "vanilla_baseline",
+  "description": "Round 1 vanilla REINFORCE baseline with prior-batch sliding mean baseline and no entropy regularization",
+  "episodesPerTeam": 12000,
+  "readaptEpisodes": 2000,
+  "readaptCheckpoints": [0, 50, 200, 1000, 2000],
+  "trainCheckpoints": [0, 200, 500, 1000, 2000, 4000, 8000, 12000],
+  "mcEvalEpisodes": 2000,
+  "KList": [2, 4, 8],
+  "numSeedPairs": 2,
+  "baseSeedA": 1001,
+  "baseSeedB": 2001,
+  "trainer": {
+    "lr": 0.35,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.0,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 10000,
+    "marginalEntropyStart": 0.0,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 10000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

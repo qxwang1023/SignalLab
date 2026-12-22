@@ -1,0 +1,28 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+*.bak
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local runtime scratch & stop signal
+STOP_REQUESTED
+*.log
+.tmp/
+scratch/
+
+# Node (zero runtime dependencies)
+node_modules/
+
+# Internal prompt and overnight workflow logs (kept locally, excluded from public git publishing)
+04_SignalLab.md
+NIGHT.md
+STATE.json
+QUEUE.md
+MORNING.md
+reports/qa_mobile_390x844.png

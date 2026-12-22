@@ -1,0 +1,24 @@
+{
+  "methodName": "reinforce_lr8_cond15_marg25_pop_probe",
+  "description": "Fast 2-group probe of Fixed vs Rotating 3x3 community at K=4,8 with 15000 episodes/agent to check community convention alignment before full 12-group run.",
+  "KList": [4, 8],
+  "modes": ["fixed", "rotating"],
+  "N": 3,
+  "degree": 2,
+  "episodesPerAgent": 15000,
+  "numGroups": 2,
+  "baseSeed": 5001,
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

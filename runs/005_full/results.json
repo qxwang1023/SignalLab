@@ -1,0 +1,1353 @@
+{
+  "codeVersion": "v1.0",
+  "createdAt": "2026-12-22T23:07:31+08:00",
+  "updatedAt": "2026-12-22T23:12:37+08:00",
+  "records": {
+    "population|fixed|v1.0|9d03d95ac019|K4|group0": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 0,
+      "seedPop1": 5002,
+      "seedPop2": 5003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.7948,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49790237486291355,
+        "heldOutWithin": 0.17648010592141605,
+        "crossPopulation": 0.1269878018425552,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.17708333333333331,
+          "crossPopulation": 0.125
+        },
+        "withinGeneralizationGap": 0.3214222689414975,
+        "heldOutOverCrossGain": 0.04949230407886085
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group1": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 1,
+      "seedPop1": 5102,
+      "seedPop2": 5103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.8987,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4981127887428937,
+        "heldOutWithin": 0.17952480758187156,
+        "crossPopulation": 0.05734787016745882,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.17708333333333331,
+          "crossPopulation": 0.05555555555555555
+        },
+        "withinGeneralizationGap": 0.31858798116102216,
+        "heldOutOverCrossGain": 0.12217693741441274
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group2": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 2,
+      "seedPop1": 5202,
+      "seedPop2": 5203,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.6389,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4978920923676854,
+        "heldOutWithin": 0.1322507928434133,
+        "crossPopulation": 0.11105084421890472,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.13541666666666669,
+          "crossPopulation": 0.1111111111111111
+        },
+        "withinGeneralizationGap": 0.3656412995242721,
+        "heldOutOverCrossGain": 0.021199948624508566
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group3": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 3,
+      "seedPop1": 5302,
+      "seedPop2": 5303,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.5569,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49781173930003236,
+        "heldOutWithin": 0.10728558353283424,
+        "crossPopulation": 0.1520710780164899,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.11458333333333334,
+          "crossPopulation": 0.1597222222222222
+        },
+        "withinGeneralizationGap": 0.3905261557671981,
+        "heldOutOverCrossGain": -0.04478549448365565
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group4": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 4,
+      "seedPop1": 5402,
+      "seedPop2": 5403,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.2104,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4979392640863104,
+        "heldOutWithin": 0.18371285931159717,
+        "crossPopulation": 0.21939050395568735,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.17708333333333334,
+          "crossPopulation": 0.2222222222222222
+        },
+        "withinGeneralizationGap": 0.3142264047747132,
+        "heldOutOverCrossGain": -0.03567764464409018
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group5": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 5,
+      "seedPop1": 5502,
+      "seedPop2": 5503,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 5.6431,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.497938045060789,
+        "heldOutWithin": 0.17733672529885913,
+        "crossPopulation": 0.09797152186267448,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.17708333333333331,
+          "crossPopulation": 0.09027777777777778
+        },
+        "withinGeneralizationGap": 0.32060131976192985,
+        "heldOutOverCrossGain": 0.07936520343618465
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group6": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 6,
+      "seedPop1": 5602,
+      "seedPop2": 5603,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 4.0379,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4981302134894928,
+        "heldOutWithin": 0.12680112993140943,
+        "crossPopulation": 0.11022343685165101,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.14583333333333334,
+          "crossPopulation": 0.10416666666666667
+        },
+        "withinGeneralizationGap": 0.37132908355808336,
+        "heldOutOverCrossGain": 0.016577693079758427
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group7": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 7,
+      "seedPop1": 5702,
+      "seedPop2": 5703,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 7.9913,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4978323857270753,
+        "heldOutWithin": 0.06840487866846387,
+        "crossPopulation": 0.13440160933885442,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.07291666666666666,
+          "crossPopulation": 0.14583333333333334
+        },
+        "withinGeneralizationGap": 0.42942750705861144,
+        "heldOutOverCrossGain": -0.06599673067039055
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group8": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 8,
+      "seedPop1": 5802,
+      "seedPop2": 5803,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 6.603,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4979963968149603,
+        "heldOutWithin": 0.1489805025678472,
+        "crossPopulation": 0.16526911987247228,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.14583333333333331,
+          "crossPopulation": 0.1597222222222222
+        },
+        "withinGeneralizationGap": 0.3490158942471131,
+        "heldOutOverCrossGain": -0.01628861730462508
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group9": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 9,
+      "seedPop1": 5902,
+      "seedPop2": 5903,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 10.3164,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4978796166004812,
+        "heldOutWithin": 0.16829935322112297,
+        "crossPopulation": 0.10231436224364643,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.16666666666666669,
+          "crossPopulation": 0.1111111111111111
+        },
+        "withinGeneralizationGap": 0.3295802633793582,
+        "heldOutOverCrossGain": 0.06598499097747654
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group10": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 10,
+      "seedPop1": 6002,
+      "seedPop2": 6003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 4.4494,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49801691428109474,
+        "heldOutWithin": 0.08585407554025769,
+        "crossPopulation": 0.08514003717693361,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.09375,
+          "crossPopulation": 0.0763888888888889
+        },
+        "withinGeneralizationGap": 0.41216283874083703,
+        "heldOutOverCrossGain": 0.0007140383633240793
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K4|group11": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 4,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 11,
+      "seedPop1": 6102,
+      "seedPop2": 6103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 7.0769,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4980116245367788,
+        "heldOutWithin": 0.08439015621131649,
+        "crossPopulation": 0.05977631156907805,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.08333333333333334,
+          "crossPopulation": 0.04861111111111111
+        },
+        "withinGeneralizationGap": 0.4136214683254623,
+        "heldOutOverCrossGain": 0.02461384464223844
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group0": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 0,
+      "seedPop1": 5002,
+      "seedPop2": 5003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.538,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.497684261905302,
+        "heldOutWithin": 0.491748124012953,
+        "crossPopulation": 0.03554376107578982,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.034722222222222224
+        },
+        "withinGeneralizationGap": 0.005936137892349036,
+        "heldOutOverCrossGain": 0.45620436293716315
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group1": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 1,
+      "seedPop1": 5102,
+      "seedPop2": 5103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.9754,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49791768891626115,
+        "heldOutWithin": 0.4978546319593928,
+        "crossPopulation": 0.09703508951587865,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.08333333333333333
+        },
+        "withinGeneralizationGap": 6.30569568683681e-05,
+        "heldOutOverCrossGain": 0.40081954244351414
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group2": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 2,
+      "seedPop1": 5202,
+      "seedPop2": 5203,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.3645,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4976699937509001,
+        "heldOutWithin": 0.46904783589664456,
+        "crossPopulation": 0.06844925213083272,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.47916666666666663,
+          "crossPopulation": 0.06944444444444445
+        },
+        "withinGeneralizationGap": 0.028622157854255537,
+        "heldOutOverCrossGain": 0.4005985837658118
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group3": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 3,
+      "seedPop1": 5302,
+      "seedPop2": 5303,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.3035,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4978805437585292,
+        "heldOutWithin": 0.49768724570054906,
+        "crossPopulation": 0.05492227763219001,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.04861111111111111
+        },
+        "withinGeneralizationGap": 0.0001932980579801291,
+        "heldOutOverCrossGain": 0.4427649680683591
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group4": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 4,
+      "seedPop1": 5402,
+      "seedPop2": 5403,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.7132,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49790065928823213,
+        "heldOutWithin": 0.4777812752060142,
+        "crossPopulation": 0.10746634880493938,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.47916666666666663,
+          "crossPopulation": 0.10416666666666667
+        },
+        "withinGeneralizationGap": 0.020119384082217917,
+        "heldOutOverCrossGain": 0.37031492640107483
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group5": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 5,
+      "seedPop1": 5502,
+      "seedPop2": 5503,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.6134,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49794560398627985,
+        "heldOutWithin": 0.4979501450126571,
+        "crossPopulation": 0.047638198261509036,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.041666666666666664
+        },
+        "withinGeneralizationGap": -4.541026377258284e-06,
+        "heldOutOverCrossGain": 0.45031194675114805
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group6": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 6,
+      "seedPop1": 5602,
+      "seedPop2": 5603,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.6174,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49799500363185223,
+        "heldOutWithin": 0.4931504170546934,
+        "crossPopulation": 0.09890985682944292,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.10416666666666667
+        },
+        "withinGeneralizationGap": 0.004844586577158805,
+        "heldOutOverCrossGain": 0.3942405602252505
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group7": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 7,
+      "seedPop1": 5702,
+      "seedPop2": 5703,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 4.8799,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49762623063042033,
+        "heldOutWithin": 0.4769429475982634,
+        "crossPopulation": 0.2587216302352653,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.47916666666666663,
+          "crossPopulation": 0.2708333333333333
+        },
+        "withinGeneralizationGap": 0.02068328303215694,
+        "heldOutOverCrossGain": 0.2182213173629981
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group8": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 8,
+      "seedPop1": 5802,
+      "seedPop2": 5803,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.5583,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4976337362560055,
+        "heldOutWithin": 0.46323716635221157,
+        "crossPopulation": 0.11861114865813456,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.4583333333333333,
+          "crossPopulation": 0.11805555555555555
+        },
+        "withinGeneralizationGap": 0.03439656990379392,
+        "heldOutOverCrossGain": 0.344626017694077
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group9": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 9,
+      "seedPop1": 5902,
+      "seedPop2": 5903,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.3031,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49767139820741546,
+        "heldOutWithin": 0.4973187419727805,
+        "crossPopulation": 0.3040346381959738,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.3055555555555556
+        },
+        "withinGeneralizationGap": 0.00035265623463498486,
+        "heldOutOverCrossGain": 0.19328410377680666
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group10": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 10,
+      "seedPop1": 6002,
+      "seedPop2": 6003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 1.1701,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.49798506940187165,
+        "heldOutWithin": 0.4978653501759298,
+        "crossPopulation": 0.1500961549964437,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.14583333333333334
+        },
+        "withinGeneralizationGap": 0.00011971922594183892,
+        "heldOutOverCrossGain": 0.3477691951794861
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K4|group11": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 4,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 11,
+      "seedPop1": 6102,
+      "seedPop2": 6103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.0014,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.4978201031449215,
+        "heldOutWithin": 0.49754000987972063,
+        "crossPopulation": 0.1256569916212828,
+        "greedy": {
+          "seenWithin": 0.5,
+          "heldOutWithin": 0.5,
+          "crossPopulation": 0.125
+        },
+        "withinGeneralizationGap": 0.00028009326520084254,
+        "heldOutOverCrossGain": 0.37188301825843784
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group0": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 0,
+      "seedPop1": 5002,
+      "seedPop2": 5003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.8668,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9959259785339605,
+        "heldOutWithin": 0.04205597452270278,
+        "crossPopulation": 0.09731567750060374,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.041666666666666664,
+          "crossPopulation": 0.09722222222222222
+        },
+        "withinGeneralizationGap": 0.9538700040112577,
+        "heldOutOverCrossGain": -0.05525970297790096
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group1": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 1,
+      "seedPop1": 5102,
+      "seedPop2": 5103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.8845,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.995728022971583,
+        "heldOutWithin": 0.18725871716863524,
+        "crossPopulation": 0.19412668828968402,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.1875,
+          "crossPopulation": 0.19444444444444445
+        },
+        "withinGeneralizationGap": 0.8084693058029477,
+        "heldOutOverCrossGain": -0.006867971121048783
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group2": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 2,
+      "seedPop1": 5202,
+      "seedPop2": 5203,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 5.2687,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9960522467537822,
+        "heldOutWithin": 0.12494876219804579,
+        "crossPopulation": 0.11108659149511797,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.125,
+          "crossPopulation": 0.1111111111111111
+        },
+        "withinGeneralizationGap": 0.8711034845557364,
+        "heldOutOverCrossGain": 0.01386217070292782
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group3": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 3,
+      "seedPop1": 5302,
+      "seedPop2": 5303,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.7816,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.974806822808592,
+        "heldOutWithin": 0.11598095870262487,
+        "crossPopulation": 0.10033481712391924,
+        "greedy": {
+          "seenWithin": 0.9791666666666667,
+          "heldOutWithin": 0.11458333333333334,
+          "crossPopulation": 0.09722222222222222
+        },
+        "withinGeneralizationGap": 0.8588258641059672,
+        "heldOutOverCrossGain": 0.015646141578705627
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group4": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 4,
+      "seedPop1": 5402,
+      "seedPop2": 5403,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.4551,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9955985791817472,
+        "heldOutWithin": 0.06278492511365129,
+        "crossPopulation": 0.09738973295372581,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.0625,
+          "crossPopulation": 0.09722222222222222
+        },
+        "withinGeneralizationGap": 0.9328136540680959,
+        "heldOutOverCrossGain": -0.034604807840074525
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group5": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 5,
+      "seedPop1": 5502,
+      "seedPop2": 5503,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.2449,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9753209901078785,
+        "heldOutWithin": 0.13617567486290869,
+        "crossPopulation": 0.1042439847399315,
+        "greedy": {
+          "seenWithin": 0.9791666666666667,
+          "heldOutWithin": 0.13541666666666666,
+          "crossPopulation": 0.10416666666666667
+        },
+        "withinGeneralizationGap": 0.8391453152449698,
+        "heldOutOverCrossGain": 0.03193169012297718
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group6": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 6,
+      "seedPop1": 5602,
+      "seedPop2": 5603,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 5.1847,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9960917096194613,
+        "heldOutWithin": 0.16647643345413643,
+        "crossPopulation": 0.18031894024453282,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.16666666666666666,
+          "crossPopulation": 0.18055555555555555
+        },
+        "withinGeneralizationGap": 0.8296152761653248,
+        "heldOutOverCrossGain": -0.013842506790396392
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group7": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 7,
+      "seedPop1": 5702,
+      "seedPop2": 5703,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 10.9859,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.995519696574847,
+        "heldOutWithin": 0.12499498460869377,
+        "crossPopulation": 0.22183397236840255,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.125,
+          "crossPopulation": 0.2222222222222222
+        },
+        "withinGeneralizationGap": 0.8705247119661532,
+        "heldOutOverCrossGain": -0.09683898775970878
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group8": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 8,
+      "seedPop1": 5802,
+      "seedPop2": 5803,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 4.8203,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9957677065135566,
+        "heldOutWithin": 0.10419142478671864,
+        "crossPopulation": 0.15260878409391354,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.10416666666666666,
+          "crossPopulation": 0.1527777777777778
+        },
+        "withinGeneralizationGap": 0.891576281726838,
+        "heldOutOverCrossGain": -0.0484173593071949
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group9": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 9,
+      "seedPop1": 5902,
+      "seedPop2": 5903,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.1014,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9955670721807028,
+        "heldOutWithin": 0.12498295066689852,
+        "crossPopulation": 0.11114693444395034,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.125,
+          "crossPopulation": 0.1111111111111111
+        },
+        "withinGeneralizationGap": 0.8705841215138044,
+        "heldOutOverCrossGain": 0.01383601622294818
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group10": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 10,
+      "seedPop1": 6002,
+      "seedPop2": 6003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 4.1475,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.97506811191718,
+        "heldOutWithin": 0.10439409008660705,
+        "crossPopulation": 0.1252115509602772,
+        "greedy": {
+          "seenWithin": 0.9791666666666667,
+          "heldOutWithin": 0.10416666666666666,
+          "crossPopulation": 0.125
+        },
+        "withinGeneralizationGap": 0.870674021830573,
+        "heldOutOverCrossGain": -0.020817460873670146
+      }
+    },
+    "population|fixed|v1.0|9d03d95ac019|K8|group11": {
+      "experiment": "population",
+      "mode": "fixed",
+      "K": 8,
+      "N": 3,
+      "degree": 1,
+      "groupIndex": 11,
+      "seedPop1": 6102,
+      "seedPop2": 6103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.8878,
+      "metrics": {
+        "mode": "fixed",
+        "N": 3,
+        "degree": 1,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9959241981129101,
+        "heldOutWithin": 0.0627397614950065,
+        "crossPopulation": 0.11117673636667193,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 0.0625,
+          "crossPopulation": 0.1111111111111111
+        },
+        "withinGeneralizationGap": 0.9331844366179036,
+        "heldOutOverCrossGain": -0.04843697487166543
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group0": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 0,
+      "seedPop1": 5002,
+      "seedPop2": 5003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.7995,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.8911075468026879,
+        "heldOutWithin": 0.7697935262005469,
+        "crossPopulation": 0.0642275894558591,
+        "greedy": {
+          "seenWithin": 0.8958333333333333,
+          "heldOutWithin": 0.7708333333333333,
+          "crossPopulation": 0.0625
+        },
+        "withinGeneralizationGap": 0.12131402060214103,
+        "heldOutOverCrossGain": 0.7055659367446878
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group1": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 1,
+      "seedPop1": 5102,
+      "seedPop2": 5103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 5.3799,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9954011745929238,
+        "heldOutWithin": 0.9954011331640945,
+        "crossPopulation": 0.000637398561661445,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 1.0,
+          "crossPopulation": 0.0
+        },
+        "withinGeneralizationGap": 4.142882925606273e-08,
+        "heldOutOverCrossGain": 0.9947637346024331
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group2": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 2,
+      "seedPop1": 5202,
+      "seedPop2": 5203,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.1018,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9539783558697637,
+        "heldOutWithin": 0.9126627445359565,
+        "crossPopulation": 0.10439563682930803,
+        "greedy": {
+          "seenWithin": 0.9583333333333333,
+          "heldOutWithin": 0.9166666666666667,
+          "crossPopulation": 0.10416666666666667
+        },
+        "withinGeneralizationGap": 0.04131561133380712,
+        "heldOutOverCrossGain": 0.8082671077066486
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group3": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 3,
+      "seedPop1": 5302,
+      "seedPop2": 5303,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.3152,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9122420179889824,
+        "heldOutWithin": 0.8337781775980928,
+        "crossPopulation": 0.034026465683417405,
+        "greedy": {
+          "seenWithin": 0.9166666666666666,
+          "heldOutWithin": 0.8333333333333334,
+          "crossPopulation": 0.034722222222222224
+        },
+        "withinGeneralizationGap": 0.0784638403908896,
+        "heldOutOverCrossGain": 0.7997517119146754
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group4": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 4,
+      "seedPop1": 5402,
+      "seedPop2": 5403,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.1235,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9949322647940193,
+        "heldOutWithin": 0.9949322520074407,
+        "crossPopulation": 0.1250630264672137,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 1.0,
+          "crossPopulation": 0.125
+        },
+        "withinGeneralizationGap": 1.2786578573731333e-08,
+        "heldOutOverCrossGain": 0.869869225540227
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group5": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 5,
+      "seedPop1": 5502,
+      "seedPop2": 5503,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 4.2503,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.902350934055834,
+        "heldOutWithin": 0.812681101165585,
+        "crossPopulation": 0.1616783776651053,
+        "greedy": {
+          "seenWithin": 0.90625,
+          "heldOutWithin": 0.8125,
+          "crossPopulation": 0.1597222222222222
+        },
+        "withinGeneralizationGap": 0.08966983289024899,
+        "heldOutOverCrossGain": 0.6510027235004797
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group6": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 6,
+      "seedPop1": 5602,
+      "seedPop2": 5603,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 10.8638,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9123520026705412,
+        "heldOutWithin": 0.7882106463374225,
+        "crossPopulation": 0.09730189714749446,
+        "greedy": {
+          "seenWithin": 0.9166666666666666,
+          "heldOutWithin": 0.7916666666666666,
+          "crossPopulation": 0.09722222222222222
+        },
+        "withinGeneralizationGap": 0.12414135633311862,
+        "heldOutOverCrossGain": 0.6909087491899281
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group7": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 7,
+      "seedPop1": 5702,
+      "seedPop2": 5703,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 2.6602,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9951555569255872,
+        "heldOutWithin": 0.9951548804656274,
+        "crossPopulation": 0.1250428409407025,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 1.0,
+          "crossPopulation": 0.125
+        },
+        "withinGeneralizationGap": 6.764599598252374e-07,
+        "heldOutOverCrossGain": 0.8701120395249249
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group8": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 8,
+      "seedPop1": 5802,
+      "seedPop2": 5803,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 3.6734,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9958518043962545,
+        "heldOutWithin": 0.995851686763422,
+        "crossPopulation": 0.1250555356626602,
+        "greedy": {
+          "seenWithin": 1.0,
+          "heldOutWithin": 1.0,
+          "crossPopulation": 0.125
+        },
+        "withinGeneralizationGap": 1.1763283258581225e-07,
+        "heldOutOverCrossGain": 0.8707961511007618
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group9": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 9,
+      "seedPop1": 5902,
+      "seedPop2": 5903,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 4.9302,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9117516875374065,
+        "heldOutWithin": 0.8295669272871983,
+        "crossPopulation": 0.31098939240740914,
+        "greedy": {
+          "seenWithin": 0.9166666666666667,
+          "heldOutWithin": 0.8333333333333333,
+          "crossPopulation": 0.3125
+        },
+        "withinGeneralizationGap": 0.08218476025020827,
+        "heldOutOverCrossGain": 0.5185775348797892
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group10": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 10,
+      "seedPop1": 6002,
+      "seedPop2": 6003,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 6.1778,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9123757839392512,
+        "heldOutWithin": 0.8380879136002866,
+        "crossPopulation": 0.12736644971718963,
+        "greedy": {
+          "seenWithin": 0.9166666666666667,
+          "heldOutWithin": 0.8541666666666667,
+          "crossPopulation": 0.125
+        },
+        "withinGeneralizationGap": 0.07428787033896467,
+        "heldOutOverCrossGain": 0.710721463883097
+      }
+    },
+    "population|rotating|v1.0|9d03d95ac019|K8|group11": {
+      "experiment": "population",
+      "mode": "rotating",
+      "K": 8,
+      "N": 3,
+      "degree": 2,
+      "groupIndex": 11,
+      "seedPop1": 6102,
+      "seedPop2": 6103,
+      "episodesPerAgent": 15000,
+      "elapsedSeconds": 8.0982,
+      "metrics": {
+        "mode": "rotating",
+        "N": 3,
+        "degree": 2,
+        "episodesPerAgent": 15000,
+        "seenWithin": 0.9538421609580487,
+        "heldOutWithin": 0.9126982325335122,
+        "crossPopulation": 0.47734695488437545,
+        "greedy": {
+          "seenWithin": 0.9583333333333333,
+          "heldOutWithin": 0.9166666666666667,
+          "crossPopulation": 0.4791666666666667
+        },
+        "withinGeneralizationGap": 0.04114392842453651,
+        "heldOutOverCrossGain": 0.4353512776491368
+      }
+    }
+  },
+  "canonicalDemo": null,
+  "mistranslationReplay": null
+}

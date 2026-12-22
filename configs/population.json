@@ -1,0 +1,24 @@
+{
+  "methodName": "reinforce_lr8_cond15_marg25_pop",
+  "description": "Experiment 2: Fixed isolated pairs vs Rotating 3x3 connected bipartite community (degree 2, 6 train edges, 3 strictly held-out edges). Every participant plays exactly 15000 episodes (matching Experiment 1). 12 independent population pairs per (K, mode).",
+  "KList": [4, 8],
+  "modes": ["fixed", "rotating"],
+  "N": 3,
+  "degree": 2,
+  "episodesPerAgent": 15000,
+  "numGroups": 12,
+  "baseSeed": 5001,
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

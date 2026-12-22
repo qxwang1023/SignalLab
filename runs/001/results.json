@@ -1,0 +1,4806 @@
+{
+  "codeVersion": "v1.0",
+  "createdAt": "2026-12-22T22:45:29+08:00",
+  "updatedAt": "2026-12-22T22:45:34+08:00",
+  "records": {
+    "smoke|vanilla_baseline|v1.0|7f63e9f6d11d|K2|pair0": {
+      "experiment": "pair_swap",
+      "method": "vanilla_baseline",
+      "K": 2,
+      "pairIndex": 0,
+      "seedA": 1001,
+      "seedB": 2001,
+      "episodesPerTeam": 12000,
+      "config": {
+        "K": 2,
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.0,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      },
+      "elapsedSeconds": 0.4929,
+      "cross": {
+        "AA": 0.1324882906444928,
+        "BB": 0.12975077895858814,
+        "AB": 0.126394170250559,
+        "BA": 0.12690085364640113,
+        "greedy": {
+          "AA": 0.25,
+          "BB": 0.25,
+          "AB": 0.25,
+          "BA": 0.125
+        },
+        "ownMean": 0.13111953480154048,
+        "crossMean": 0.12664751194848006,
+        "swapDrop": 0.00447202285306042
+      },
+      "mc": {
+        "AA": {
+          "sampledAccuracy": 0.1225,
+          "hits": 245,
+          "total": 2000,
+          "se": 0.007331226022978693
+        },
+        "BB": {
+          "sampledAccuracy": 0.1355,
+          "hits": 271,
+          "total": 2000,
+          "se": 0.007653095778833557
+        },
+        "AB": {
+          "sampledAccuracy": 0.128,
+          "hits": 256,
+          "total": 2000,
+          "se": 0.007470475219154402
+        },
+        "BA": {
+          "sampledAccuracy": 0.116,
+          "hits": 232,
+          "total": 2000,
+          "se": 0.0071604469134265636
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "analyticalAccuracy": 0.1324882906444928,
+          "greedyAccuracy": 0.25,
+          "activeSymbols": 2,
+          "effectiveSymbols": 1.998733899751135,
+          "mutualInfoBits": 0.0405161515336696,
+          "senderEntropyBits": 0.9585702609873241,
+          "receiverEntropyBits": 2.945303270188134,
+          "symbolUsage": [
+            0.48220791039239913,
+            0.5177920896076009
+          ]
+        },
+        "B": {
+          "analyticalAccuracy": 0.12975077895858814,
+          "greedyAccuracy": 0.25,
+          "activeSymbols": 2,
+          "effectiveSymbols": 1.9998170177546428,
+          "mutualInfoBits": 0.026947418882850568,
+          "senderEntropyBits": 0.9729205812896775,
+          "receiverEntropyBits": 2.9674015780558243,
+          "symbolUsage": [
+            0.49323640192838103,
+            0.5067635980716189
+          ]
+        }
+      },
+      "trainCurve": [
+        {
+          "episodes": 0,
+          "A_analytical": 0.12497888538825508,
+          "B_analytical": 0.12497546323243802,
+          "ownMean": 0.12497717431034655,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9999832773261166,
+          "miMean": 0.00022255712562708292
+        },
+        {
+          "episodes": 200,
+          "A_analytical": 0.12499844862621226,
+          "B_analytical": 0.12499495211727217,
+          "ownMean": 0.12499670037174221,
+          "activeMean": 2.0,
+          "effectiveMean": 1.999976591483939,
+          "miMean": 0.0002940204281057612
+        },
+        {
+          "episodes": 500,
+          "A_analytical": 0.12503503074190467,
+          "B_analytical": 0.12500638392656127,
+          "ownMean": 0.12502070733423298,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9998291433225708,
+          "miMean": 0.00033262322070303754
+        },
+        {
+          "episodes": 1000,
+          "A_analytical": 0.12502723080472425,
+          "B_analytical": 0.12510258313909192,
+          "ownMean": 0.12506490697190809,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9996699460355745,
+          "miMean": 0.000490003006600207
+        },
+        {
+          "episodes": 2000,
+          "A_analytical": 0.12519291053510875,
+          "B_analytical": 0.12510774396152277,
+          "ownMean": 0.12515032724831576,
+          "activeMean": 2.0,
+          "effectiveMean": 1.99990602510211,
+          "miMean": 0.000991082727177919
+        },
+        {
+          "episodes": 4000,
+          "A_analytical": 0.1256764249946002,
+          "B_analytical": 0.12555725415585905,
+          "ownMean": 0.12561683957522962,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9999047511336516,
+          "miMean": 0.003417710229354057
+        },
+        {
+          "episodes": 8000,
+          "A_analytical": 0.12812374823850567,
+          "B_analytical": 0.12757026919121922,
+          "ownMean": 0.12784700871486243,
+          "activeMean": 2.0,
+          "effectiveMean": 1.999904163950459,
+          "miMean": 0.014846500789809928
+        },
+        {
+          "episodes": 12000,
+          "A_analytical": 0.1324882906444928,
+          "B_analytical": 0.12975077895858814,
+          "ownMean": 0.13111953480154048,
+          "activeMean": 2.0,
+          "effectiveMean": 1.999275458752889,
+          "miMean": 0.03373178520826008
+        }
+      ],
+      "readapt": {
+        "checkpoints": [
+          0,
+          50,
+          200,
+          1000,
+          2000
+        ],
+        "AB": [
+          {
+            "episodes": 0,
+            "analytical": 0.126394170250559,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12649857884966242,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12636053191552818,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12815200071436558,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1295874804571233,
+            "greedy": 0.25
+          }
+        ],
+        "BA": [
+          {
+            "episodes": 0,
+            "analytical": 0.12690085364640113,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12688264912446126,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12720396093977387,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12829019201891606,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12960713086992104,
+            "greedy": 0.125
+          }
+        ],
+        "scratch": [
+          {
+            "episodes": 0,
+            "analytical": 0.12501219401869273,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12503585447537346,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12507775398500942,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12513558225812677,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12530818945363872,
+            "greedy": 0.25
+          }
+        ]
+      },
+      "mistranslation": {
+        "pair": "AB",
+        "senderTeam": "A",
+        "receiverTeam": "B",
+        "targetClass": 5,
+        "symbolId": 1,
+        "wrongChoiceClass": 0,
+        "senderProb": 0.7224678267877694,
+        "ownReceiverCorrectProb": 0.20180882448461102,
+        "otherReceiverWrongProb": 0.17209656347797558,
+        "otherReceiverTrueTargetProb": 0.12739665896924735,
+        "otherSenderProbForWrongClass": 0.615928390073861,
+        "score": 0.025091744842600867
+      }
+    },
+    "smoke|vanilla_baseline|v1.0|7f63e9f6d11d|K2|pair1": {
+      "experiment": "pair_swap",
+      "method": "vanilla_baseline",
+      "K": 2,
+      "pairIndex": 1,
+      "seedA": 1011,
+      "seedB": 2011,
+      "episodesPerTeam": 12000,
+      "config": {
+        "K": 2,
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.0,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      },
+      "elapsedSeconds": 0.5021,
+      "cross": {
+        "AA": 0.132703712005478,
+        "BB": 0.1270596365233026,
+        "AB": 0.125999086220591,
+        "BA": 0.1263186024170569,
+        "greedy": {
+          "AA": 0.25,
+          "BB": 0.25,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.1298816742643903,
+        "crossMean": 0.12615884431882396,
+        "swapDrop": 0.0037228299455663305
+      },
+      "mc": {
+        "AA": {
+          "sampledAccuracy": 0.126,
+          "hits": 252,
+          "total": 2000,
+          "se": 0.007420377348895405
+        },
+        "BB": {
+          "sampledAccuracy": 0.1215,
+          "hits": 243,
+          "total": 2000,
+          "se": 0.0073054003997043175
+        },
+        "AB": {
+          "sampledAccuracy": 0.1175,
+          "hits": 235,
+          "total": 2000,
+          "se": 0.007200477414727443
+        },
+        "BA": {
+          "sampledAccuracy": 0.1295,
+          "hits": 259,
+          "total": 2000,
+          "se": 0.007507654427316164
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "analyticalAccuracy": 0.132703712005478,
+          "greedyAccuracy": 0.25,
+          "activeSymbols": 2,
+          "effectiveSymbols": 1.9999606966466124,
+          "mutualInfoBits": 0.04040885384683011,
+          "senderEntropyBits": 0.959562794498079,
+          "receiverEntropyBits": 2.9453623131928146,
+          "symbolUsage": [
+            0.5031346244637991,
+            0.4968653755362009
+          ]
+        },
+        "B": {
+          "analyticalAccuracy": 0.1270596365233026,
+          "greedyAccuracy": 0.25,
+          "activeSymbols": 2,
+          "effectiveSymbols": 1.9997263220051962,
+          "mutualInfoBits": 0.011050565064764118,
+          "senderEntropyBits": 0.9887520044838833,
+          "receiverEntropyBits": 2.9749963337560574,
+          "symbolUsage": [
+            0.4917282976931393,
+            0.5082717023068607
+          ]
+        }
+      },
+      "trainCurve": [
+        {
+          "episodes": 0,
+          "A_analytical": 0.12501003800597577,
+          "B_analytical": 0.12498426441054765,
+          "ownMean": 0.12499715120826171,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9999740004570334,
+          "miMean": 0.00013436622625796486
+        },
+        {
+          "episodes": 200,
+          "A_analytical": 0.12501758052173811,
+          "B_analytical": 0.12499997479585215,
+          "ownMean": 0.12500877765879514,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9999826793082542,
+          "miMean": 0.00018870175948700404
+        },
+        {
+          "episodes": 500,
+          "A_analytical": 0.1251124460720393,
+          "B_analytical": 0.1250387090412109,
+          "ownMean": 0.1250755775566251,
+          "activeMean": 2.0,
+          "effectiveMean": 1.999971015124222,
+          "miMean": 0.0006196172069465873
+        },
+        {
+          "episodes": 1000,
+          "A_analytical": 0.1251578952859373,
+          "B_analytical": 0.12510830191959954,
+          "ownMean": 0.12513309860276842,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9998422408520402,
+          "miMean": 0.001024533539996759
+        },
+        {
+          "episodes": 2000,
+          "A_analytical": 0.12529458375001581,
+          "B_analytical": 0.12516665867090312,
+          "ownMean": 0.12523062121045947,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9999927706660845,
+          "miMean": 0.001537342867688773
+        },
+        {
+          "episodes": 4000,
+          "A_analytical": 0.12596256196243064,
+          "B_analytical": 0.12523884251808615,
+          "ownMean": 0.12560070224025838,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9997915135345132,
+          "miMean": 0.003290443573759902
+        },
+        {
+          "episodes": 8000,
+          "A_analytical": 0.1275000500774554,
+          "B_analytical": 0.12531144328321656,
+          "ownMean": 0.126405746680336,
+          "activeMean": 2.0,
+          "effectiveMean": 1.999252645246,
+          "miMean": 0.00711538270833855
+        },
+        {
+          "episodes": 12000,
+          "A_analytical": 0.132703712005478,
+          "B_analytical": 0.1270596365233026,
+          "ownMean": 0.1298816742643903,
+          "activeMean": 2.0,
+          "effectiveMean": 1.9998435093259044,
+          "miMean": 0.025729709455797112
+        }
+      ],
+      "readapt": {
+        "checkpoints": [
+          0,
+          50,
+          200,
+          1000,
+          2000
+        ],
+        "AB": [
+          {
+            "episodes": 0,
+            "analytical": 0.125999086220591,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12600230882072397,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12611195862961277,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12648032649446334,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1271156038646052,
+            "greedy": 0.125
+          }
+        ],
+        "BA": [
+          {
+            "episodes": 0,
+            "analytical": 0.1263186024170569,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1262066320291928,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12618234233703213,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12772448403441428,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1306692156954747,
+            "greedy": 0.125
+          }
+        ],
+        "scratch": [
+          {
+            "episodes": 0,
+            "analytical": 0.12504698543342047,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12506380620447943,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12507333197765322,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1250697101886372,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1251512963649957,
+            "greedy": 0.25
+          }
+        ]
+      },
+      "mistranslation": {
+        "pair": "AB",
+        "senderTeam": "A",
+        "receiverTeam": "B",
+        "targetClass": 5,
+        "symbolId": 0,
+        "wrongChoiceClass": 2,
+        "senderProb": 0.7193766767483252,
+        "ownReceiverCorrectProb": 0.2148023837615725,
+        "otherReceiverWrongProb": 0.17956122591690285,
+        "otherReceiverTrueTargetProb": 0.15030648913499692,
+        "otherSenderProbForWrongClass": 0.5839489222674231,
+        "score": 0.02774648744821754
+      }
+    },
+    "smoke|vanilla_baseline|v1.0|7f63e9f6d11d|K4|pair0": {
+      "experiment": "pair_swap",
+      "method": "vanilla_baseline",
+      "K": 4,
+      "pairIndex": 0,
+      "seedA": 1001,
+      "seedB": 2001,
+      "episodesPerTeam": 12000,
+      "config": {
+        "K": 4,
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.0,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      },
+      "elapsedSeconds": 0.5339,
+      "cross": {
+        "AA": 0.1276245215262576,
+        "BB": 0.1261537174778999,
+        "AB": 0.12507732740958036,
+        "BA": 0.12505828832982377,
+        "greedy": {
+          "AA": 0.375,
+          "BB": 0.25,
+          "AB": 0.0,
+          "BA": 0.25
+        },
+        "ownMean": 0.12688911950207876,
+        "crossMean": 0.12506780786970206,
+        "swapDrop": 0.0018213116323766987
+      },
+      "mc": {
+        "AA": {
+          "sampledAccuracy": 0.1335,
+          "hits": 267,
+          "total": 2000,
+          "se": 0.007605187374417543
+        },
+        "BB": {
+          "sampledAccuracy": 0.122,
+          "hits": 244,
+          "total": 2000,
+          "se": 0.007318333143551201
+        },
+        "AB": {
+          "sampledAccuracy": 0.1295,
+          "hits": 259,
+          "total": 2000,
+          "se": 0.007507654427316164
+        },
+        "BA": {
+          "sampledAccuracy": 0.13,
+          "hits": 260,
+          "total": 2000,
+          "se": 0.007519973404208289
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "analyticalAccuracy": 0.1276245215262576,
+          "greedyAccuracy": 0.375,
+          "activeSymbols": 4,
+          "effectiveSymbols": 3.9997354818616975,
+          "mutualInfoBits": 0.014427358165414591,
+          "senderEntropyBits": 1.985477233928322,
+          "receiverEntropyBits": 2.983356653912265,
+          "symbolUsage": [
+            0.2543854866311605,
+            0.2464838191048935,
+            0.24880940733981985,
+            0.2503212869241261
+          ]
+        },
+        "B": {
+          "analyticalAccuracy": 0.1261537174778999,
+          "greedyAccuracy": 0.25,
+          "activeSymbols": 4,
+          "effectiveSymbols": 3.9997811804907197,
+          "mutualInfoBits": 0.006980738485257752,
+          "senderEntropyBits": 1.99294033690072,
+          "receiverEntropyBits": 2.992243273025211,
+          "symbolUsage": [
+            0.25398655425250566,
+            0.25049446020818356,
+            0.2469787395401463,
+            0.24854024599916444
+          ]
+        }
+      },
+      "trainCurve": [
+        {
+          "episodes": 0,
+          "A_analytical": 0.12499400018869766,
+          "B_analytical": 0.12499356253520363,
+          "ownMean": 0.12499378136195065,
+          "activeMean": 4.0,
+          "effectiveMean": 3.999891505573312,
+          "miMean": 0.00035131439684540135
+        },
+        {
+          "episodes": 200,
+          "A_analytical": 0.1250042368329455,
+          "B_analytical": 0.12500094990846738,
+          "ownMean": 0.12500259337070646,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9998627161589106,
+          "miMean": 0.00039571318852789345
+        },
+        {
+          "episodes": 500,
+          "A_analytical": 0.12502612460268717,
+          "B_analytical": 0.1250271248013187,
+          "ownMean": 0.12502662470200293,
+          "activeMean": 4.0,
+          "effectiveMean": 3.999900263254249,
+          "miMean": 0.0005156902196786254
+        },
+        {
+          "episodes": 1000,
+          "A_analytical": 0.12501339506500464,
+          "B_analytical": 0.1250503850065225,
+          "ownMean": 0.12503189003576357,
+          "activeMean": 4.0,
+          "effectiveMean": 3.999800915342023,
+          "miMean": 0.0006915661454140931
+        },
+        {
+          "episodes": 2000,
+          "A_analytical": 0.12512515489771858,
+          "B_analytical": 0.12509132246899332,
+          "ownMean": 0.12510823868335597,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9996905240439204,
+          "miMean": 0.0011806407379796506
+        },
+        {
+          "episodes": 4000,
+          "A_analytical": 0.1252805996126884,
+          "B_analytical": 0.1253625337513101,
+          "ownMean": 0.12532156668199923,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9996423207329017,
+          "miMean": 0.0023084287658121936
+        },
+        {
+          "episodes": 8000,
+          "A_analytical": 0.12623860610117865,
+          "B_analytical": 0.1257300540692414,
+          "ownMean": 0.12598433008521004,
+          "activeMean": 4.0,
+          "effectiveMean": 3.999925636595367,
+          "miMean": 0.0055723629467120854
+        },
+        {
+          "episodes": 12000,
+          "A_analytical": 0.1276245215262576,
+          "B_analytical": 0.1261537174778999,
+          "ownMean": 0.12688911950207876,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9997583311762086,
+          "miMean": 0.010704048325336172
+        }
+      ],
+      "readapt": {
+        "checkpoints": [
+          0,
+          50,
+          200,
+          1000,
+          2000
+        ],
+        "AB": [
+          {
+            "episodes": 0,
+            "analytical": 0.12507732740958036,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12507653779237773,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12507001153508426,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12532930152861338,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1255352489582876,
+            "greedy": 0.25
+          }
+        ],
+        "BA": [
+          {
+            "episodes": 0,
+            "analytical": 0.12505828832982377,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12506890269783616,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12513691659360227,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12516703126098658,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12540918532678544,
+            "greedy": 0.25
+          }
+        ],
+        "scratch": [
+          {
+            "episodes": 0,
+            "analytical": 0.12500299628099723,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12500788333045748,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12501910955766343,
+            "greedy": 0.5
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12505896073122683,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12506128997668836,
+            "greedy": 0.25
+          }
+        ]
+      },
+      "mistranslation": {
+        "pair": "AB",
+        "senderTeam": "A",
+        "receiverTeam": "B",
+        "targetClass": 6,
+        "symbolId": 1,
+        "wrongChoiceClass": 5,
+        "senderProb": 0.33619811047140075,
+        "ownReceiverCorrectProb": 0.17988670993135972,
+        "otherReceiverWrongProb": 0.14685149578818066,
+        "otherReceiverTrueTargetProb": 0.12055153781020114,
+        "otherSenderProbForWrongClass": 0.28969598592682133,
+        "score": 0.008881221906583176
+      }
+    },
+    "smoke|vanilla_baseline|v1.0|7f63e9f6d11d|K4|pair1": {
+      "experiment": "pair_swap",
+      "method": "vanilla_baseline",
+      "K": 4,
+      "pairIndex": 1,
+      "seedA": 1011,
+      "seedB": 2011,
+      "episodesPerTeam": 12000,
+      "config": {
+        "K": 4,
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.0,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      },
+      "elapsedSeconds": 1.0326,
+      "cross": {
+        "AA": 0.12641855417231748,
+        "BB": 0.12686611084195257,
+        "AB": 0.12511983466667317,
+        "BA": 0.12532568261650953,
+        "greedy": {
+          "AA": 0.375,
+          "BB": 0.25,
+          "AB": 0.0,
+          "BA": 0.125
+        },
+        "ownMean": 0.12664233250713502,
+        "crossMean": 0.12522275864159135,
+        "swapDrop": 0.0014195738655436718
+      },
+      "mc": {
+        "AA": {
+          "sampledAccuracy": 0.129,
+          "hits": 258,
+          "total": 2000,
+          "se": 0.007495298526409739
+        },
+        "BB": {
+          "sampledAccuracy": 0.1175,
+          "hits": 235,
+          "total": 2000,
+          "se": 0.007200477414727443
+        },
+        "AB": {
+          "sampledAccuracy": 0.1305,
+          "hits": 261,
+          "total": 2000,
+          "se": 0.007532255638253391
+        },
+        "BA": {
+          "sampledAccuracy": 0.118,
+          "hits": 236,
+          "total": 2000,
+          "se": 0.007213736895673421
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "analyticalAccuracy": 0.12641855417231748,
+          "greedyAccuracy": 0.375,
+          "activeSymbols": 4,
+          "effectiveSymbols": 3.999520436592417,
+          "mutualInfoBits": 0.00769280680410825,
+          "senderEntropyBits": 1.9921342168890683,
+          "receiverEntropyBits": 2.9905938591054184,
+          "symbolUsage": [
+            0.24477261338983286,
+            0.2511246278566588,
+            0.25543965915803385,
+            0.24866309959547442
+          ]
+        },
+        "B": {
+          "analyticalAccuracy": 0.12686611084195257,
+          "greedyAccuracy": 0.25,
+          "activeSymbols": 4,
+          "effectiveSymbols": 3.996169908029851,
+          "mutualInfoBits": 0.01226225464727463,
+          "senderEntropyBits": 1.9863556698896911,
+          "receiverEntropyBits": 2.9873587123522785,
+          "symbolUsage": [
+            0.264205668236915,
+            0.23497503876119216,
+            0.2554215091998352,
+            0.24539778380205768
+          ]
+        }
+      },
+      "trainCurve": [
+        {
+          "episodes": 0,
+          "A_analytical": 0.1250051399764401,
+          "B_analytical": 0.12498415778466761,
+          "ownMean": 0.12499464888055387,
+          "activeMean": 4.0,
+          "effectiveMean": 3.999855746798719,
+          "miMean": 0.0002374333781421059
+        },
+        {
+          "episodes": 200,
+          "A_analytical": 0.1250116583596587,
+          "B_analytical": 0.12499725650030116,
+          "ownMean": 0.12500445742997993,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9997763474275,
+          "miMean": 0.00030661136939704896
+        },
+        {
+          "episodes": 500,
+          "A_analytical": 0.12501987493937666,
+          "B_analytical": 0.12502570866193702,
+          "ownMean": 0.12502279180065684,
+          "activeMean": 4.0,
+          "effectiveMean": 3.999727608030957,
+          "miMean": 0.0004385943793283489
+        },
+        {
+          "episodes": 1000,
+          "A_analytical": 0.12507945805496518,
+          "B_analytical": 0.12505936438677925,
+          "ownMean": 0.12506941122087223,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9997209412806867,
+          "miMean": 0.0006658019489822243
+        },
+        {
+          "episodes": 2000,
+          "A_analytical": 0.12513425939946785,
+          "B_analytical": 0.12516527693725235,
+          "ownMean": 0.1251497681683601,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9995319015618995,
+          "miMean": 0.0011699308511413406
+        },
+        {
+          "episodes": 4000,
+          "A_analytical": 0.12526487979932452,
+          "B_analytical": 0.12520674705146498,
+          "ownMean": 0.12523581342539475,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9992591948411818,
+          "miMean": 0.0015609232011569287
+        },
+        {
+          "episodes": 8000,
+          "A_analytical": 0.1255684341898264,
+          "B_analytical": 0.12546486772621052,
+          "ownMean": 0.12551665095801845,
+          "activeMean": 4.0,
+          "effectiveMean": 3.9988584481874234,
+          "miMean": 0.003229764537745621
+        },
+        {
+          "episodes": 12000,
+          "A_analytical": 0.12641855417231748,
+          "B_analytical": 0.12686611084195257,
+          "ownMean": 0.12664233250713502,
+          "activeMean": 4.0,
+          "effectiveMean": 3.997845172311134,
+          "miMean": 0.00997753072569144
+        }
+      ],
+      "readapt": {
+        "checkpoints": [
+          0,
+          50,
+          200,
+          1000,
+          2000
+        ],
+        "AB": [
+          {
+            "episodes": 0,
+            "analytical": 0.12511983466667317,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1251142440614867,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12513353128782861,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1253015591656766,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1255277486408579,
+            "greedy": 0.25
+          }
+        ],
+        "BA": [
+          {
+            "episodes": 0,
+            "analytical": 0.12532568261650953,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1253384086986138,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.1254047380802305,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12581134761491783,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1263606916423759,
+            "greedy": 0.125
+          }
+        ],
+        "scratch": [
+          {
+            "episodes": 0,
+            "analytical": 0.1249984535191433,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1249941415787486,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12501088468429397,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12507607895249065,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12511493386776434,
+            "greedy": 0.25
+          }
+        ]
+      },
+      "mistranslation": {
+        "pair": "BA",
+        "senderTeam": "B",
+        "receiverTeam": "A",
+        "targetClass": 7,
+        "symbolId": 3,
+        "wrongChoiceClass": 2,
+        "senderProb": 0.3262573522222495,
+        "ownReceiverCorrectProb": 0.17156013710939347,
+        "otherReceiverWrongProb": 0.16107833052331094,
+        "otherReceiverTrueTargetProb": 0.12913218015380284,
+        "otherSenderProbForWrongClass": 0.3103316418903096,
+        "score": 0.009015998104186603
+      }
+    },
+    "smoke|vanilla_baseline|v1.0|7f63e9f6d11d|K8|pair0": {
+      "experiment": "pair_swap",
+      "method": "vanilla_baseline",
+      "K": 8,
+      "pairIndex": 0,
+      "seedA": 1001,
+      "seedB": 2001,
+      "episodesPerTeam": 12000,
+      "config": {
+        "K": 8,
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.0,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      },
+      "elapsedSeconds": 0.4844,
+      "cross": {
+        "AA": 0.12590002916274387,
+        "BB": 0.12534850419649177,
+        "AB": 0.1250093488879739,
+        "BA": 0.1249540376601392,
+        "greedy": {
+          "AA": 0.75,
+          "BB": 0.5,
+          "AB": 0.25,
+          "BA": 0.25
+        },
+        "ownMean": 0.12562426667961782,
+        "crossMean": 0.12498169327405656,
+        "swapDrop": 0.0006425734055612586
+      },
+      "mc": {
+        "AA": {
+          "sampledAccuracy": 0.1165,
+          "hits": 233,
+          "total": 2000,
+          "se": 0.007173832657652393
+        },
+        "BB": {
+          "sampledAccuracy": 0.115,
+          "hits": 230,
+          "total": 2000,
+          "se": 0.007133547504573023
+        },
+        "AB": {
+          "sampledAccuracy": 0.1295,
+          "hits": 259,
+          "total": 2000,
+          "se": 0.007507654427316164
+        },
+        "BA": {
+          "sampledAccuracy": 0.123,
+          "hits": 246,
+          "total": 2000,
+          "se": 0.007344079247938437
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "analyticalAccuracy": 0.12590002916274387,
+          "greedyAccuracy": 0.75,
+          "activeSymbols": 8,
+          "effectiveSymbols": 7.996869618925264,
+          "mutualInfoBits": 0.005654337659356822,
+          "senderEntropyBits": 2.993781028706958,
+          "receiverEntropyBits": 2.9946314062168473,
+          "symbolUsage": [
+            0.12148915420338408,
+            0.12968164420262412,
+            0.12212581120618718,
+            0.1196471015221146,
+            0.12504356428345717,
+            0.1298012697299798,
+            0.12534337333079942,
+            0.12686808152145362
+          ]
+        },
+        "B": {
+          "analyticalAccuracy": 0.12534850419649177,
+          "greedyAccuracy": 0.5,
+          "activeSymbols": 8,
+          "effectiveSymbols": 7.997121662587888,
+          "mutualInfoBits": 0.002433108055308235,
+          "senderEntropyBits": 2.997047728154748,
+          "receiverEntropyBits": 2.99719864481093,
+          "symbolUsage": [
+            0.12125596390197672,
+            0.12960341355901628,
+            0.12009658365816729,
+            0.12570803599315217,
+            0.1243794174165258,
+            0.1303717278764164,
+            0.1240068326400538,
+            0.12457802495469156
+          ]
+        }
+      },
+      "trainCurve": [
+        {
+          "episodes": 0,
+          "A_analytical": 0.12500245324901638,
+          "B_analytical": 0.12500465025016433,
+          "ownMean": 0.12500355174959035,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999609548275204,
+          "miMean": 0.00040550131624325414
+        },
+        {
+          "episodes": 200,
+          "A_analytical": 0.12500718709788977,
+          "B_analytical": 0.12501240589778853,
+          "ownMean": 0.12500979649783917,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999563072316669,
+          "miMean": 0.00042650297680353535
+        },
+        {
+          "episodes": 500,
+          "A_analytical": 0.12501287918890336,
+          "B_analytical": 0.1250179482939281,
+          "ownMean": 0.12501541374141573,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999423300340425,
+          "miMean": 0.0004828880131853301
+        },
+        {
+          "episodes": 1000,
+          "A_analytical": 0.1250279099159471,
+          "B_analytical": 0.1250247421031184,
+          "ownMean": 0.12502632600953273,
+          "activeMean": 8.0,
+          "effectiveMean": 7.9993331238363385,
+          "miMean": 0.0005052008943125676
+        },
+        {
+          "episodes": 2000,
+          "A_analytical": 0.12509742895775947,
+          "B_analytical": 0.12504796703449916,
+          "ownMean": 0.1250726979961293,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999173283557369,
+          "miMean": 0.0007438290797852339
+        },
+        {
+          "episodes": 4000,
+          "A_analytical": 0.1251868078329404,
+          "B_analytical": 0.125146879095349,
+          "ownMean": 0.1251668434641447,
+          "activeMean": 8.0,
+          "effectiveMean": 7.9991330466303445,
+          "miMean": 0.0014030226189169128
+        },
+        {
+          "episodes": 8000,
+          "A_analytical": 0.12544702929118207,
+          "B_analytical": 0.1252219217163792,
+          "ownMean": 0.12533447550378063,
+          "activeMean": 8.0,
+          "effectiveMean": 7.998232624646179,
+          "miMean": 0.0022994285444036047
+        },
+        {
+          "episodes": 12000,
+          "A_analytical": 0.12590002916274387,
+          "B_analytical": 0.12534850419649177,
+          "ownMean": 0.12562426667961782,
+          "activeMean": 8.0,
+          "effectiveMean": 7.996995640756576,
+          "miMean": 0.004043722857332528
+        }
+      ],
+      "readapt": {
+        "checkpoints": [
+          0,
+          50,
+          200,
+          1000,
+          2000
+        ],
+        "AB": [
+          {
+            "episodes": 0,
+            "analytical": 0.1250093488879739,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1250169815691252,
+            "greedy": 0.375
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.1250038052903908,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1250546544107254,
+            "greedy": 0.375
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12511523652816747,
+            "greedy": 0.375
+          }
+        ],
+        "BA": [
+          {
+            "episodes": 0,
+            "analytical": 0.1249540376601392,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12496784429740834,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12500325376496457,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1249948294728684,
+            "greedy": 0.375
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1250466854084851,
+            "greedy": 0.25
+          }
+        ],
+        "scratch": [
+          {
+            "episodes": 0,
+            "analytical": 0.12499583154057772,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12499995047025844,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12501250808211706,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12503551984532496,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1250715656920574,
+            "greedy": 0.25
+          }
+        ]
+      },
+      "mistranslation": {
+        "pair": "AB",
+        "senderTeam": "A",
+        "receiverTeam": "B",
+        "targetClass": 6,
+        "symbolId": 2,
+        "wrongChoiceClass": 3,
+        "senderProb": 0.15007913650215313,
+        "ownReceiverCorrectProb": 0.16166093129698986,
+        "otherReceiverWrongProb": 0.1376429797533005,
+        "otherReceiverTrueTargetProb": 0.1165583752249465,
+        "otherSenderProbForWrongClass": 0.12630306024951626,
+        "score": 0.00333948474927948
+      }
+    },
+    "smoke|vanilla_baseline|v1.0|7f63e9f6d11d|K8|pair1": {
+      "experiment": "pair_swap",
+      "method": "vanilla_baseline",
+      "K": 8,
+      "pairIndex": 1,
+      "seedA": 1011,
+      "seedB": 2011,
+      "episodesPerTeam": 12000,
+      "config": {
+        "K": 8,
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.0,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      },
+      "elapsedSeconds": 2.4438,
+      "cross": {
+        "AA": 0.1258091056757807,
+        "BB": 0.12569051825431216,
+        "AB": 0.12510236428252938,
+        "BA": 0.12506227698042316,
+        "greedy": {
+          "AA": 0.5,
+          "BB": 0.5,
+          "AB": 0.125,
+          "BA": 0.25
+        },
+        "ownMean": 0.12574981196504642,
+        "crossMean": 0.12508232063147628,
+        "swapDrop": 0.000667491333570136
+      },
+      "mc": {
+        "AA": {
+          "sampledAccuracy": 0.1235,
+          "hits": 247,
+          "total": 2000,
+          "se": 0.007356893026271349
+        },
+        "BB": {
+          "sampledAccuracy": 0.121,
+          "hits": 242,
+          "total": 2000,
+          "se": 0.007292427579345577
+        },
+        "AB": {
+          "sampledAccuracy": 0.132,
+          "hits": 264,
+          "total": 2000,
+          "se": 0.007568883669339885
+        },
+        "BA": {
+          "sampledAccuracy": 0.122,
+          "hits": 244,
+          "total": 2000,
+          "se": 0.007318333143551201
+        }
+      },
+      "diagnostics": {
+        "A": {
+          "analyticalAccuracy": 0.1258091056757807,
+          "greedyAccuracy": 0.5,
+          "activeSymbols": 8,
+          "effectiveSymbols": 7.997669022786266,
+          "mutualInfoBits": 0.004700555842534243,
+          "senderEntropyBits": 2.994879021746465,
+          "receiverEntropyBits": 2.9947097460003924,
+          "symbolUsage": [
+            0.12103395890292293,
+            0.1278923372651202,
+            0.12911862935973786,
+            0.12391859778868317,
+            0.12341918459951778,
+            0.1250716518530093,
+            0.1210293307775687,
+            0.12851630945344011
+          ]
+        },
+        "B": {
+          "analyticalAccuracy": 0.12569051825431216,
+          "greedyAccuracy": 0.5,
+          "activeSymbols": 8,
+          "effectiveSymbols": 7.9969916919527115,
+          "mutualInfoBits": 0.004166884381335259,
+          "senderEntropyBits": 2.9952905047033096,
+          "receiverEntropyBits": 2.9948611127992932,
+          "symbolUsage": [
+            0.12852047384500534,
+            0.1261597494205669,
+            0.12132773888401932,
+            0.12126371991959731,
+            0.12878277216567444,
+            0.1272097360500409,
+            0.11963022203374271,
+            0.12710558768135305
+          ]
+        }
+      },
+      "trainCurve": [
+        {
+          "episodes": 0,
+          "A_analytical": 0.12500917963114555,
+          "B_analytical": 0.12500382752605546,
+          "ownMean": 0.1250065035786005,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999722803173716,
+          "miMean": 0.00037471420503558335
+        },
+        {
+          "episodes": 200,
+          "A_analytical": 0.12501575367821843,
+          "B_analytical": 0.1250188975197937,
+          "ownMean": 0.12501732559900608,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999687800993966,
+          "miMean": 0.0004174366782435745
+        },
+        {
+          "episodes": 500,
+          "A_analytical": 0.1250360123272002,
+          "B_analytical": 0.12504451315230664,
+          "ownMean": 0.12504026273975344,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999703262074606,
+          "miMean": 0.0005394319363314216
+        },
+        {
+          "episodes": 1000,
+          "A_analytical": 0.12506330892843953,
+          "B_analytical": 0.12506175951952378,
+          "ownMean": 0.12506253422398167,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999561028554805,
+          "miMean": 0.0006179315594372447
+        },
+        {
+          "episodes": 2000,
+          "A_analytical": 0.12511682273695873,
+          "B_analytical": 0.12511743358443456,
+          "ownMean": 0.12511712816069664,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999467641061242,
+          "miMean": 0.0008945183374461064
+        },
+        {
+          "episodes": 4000,
+          "A_analytical": 0.12516814864442202,
+          "B_analytical": 0.12514432880299986,
+          "ownMean": 0.12515623872371096,
+          "activeMean": 8.0,
+          "effectiveMean": 7.999352362215234,
+          "miMean": 0.001115067722575799
+        },
+        {
+          "episodes": 8000,
+          "A_analytical": 0.12529928344516472,
+          "B_analytical": 0.12531450734071978,
+          "ownMean": 0.12530689539294226,
+          "activeMean": 8.0,
+          "effectiveMean": 7.9984441013425425,
+          "miMean": 0.0019135312572322288
+        },
+        {
+          "episodes": 12000,
+          "A_analytical": 0.1258091056757807,
+          "B_analytical": 0.12569051825431216,
+          "ownMean": 0.12574981196504642,
+          "activeMean": 8.0,
+          "effectiveMean": 7.9973303573694885,
+          "miMean": 0.004433720111934752
+        }
+      ],
+      "readapt": {
+        "checkpoints": [
+          0,
+          50,
+          200,
+          1000,
+          2000
+        ],
+        "AB": [
+          {
+            "episodes": 0,
+            "analytical": 0.12510236428252938,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12510841935035077,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12511367780407828,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12514209410742488,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1251799636451848,
+            "greedy": 0.125
+          }
+        ],
+        "BA": [
+          {
+            "episodes": 0,
+            "analytical": 0.12506227698042316,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1250747573371885,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12510964235848487,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12520241922422054,
+            "greedy": 0.25
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12534852110556374,
+            "greedy": 0.125
+          }
+        ],
+        "scratch": [
+          {
+            "episodes": 0,
+            "analytical": 0.12499194803026398,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12499272488322448,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12499709909052731,
+            "greedy": 0.0
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12503579934535106,
+            "greedy": 0.125
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1250723007155431,
+            "greedy": 0.125
+          }
+        ]
+      },
+      "mistranslation": {
+        "pair": "AB",
+        "senderTeam": "A",
+        "receiverTeam": "B",
+        "targetClass": 5,
+        "symbolId": 1,
+        "wrongChoiceClass": 3,
+        "senderProb": 0.15648474298885606,
+        "ownReceiverCorrectProb": 0.1580500253900517,
+        "otherReceiverWrongProb": 0.14942373954036525,
+        "otherReceiverTrueTargetProb": 0.1326866238689439,
+        "otherSenderProbForWrongClass": 0.1420185178223934,
+        "score": 0.0036956103260461413
+      }
+    }
+  },
+  "canonicalDemo": {
+    "schemaVersion": "signallab.v1",
+    "exportedAt": "2026-12-22T22:45:32+08:00",
+    "meta": {
+      "selectionRule": "Pre-registered first seed pair (pairIndex=0, seedA=1001, seedB=2001, K=8); not cherry-picked.",
+      "method": "vanilla_baseline",
+      "episodesPerTeam": 12000
+    },
+    "seedA": 1001,
+    "seedB": 2001,
+    "config": {
+      "K": 8,
+      "lr": 0.35,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.0,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 10000,
+      "marginalEntropyStart": 0.0,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 10000,
+      "noiseP": 0.0,
+      "initScale": 0.05
+    },
+    "activePairing": "AA",
+    "teamA": {
+      "teamId": "A",
+      "seed": 1001,
+      "K": 8,
+      "senderLogits": [
+        [
+          -0.018697799156287533,
+          0.14005448081152605,
+          -0.09027696330411593,
+          -0.11752416936863508,
+          -0.04427884532853711,
+          0.10436652970872579,
+          0.14966521630731983,
+          -0.03959287445831444
+        ],
+        [
+          -0.033670865399596496,
+          0.14875599284560792,
+          -0.06051175443461942,
+          -0.04463779485538553,
+          0.00794409643844957,
+          0.009736374551216977,
+          0.031086793014282167,
+          -0.05470069247746321
+        ],
+        [
+          0.20928150691740374,
+          0.0011257428938620689,
+          -0.11672427470052178,
+          -0.03872879591546484,
+          0.05552860124945284,
+          0.00022236283829285818,
+          -0.07826534597052193,
+          -0.04518247054565453
+        ],
+        [
+          -0.085219472030073,
+          -0.06881696881246324,
+          -0.02602592371971097,
+          -0.03694724719483721,
+          -0.08873369533097206,
+          0.03754205648664526,
+          -0.01465835226416686,
+          0.15521327221468198
+        ],
+        [
+          -0.08371078998718665,
+          -0.09562408690426677,
+          0.07378858673138362,
+          0.05434677800764162,
+          0.09271561474239601,
+          0.0287928213756746,
+          0.011679148004566688,
+          -0.12264183339992132
+        ],
+        [
+          0.0003787845758239216,
+          0.09411423962674047,
+          -0.1517189373656794,
+          -0.027949623042784116,
+          -0.0368478213402946,
+          0.009896920365611095,
+          -0.05441451867628056,
+          0.148967894271437
+        ],
+        [
+          -0.08269889781144527,
+          0.1457357948292095,
+          0.19089430808744287,
+          -0.04949042165408822,
+          0.03109190028368733,
+          0.0545353424360466,
+          -0.21020092276294292,
+          -0.07579522122704023
+        ],
+        [
+          -0.15976979609289413,
+          -0.09272631551119367,
+          -0.0334486607570849,
+          -0.08272569902437522,
+          -0.009553773956885723,
+          0.06951221094282149,
+          0.15457779521055096,
+          0.12145302272654593
+        ]
+      ],
+      "receiverLogits": [
+        [
+          0.026063423904562896,
+          -0.01741541296536207,
+          0.24179566687219217,
+          0.017766780866794847,
+          -0.004916923397935612,
+          0.0458462486962522,
+          -0.05234150400123572,
+          -0.06988599963086432
+        ],
+        [
+          0.12409684365842834,
+          0.12880823647778036,
+          -0.03712111511002851,
+          -0.10188724307555584,
+          -0.18948914273996842,
+          0.02134924392527485,
+          0.08321270873118664,
+          -0.032204112235852296
+        ],
+        [
+          -0.08257797708713746,
+          -0.08580746662194298,
+          -0.1034243002999357,
+          0.005584276912601887,
+          0.0697989972143782,
+          -0.08573184206194188,
+          0.2554180095190482,
+          -0.0420011835172255
+        ],
+        [
+          -0.07707620941222931,
+          -0.03868652514001833,
+          0.030475191160819523,
+          0.058700974718337136,
+          0.04000390043008136,
+          0.048117232214323166,
+          0.055410251065515274,
+          -0.012013037996354697
+        ],
+        [
+          0.005847187211508877,
+          -0.008397564034116047,
+          0.0856486432417994,
+          -0.07121038531807677,
+          0.08810584698874317,
+          0.03064422005641695,
+          -0.004794326961993769,
+          -0.024049059719942308
+        ],
+        [
+          0.04990971291911319,
+          -0.040996486678870674,
+          -0.04929383573130964,
+          0.016336774901748684,
+          -0.010222577446359429,
+          -0.01755527200107248,
+          0.03412378622370049,
+          0.05905769670265696
+        ],
+        [
+          0.13573838556943627,
+          0.0035773263588877663,
+          -0.03024705499595012,
+          0.0037901214826436313,
+          -0.03775508796402537,
+          -0.007057365916124969,
+          -0.20696669092305534,
+          0.14043484443929177
+        ],
+        [
+          -0.04790137917754804,
+          -0.10858994352449369,
+          0.00574268578193538,
+          0.10167733847104178,
+          -0.15116482166098522,
+          0.12418477032823723,
+          -0.0573803977831817,
+          0.09422806616401729
+        ]
+      ],
+      "trainRngState": 2736714395,
+      "episodes": 12000,
+      "batches": 480,
+      "recentBatchRewards": [
+        0.08,
+        0.04,
+        0.2,
+        0.0,
+        0.04,
+        0.12,
+        0.12,
+        0.04,
+        0.16,
+        0.12,
+        0.08,
+        0.2,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.24,
+        0.12,
+        0.12,
+        0.2
+      ],
+      "lastBatchMeanReward": 0.2
+    },
+    "teamB": {
+      "teamId": "B",
+      "seed": 2001,
+      "K": 8,
+      "senderLogits": [
+        [
+          -0.0555187944982066,
+          -0.01744374572148971,
+          -0.04908100888990716,
+          -0.025770380173585954,
+          0.003043454618096501,
+          0.12629566631417477,
+          0.029375580759627925,
+          -0.06950549648528648
+        ],
+        [
+          -0.010112465841678443,
+          0.01430317141422972,
+          -0.10729023303891715,
+          0.0797962874244018,
+          -0.04880748103918267,
+          0.10214473149349819,
+          -0.08803590211112249,
+          0.06843353271306382
+        ],
+        [
+          0.023520973223148344,
+          0.10581825941844836,
+          0.01080757945169203,
+          -0.06209145812577107,
+          -0.05960867814253602,
+          -0.029524691597862345,
+          -0.06349593993600947,
+          -0.06589325256575006
+        ],
+        [
+          -0.03568059447445303,
+          0.006368039799219276,
+          0.005623433505643078,
+          0.09333159046168188,
+          -0.037401933733608526,
+          0.022952151019088908,
+          -0.15774952691612246,
+          0.04568187832719857
+        ],
+        [
+          -0.05533073665576193,
+          0.15169243546339498,
+          -0.07357900221893705,
+          -0.06588117219403836,
+          -0.03474606728359076,
+          0.01919685983388087,
+          0.0787414935180234,
+          -0.011364946861398438
+        ],
+        [
+          -0.1182079769267591,
+          -0.02449109070756543,
+          0.0011497245677318892,
+          0.06072137476560846,
+          0.14328286708235471,
+          0.03282492606576087,
+          -0.012992473973103564,
+          -0.04536143333614482
+        ],
+        [
+          -0.04205174413811794,
+          0.09818704894323413,
+          -0.0674290246841322,
+          -0.018265030037972002,
+          0.03159008700146316,
+          0.03122664609693429,
+          0.05805650043748144,
+          0.035148154526421865
+        ],
+        [
+          0.052751701746469065,
+          -0.05116654780531478,
+          -0.03504939127244426,
+          -0.01684343897137169,
+          -0.037890624388996944,
+          0.036752673266095146,
+          0.08236907682058862,
+          0.021078824640451008
+        ]
+      ],
+      "receiverLogits": [
+        [
+          -0.050094309074202294,
+          0.03190353110651665,
+          0.07535371444517591,
+          0.04707013439864124,
+          0.014418304511822182,
+          -0.044472527519420324,
+          0.0070111101623128,
+          0.05885762779365831
+        ],
+        [
+          0.035469986691900955,
+          -0.03952471476417139,
+          0.04748678423792184,
+          0.0472743913319767,
+          0.14488153839391488,
+          -0.014921796082640923,
+          -0.028935257328764293,
+          -0.14873187729012574
+        ],
+        [
+          -0.00658658992020984,
+          -0.07525089487808649,
+          0.0022786933715709863,
+          0.08082560624111135,
+          -0.0620167579985434,
+          0.023832353864199136,
+          -0.0854454009425261,
+          -0.012811734197163816
+        ],
+        [
+          0.008830021795223271,
+          0.029921481214258104,
+          -0.053243632514170844,
+          0.08897423445244501,
+          -0.048917514012782354,
+          0.07145553672591638,
+          -0.06730155366338447,
+          -0.02350977538224328
+        ],
+        [
+          0.07559636005961662,
+          -0.07132301083736238,
+          -0.059254841110607755,
+          -0.0250594923216131,
+          -0.009747021756523295,
+          0.12336696586848923,
+          0.0372788743120685,
+          -0.07330254246825627
+        ],
+        [
+          0.07931446592884384,
+          0.08789098400838505,
+          -0.14251378928324226,
+          -0.04246148474436068,
+          0.029025050640447067,
+          0.029492269517713,
+          -0.01923478671664872,
+          -0.004234611920893338
+        ],
+        [
+          0.08627050285558285,
+          -0.10786524701766041,
+          -0.03247351234186618,
+          -0.08531325572719298,
+          0.09684503596174059,
+          0.029045360021039062,
+          -0.0279426494771107,
+          0.07997707609110762
+        ],
+        [
+          -0.011613864400279623,
+          -0.015552139573538822,
+          -0.028407472056068566,
+          0.052436018378842555,
+          -0.00482675081126925,
+          0.05894419472682413,
+          0.03816046950845242,
+          -0.08588988068406699
+        ]
+      ],
+      "trainRngState": 3086774290,
+      "episodes": 12000,
+      "batches": 480,
+      "recentBatchRewards": [
+        0.08,
+        0.08,
+        0.16,
+        0.2,
+        0.04,
+        0.36,
+        0.12,
+        0.16,
+        0.12,
+        0.08,
+        0.28,
+        0.24,
+        0.16,
+        0.04,
+        0.16,
+        0.0,
+        0.12,
+        0.2,
+        0.16,
+        0.12
+      ],
+      "lastBatchMeanReward": 0.12
+    },
+    "checkpoints": [
+      {
+        "episodes": 0,
+        "teamASenderLogits": [
+          [
+            0.04148309354204685,
+            0.001095482101663947,
+            -0.030400037602521482,
+            -0.01548397841397673,
+            -0.006082426453940571,
+            0.047475054813548925,
+            0.013268184126354755,
+            0.032360203098505735
+          ],
+          [
+            -0.021960002440027895,
+            -0.006413391837850214,
+            -0.03518086017575115,
+            0.030532119516283276,
+            0.005930110951885581,
+            0.009544327086769045,
+            0.042742405412718655,
+            -0.021192558831535282
+          ],
+          [
+            0.03576274146325886,
+            -0.04069966736715287,
+            -0.024830707744695247,
+            0.02317763564642519,
+            0.01769964722916484,
+            0.03099976847879589,
+            -0.012488206150010228,
+            -0.04236388478893787
+          ],
+          [
+            -0.04869995363987983,
+            -0.03634781874716282,
+            -0.034715381031855945,
+            -0.03839406904298812,
+            -0.005647435924038291,
+            -0.00849263700656593,
+            0.016646458813920618,
+            0.028004505927674474
+          ],
+          [
+            -0.04314521423075349,
+            0.0005942883435636759,
+            -0.019281939882785083,
+            -0.015934981033205987,
+            0.04444375699386001,
+            -0.020315074035897853,
+            0.020915277348831297,
+            -0.007929874933324754
+          ],
+          [
+            0.005967813730239868,
+            0.027622188138775528,
+            -0.04418194214813412,
+            -0.01746716022025794,
+            -0.03262667139060795,
+            0.03212108614388853,
+            -0.014622560399584473,
+            0.025614184560254216
+          ],
+          [
+            0.030138799222186208,
+            0.010825613071210683,
+            -0.029891425324603916,
+            -0.046984252287074924,
+            0.01466229499783367,
+            0.03311103736050427,
+            -0.01084120508749038,
+            0.0030510202283039693
+          ],
+          [
+            -0.048017874988727276,
+            -0.037849360704422,
+            0.04989669776987285,
+            -0.026124491752125324,
+            0.022022850112989545,
+            -0.02933880144264549,
+            -0.0009773775935173034,
+            0.037707142136059704
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.016055396501906218,
+            0.00535354872699827,
+            0.048221801035106183,
+            0.04856183954980225,
+            0.049661584896966815,
+            -0.019975203811191024,
+            -0.003915988001972437,
+            0.04294930144678802
+          ],
+          [
+            0.026674104621633887,
+            0.0342037950642407,
+            -0.02997382760513574,
+            -0.01916594351641834,
+            -0.03334329228382558,
+            -0.023233081540092827,
+            -0.0006781389703974128,
+            0.04228180386126042
+          ],
+          [
+            0.039972032210789626,
+            -0.025204000528901815,
+            -0.04751728628762067,
+            -0.0123625033069402,
+            0.0015135376947000624,
+            -0.024878025613725187,
+            0.03552294033579528,
+            -0.035788180446252225
+          ],
+          [
+            0.023909628996625545,
+            0.049884509993717074,
+            0.026171939703635873,
+            -0.013337400718592109,
+            -0.031784086907282474,
+            0.04920255958568305,
+            0.02039023619145155,
+            -0.01950560980476439
+          ],
+          [
+            -0.0205713770352304,
+            0.010622559511102737,
+            0.04432149576023221,
+            0.015713148075155916,
+            0.04057200211100281,
+            0.028021229221485557,
+            -0.014678235678002239,
+            -0.002206260501407087
+          ],
+          [
+            0.023402512539178133,
+            -0.04079568162560463,
+            -0.00437119142152369,
+            0.010104185901582241,
+            0.011630495823919774,
+            0.00044122149702161554,
+            0.029588417964987457,
+            0.011359838210046292
+          ],
+          [
+            0.004437154973857105,
+            0.017551456135697665,
+            0.041845041397027674,
+            0.008693730621598662,
+            0.0020986582385376096,
+            -0.012626874237321319,
+            -0.0448542834725231,
+            -0.01563040560577065
+          ],
+          [
+            -0.015389881492592395,
+            -0.03245968639384955,
+            0.014292791183106602,
+            0.03880851769354195,
+            -0.04882017206400633,
+            -0.03375688169617206,
+            -0.003961904416792095,
+            0.04208353578578681
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            0.021627069264650346,
+            -0.007250410574488342,
+            -0.012371374503709377,
+            0.003738060034811497,
+            -0.012051392975263298,
+            -0.01609734978992492,
+            0.0025748043088242413,
+            -0.038774129841476684
+          ],
+          [
+            -0.02072042454965413,
+            -0.0031490179244428873,
+            -0.0004223523195832968,
+            0.02092085396870971,
+            -0.005693922960199416,
+            0.026912836194969716,
+            -0.028351292340084912,
+            0.020934960944578054
+          ],
+          [
+            -0.04349691744428128,
+            0.023233811277896168,
+            -0.040434524160809816,
+            -0.016304531460627915,
+            -0.005227365554310382,
+            0.025707291276194158,
+            -0.047382138669490814,
+            -0.03656283353921026
+          ],
+          [
+            0.03488768434617669,
+            -0.04991603211965412,
+            -0.031653381208889185,
+            -0.0010697293328121305,
+            -0.025401928322389723,
+            0.016808436578139664,
+            -0.02903996016830206,
+            0.02850994821637869
+          ],
+          [
+            -0.01433071589563042,
+            0.009338192362338306,
+            -0.0406533939531073,
+            0.015605215798132122,
+            0.042998280166648334,
+            -0.031197580904699863,
+            0.007634834269993007,
+            0.01933403175789863
+          ],
+          [
+            -0.034254149487242105,
+            0.01200571453664452,
+            0.02285602444317192,
+            0.016260504024103284,
+            0.04536045568529517,
+            -0.00803047341760248,
+            0.007324427645653487,
+            -0.024596585892140865
+          ],
+          [
+            -0.009064830676652492,
+            0.03720003229100257,
+            -0.003937826142646372,
+            0.029882191843353213,
+            0.032322013494558634,
+            0.024276438867673278,
+            0.0010471799876540899,
+            0.014737438480369748
+          ],
+          [
+            0.018983028270304205,
+            0.0003143522422760725,
+            -0.026117305248044433,
+            0.019633651827462018,
+            -0.001466004690155387,
+            -0.027961425553075972,
+            0.036901948926970365,
+            0.031714028259739284
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            -0.03787018312141299,
+            0.03172980304807425,
+            0.027585094259120525,
+            -0.008270795596763492,
+            0.028568634879775345,
+            0.038721733400598174,
+            0.03721834979951382,
+            0.02236494915559888
+          ],
+          [
+            0.02201210651546717,
+            -0.015454886760562659,
+            -0.00017334939911961555,
+            0.014224450173787774,
+            0.026870547654107214,
+            0.002446387917734683,
+            0.021664188127033412,
+            -0.028590389038436116
+          ],
+          [
+            -0.016658127843402325,
+            -0.03206217905972153,
+            -0.03361111839767546,
+            0.005408622068352998,
+            -0.02831596045289189,
+            -0.014459270099177957,
+            -0.04663229046855122,
+            0.031155599793419243
+          ],
+          [
+            -0.0003506345907226205,
+            0.007951702969148756,
+            -0.021361914835870268,
+            0.02645831578411162,
+            -0.015398390009067953,
+            0.0013708251528441906,
+            -0.024967389507219197,
+            0.032506283652037386
+          ],
+          [
+            0.01808607631828636,
+            0.006371932616457344,
+            -0.03395179274957627,
+            -0.04896001787856222,
+            0.0249450245173648,
+            -0.004292067512869835,
+            0.012867438583634795,
+            0.022488697851076725
+          ],
+          [
+            -0.04960574514698238,
+            0.039312533428892495,
+            -0.0008783625671640038,
+            0.03191078258678317,
+            0.004918429465033115,
+            -0.003928890614770353,
+            0.010955828940495849,
+            -0.01540647866204381
+          ],
+          [
+            0.032284979103133084,
+            -0.009451919374987483,
+            -0.03709718966856599,
+            0.030125698866322638,
+            9.921516757458449e-05,
+            0.04391570002771914,
+            -0.04974002845119685,
+            0.028406854695640506
+          ],
+          [
+            -0.008921125577762723,
+            -0.04741232325322926,
+            -0.013408745476044715,
+            0.04021806018427015,
+            0.022855367115698758,
+            0.005655141337774694,
+            0.03659459399059415,
+            -0.032330393232405184
+          ]
+        ]
+      },
+      {
+        "episodes": 200,
+        "teamASenderLogits": [
+          [
+            0.04201576023122789,
+            -0.004089137261525547,
+            -0.03221287629616267,
+            -0.0117670096774732,
+            0.004973270806125761,
+            0.03616035961506356,
+            0.018989468154675955,
+            0.029645739639749702
+          ],
+          [
+            -0.014096505370683049,
+            -0.011592234222284305,
+            -0.037969113025933005,
+            0.029696127510198275,
+            0.007950035236498969,
+            0.0018659469356023216,
+            0.05437026909892006,
+            -0.026222376479827246
+          ],
+          [
+            0.037628484450667514,
+            -0.022465425442873478,
+            -0.03776800193409194,
+            0.022838482569548166,
+            0.01951417718436515,
+            0.0193104618518319,
+            -0.010414499694846927,
+            -0.04138635221775183
+          ],
+          [
+            -0.05524455106773114,
+            -0.027012137987590272,
+            -0.038092749370882695,
+            -0.04143365935141376,
+            -0.009447838296677717,
+            -0.01038340376052807,
+            0.018564182212244918,
+            0.0354038269716829
+          ],
+          [
+            -0.051416018600964564,
+            -0.007645800287725022,
+            -0.02370012441852442,
+            -0.01146986958100399,
+            0.036125235570130934,
+            -0.026634441057697984,
+            0.04624509445410374,
+            -0.00215783750803087
+          ],
+          [
+            0.003934720257669265,
+            0.029398736666897303,
+            -0.05355290285312438,
+            -0.021655869642422634,
+            -0.022733978004191014,
+            0.026616424456016117,
+            -0.01482294210897455,
+            0.03524274964270355
+          ],
+          [
+            0.025653265774627124,
+            0.02398264006495307,
+            -0.0209469054238122,
+            -0.052002717604044964,
+            0.011343417447585526,
+            0.026001765080491568,
+            -0.017683771874308623,
+            0.007724188715378073
+          ],
+          [
+            -0.05470446475571918,
+            -0.047222030609709385,
+            0.05286313787993214,
+            -0.02145396168337213,
+            0.01754606209022473,
+            -0.00977424209276508,
+            -0.007800008812762738,
+            0.03786429152165634
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.011419900437663472,
+            0.013722040503221632,
+            0.05375802568096786,
+            0.04887950142135829,
+            0.046216194634908156,
+            -0.020238439990490898,
+            -0.008211023600060305,
+            0.04136608125683608
+          ],
+          [
+            0.021483400353135937,
+            0.024538021976314883,
+            -0.01262568256708474,
+            -0.014727470418912607,
+            -0.038778707499003875,
+            -0.030540408466654335,
+            0.016451613254987764,
+            0.030964652998482084
+          ],
+          [
+            0.03763585300274716,
+            -0.027952809788691677,
+            -0.04803215496056802,
+            -0.013963178377912323,
+            -0.00912488718350686,
+            -0.025932748560931227,
+            0.045268600652313,
+            -0.02664016072560519
+          ],
+          [
+            0.03399070494854664,
+            0.04295177479587981,
+            0.033893426883349086,
+            -0.01701208091739468,
+            -0.02759599859797046,
+            0.038603965990759076,
+            0.01855779026022654,
+            -0.01845780632292189
+          ],
+          [
+            -0.014446711369812064,
+            0.0065414057002812775,
+            0.054224776118943885,
+            0.013110895153846584,
+            0.032840107160912305,
+            0.031055381440544032,
+            -0.02323569157092873,
+            0.0017043988305522114
+          ],
+          [
+            0.017197001494546633,
+            -0.042434502051588247,
+            -0.00556665743656092,
+            0.010282549999904678,
+            0.012220167685177136,
+            -0.005131731392049678,
+            0.020941232938445364,
+            0.03385173765173223
+          ],
+          [
+            0.010532490307062681,
+            0.015790157792608336,
+            0.0423220693971626,
+            0.01208382951113167,
+            0.027537863574635477,
+            -0.0239817890250543,
+            -0.05584910935193551,
+            -0.026921034154507313
+          ],
+          [
+            -0.030664711628064674,
+            -0.04331378791400777,
+            0.017664921615389847,
+            0.041140498383519734,
+            -0.04605736496652585,
+            -0.027403984274381538,
+            -0.00018304330489918893,
+            0.049613790687992376
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            0.01364033563891166,
+            -0.012433157746464757,
+            0.004604210420653888,
+            -0.0070208304818131385,
+            -0.0049073826978729505,
+            -0.013243042180809888,
+            -0.006833078002924785,
+            -0.03241177902625658
+          ],
+          [
+            -0.025402890930750974,
+            -0.001534391396226972,
+            -0.0001108380700271407,
+            0.01830870281344209,
+            -0.006484492600960886,
+            0.037699357902231084,
+            -0.030598273221838272,
+            0.01855446651842391
+          ],
+          [
+            -0.03287218637767937,
+            0.020137741855026384,
+            -0.04390245421409084,
+            -0.005923592491722024,
+            -0.009069504508676293,
+            0.025247724344258666,
+            -0.052701643043013675,
+            -0.041383293838742986
+          ],
+          [
+            0.030530635913157952,
+            -0.05501355840816408,
+            -0.02066800422184641,
+            -0.0030345247625758764,
+            -0.030004985821116832,
+            0.012345975692434862,
+            -0.029655884585603434,
+            0.03862538418236163
+          ],
+          [
+            -0.014693610942857873,
+            0.008209950275847035,
+            -0.03815576622934461,
+            0.01645004633599689,
+            0.04429926397970023,
+            -0.029652891565796775,
+            0.003112789005998042,
+            0.019159082742029893
+          ],
+          [
+            -0.0360484879837066,
+            0.0063845126551536355,
+            0.01963700343464279,
+            0.017692164467191834,
+            0.043316894219446116,
+            -0.00845350523652556,
+            0.018225080591776337,
+            -0.02382774461009563
+          ],
+          [
+            -0.0036445127504966326,
+            0.029033592000694834,
+            -0.013233879298914085,
+            0.021372959454755352,
+            0.05042399470069461,
+            0.017744512419344168,
+            0.01719195725582387,
+            0.007574014363410547
+          ],
+          [
+            0.014198688780054296,
+            -0.004285222483981153,
+            -0.026228155837443257,
+            0.030462872550962382,
+            0.008282765558519681,
+            -0.029755487400059177,
+            0.030271374762435625,
+            0.02905543810498776
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            -0.04085388096559257,
+            0.030675351808056354,
+            0.03505645163919432,
+            -0.013060962380596872,
+            0.023379259190804826,
+            0.03592643946784749,
+            0.04632028969587807,
+            0.02260463736891291
+          ],
+          [
+            0.020329435566858456,
+            -0.01616205646825052,
+            0.0014643866723506316,
+            0.015969523126156338,
+            0.0270359029900795,
+            0.004021457076706792,
+            0.020330602286921972,
+            -0.029990196060811308
+          ],
+          [
+            0.0017174107384831548,
+            -0.034894265700902524,
+            -0.038025939592529645,
+            0.008029250598279105,
+            -0.02975586024490934,
+            -0.017037730864678243,
+            -0.04979239520593939,
+            0.02458480581254876
+          ],
+          [
+            -0.004457891982461756,
+            0.005717848980000031,
+            -0.010916872705007437,
+            0.026913636874979992,
+            -0.018435504130525616,
+            -0.0036677106427281977,
+            -0.032839504623127416,
+            0.04389479684413232
+          ],
+          [
+            0.02080742624332719,
+            0.0036340970831877034,
+            -0.0418947161291355,
+            -0.05283033503673737,
+            0.02047777967498513,
+            -0.011806580442022457,
+            0.033831528801449566,
+            0.02533609155075743
+          ],
+          [
+            -0.03716105937078808,
+            0.04742403118399187,
+            -0.004841799095134952,
+            0.030867396151595644,
+            0.0023975621531002527,
+            -0.006146424546886114,
+            0.003670511119540442,
+            -0.018932120165174975
+          ],
+          [
+            0.026649544233005428,
+            -0.013108684358617152,
+            -0.04404232876700442,
+            0.018822347486879505,
+            -0.0006187086200085122,
+            0.05157449216410026,
+            -0.027393915021126532,
+            0.026660563248411075
+          ],
+          [
+            0.004259816694521231,
+            -0.05215450559447404,
+            -0.01468918883971007,
+            0.04611747528933533,
+            0.020561529543881303,
+            0.001841804861744682,
+            0.03053264925413862,
+            -0.0332190061205412
+          ]
+        ]
+      },
+      {
+        "episodes": 500,
+        "teamASenderLogits": [
+          [
+            0.04274043965897097,
+            -0.003348334906102963,
+            -0.04348391332122087,
+            -0.01676982700409994,
+            0.009858967383557647,
+            0.040492192007191195,
+            0.03989279626994419,
+            0.014333255123441222
+          ],
+          [
+            -0.022793387504148794,
+            -0.026136798212309742,
+            -0.038901667864593856,
+            0.04030751258786584,
+            0.007825544910283852,
+            0.018701170919575256,
+            0.06423547546320753,
+            -0.03923570061738808
+          ],
+          [
+            0.03847719408950451,
+            -0.01806689032895279,
+            -0.03900727263153228,
+            0.02890883493173721,
+            0.018303282086502743,
+            0.016194358961534303,
+            -0.020704351389086374,
+            -0.03684782895285878
+          ],
+          [
+            -0.03251172368346923,
+            -0.02375566949250131,
+            -0.04518222722817192,
+            -0.04229616485832161,
+            -0.014826329932898922,
+            -0.017179112026329497,
+            0.005696105134753279,
+            0.042408791436043376
+          ],
+          [
+            -0.056013223358883875,
+            -0.01645160234910618,
+            -0.02385576877002886,
+            0.009847471792908296,
+            0.03636640765700708,
+            -0.01867837486288274,
+            0.03833347502508684,
+            -0.010202146563812738
+          ],
+          [
+            0.0009955222253587091,
+            0.01832956831513264,
+            -0.03508332792429456,
+            -0.0356932840465331,
+            0.003142434474440589,
+            0.011008405489693654,
+            -0.0058399027069169105,
+            0.025567522587692626
+          ],
+          [
+            0.030464149682819037,
+            0.020799754873730987,
+            -0.03227122106080208,
+            -0.0614563478317818,
+            0.028365183837362487,
+            0.02888677318449035,
+            -0.02316333472052228,
+            0.012446924215572861
+          ],
+          [
+            -0.0685317915375989,
+            -0.05916636186818352,
+            0.050747503864272916,
+            -0.012980370549613962,
+            0.023774309949390587,
+            -0.017228927814686205,
+            0.01235057474828854,
+            0.03835384674561525
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.02074401770302703,
+            0.00868595945111168,
+            0.04884072133859102,
+            0.06787912738143864,
+            0.03703830499316161,
+            -0.03124165734166806,
+            -0.001454684437538332,
+            0.03642049125628068
+          ],
+          [
+            0.029219503647094528,
+            0.022010623661039393,
+            -0.006888836259220909,
+            -0.022832670641284584,
+            -0.0386145929551252,
+            -0.026344505347331355,
+            0.016732107180465364,
+            0.023483790345627864
+          ],
+          [
+            0.026888579860726694,
+            -0.019666244687584537,
+            -0.05346387209485862,
+            -0.01886745935963364,
+            -0.01817579059002478,
+            -0.005663090354216066,
+            0.038108311871185546,
+            -0.017901920587749733
+          ],
+          [
+            0.022193523551100942,
+            0.06126259257189579,
+            0.03631394178964581,
+            -0.02619534633484672,
+            -0.012894150529459305,
+            0.030752939156350377,
+            0.01342592877669414,
+            -0.01992765194090689
+          ],
+          [
+            -0.008979026124398859,
+            -0.008356579378611069,
+            0.03843046023461282,
+            0.008494525161087134,
+            0.02183173483818857,
+            0.06204700430870372,
+            -0.008226277328515611,
+            -0.00344728024672721
+          ],
+          [
+            0.030468092250208346,
+            -0.02618042669972081,
+            -0.018995501491166602,
+            -0.0005014284376130649,
+            0.01934889099967538,
+            -0.011836650226563874,
+            0.028274679639499006,
+            0.020782142855288815
+          ],
+          [
+            0.016100112495014633,
+            0.02006703410535434,
+            0.034124727419850336,
+            0.010470904978803486,
+            0.017260334254744124,
+            -0.01771473312956763,
+            -0.0699480509808861,
+            -0.008845851092209553
+          ],
+          [
+            -0.0359822051676601,
+            -0.04918476829762223,
+            0.020447644657184905,
+            0.037291866288652976,
+            -0.047647941536020255,
+            -0.032864256274287296,
+            0.014620002263811785,
+            0.05411597666496313
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            0.006786306506007849,
+            -0.004593840252243636,
+            0.006555652026070275,
+            -0.019210777926870322,
+            -0.002508084760612205,
+            -0.0021938463578771326,
+            -0.009944165582656685,
+            -0.03349596772839471
+          ],
+          [
+            -0.033482636572883945,
+            0.015071075061149465,
+            -0.0037465524694913228,
+            0.003008207090727892,
+            -0.014689447005171356,
+            0.054266539322162945,
+            -0.028109530323231383,
+            0.018113985911030556
+          ],
+          [
+            -0.027341757479161292,
+            0.006313597512376847,
+            -0.05235936696675821,
+            -0.01932354599998622,
+            -5.7242857863334506e-05,
+            0.01867944701878378,
+            -0.031062955371272554,
+            -0.03531538413075918
+          ],
+          [
+            0.024817894371966225,
+            -0.06541780260025416,
+            -0.014818450995028683,
+            -0.009874705866826252,
+            -0.021682562649996854,
+            0.02246007547227484,
+            -0.03825904163544321,
+            0.04589963189195591
+          ],
+          [
+            -0.024802613925782705,
+            0.011300304797449208,
+            -0.036310047409120805,
+            0.023275119360063486,
+            0.0396630196635286,
+            -0.02923425290588791,
+            0.006303319918968115,
+            0.018534014102354827
+          ],
+          [
+            -0.04448520007484214,
+            0.004815718856260522,
+            0.018964541159235487,
+            0.0391820192259792,
+            0.043824701722633704,
+            0.005658063599041774,
+            0.0075653233586029265,
+            -0.038599250309028534
+          ],
+          [
+            -0.01581286745028894,
+            0.027288543664746073,
+            -0.019332549381990225,
+            0.015597359127340466,
+            0.04922825431907742,
+            0.01605221797617091,
+            0.00868975089648345,
+            0.04475192899377352
+          ],
+          [
+            0.01794865711945285,
+            -0.011182263361136355,
+            -0.03577494104110326,
+            0.02463226861486457,
+            0.0038097725892199657,
+            -0.01913309676243073,
+            0.025573983218467662,
+            0.04612789365814146
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            -0.02951936068626127,
+            0.027659801428288933,
+            0.04166091362977042,
+            -0.014476367229270402,
+            0.015835157296768432,
+            0.026734364719419305,
+            0.04376676541831831,
+            0.028386311247470816
+          ],
+          [
+            0.034970974944877595,
+            -0.000704250581174893,
+            -0.004182057520296146,
+            0.006801558416127637,
+            0.03381521961846484,
+            0.00907422388483415,
+            0.006615442239232632,
+            -0.04339205581205395
+          ],
+          [
+            0.0035726675579488957,
+            -0.02808068164633218,
+            -0.04871161516754201,
+            0.01500694831149407,
+            -0.027933541104911856,
+            -0.015311153575036214,
+            -0.057351294218970304,
+            0.02363394538370149
+          ],
+          [
+            -0.012659013796936479,
+            -0.0005287326166326508,
+            -0.015502071771151045,
+            0.01479506992784868,
+            -0.008554164359728333,
+            0.031060452333064856,
+            -0.03820815325815623,
+            0.0358054121569531
+          ],
+          [
+            0.021762710642278547,
+            9.576498493931546e-05,
+            -0.041470472713001326,
+            -0.047257121054295484,
+            0.02604498670719724,
+            -0.009092956369612163,
+            0.03270014875652325,
+            0.014772230791782309
+          ],
+          [
+            -0.025761099103852037,
+            0.056356123451601785,
+            -0.022628286663922793,
+            0.026495648120409228,
+            0.0019978199329252527,
+            0.0032786342612990244,
+            -0.012991986295447242,
+            -0.009468756272769132
+          ],
+          [
+            0.03154226408091635,
+            -0.0047477947195037895,
+            -0.02786404448516514,
+            0.01487810787950977,
+            -0.0004895108404674188,
+            0.03916995166139141,
+            -0.03302023201790145,
+            0.019074568806859923
+          ],
+          [
+            0.0019838282595100055,
+            -0.06017432818436064,
+            -0.016518677556589343,
+            0.0434667295766703,
+            0.014764010396910152,
+            -0.010741029285846554,
+            0.05299298596903904,
+            -0.0225229440864371
+          ]
+        ]
+      },
+      {
+        "episodes": 1000,
+        "teamASenderLogits": [
+          [
+            0.03827323629509608,
+            0.01632267474729114,
+            -0.035722988034372544,
+            -0.02115621206534824,
+            -0.006503326644146115,
+            0.022110201971439453,
+            0.03886550469815975,
+            0.031526484243561886
+          ],
+          [
+            -0.010977901407664827,
+            -0.012675940466444616,
+            -0.05325456231585083,
+            0.02928107742351693,
+            0.004976658003835794,
+            0.020369121682584316,
+            0.04987543314087748,
+            -0.02359173637836225
+          ],
+          [
+            0.04280438812929424,
+            -0.009513201496434913,
+            -0.04921974372427934,
+            0.013523726548105615,
+            0.007020077526236939,
+            0.04860444820484107,
+            -0.02306398608092515,
+            -0.04289838233998988
+          ],
+          [
+            -0.04452588011758469,
+            -0.02389239415896263,
+            -0.05570040893361955,
+            -0.02473221344082354,
+            -0.025423007254133052,
+            -0.027139142727163296,
+            0.013310052770096989,
+            0.06045666321129397
+          ],
+          [
+            -0.05299552138744877,
+            -0.008334336398765853,
+            -0.03814047721750074,
+            0.008602189984345747,
+            0.04424284477748217,
+            0.0016378925399176325,
+            0.026652640356341965,
+            -0.02231899408408434
+          ],
+          [
+            0.019894252393705705,
+            0.03074273180223293,
+            -0.036382474378745915,
+            -0.03883631585015281,
+            -0.004394913384069617,
+            -0.002691384036128669,
+            0.0021393110528486626,
+            0.011955730814883363
+          ],
+          [
+            0.025234270876951546,
+            0.015507975657600315,
+            0.004235054888165461,
+            -0.06940708291378758,
+            0.03513581727106761,
+            0.022997590571439415,
+            -0.0507631917904059,
+            0.02113144761983866
+          ],
+          [
+            -0.07830215258973418,
+            -0.0528876851234448,
+            0.025287014275722382,
+            -0.017073729609528274,
+            0.01783018439020822,
+            0.009229191393912702,
+            0.028318269399866546,
+            0.034917691400482107
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.016488997715692903,
+            0.024249699930395174,
+            0.03507668864575455,
+            0.05731381380625717,
+            0.03132980573659133,
+            -0.009240787687385298,
+            0.003964923657022859,
+            0.02772913854007559
+          ],
+          [
+            0.061437068029580426,
+            0.02229633005553949,
+            -0.011844160077249219,
+            -0.03792820056874805,
+            -0.05113025185903486,
+            -0.028910040017569902,
+            0.009155212187656683,
+            0.03368946188109054
+          ],
+          [
+            0.033841640824422446,
+            -0.03271797617962585,
+            -0.0675317831804801,
+            -0.03285713764903285,
+            -0.022042868918353165,
+            -0.004432459507168561,
+            0.08082146265097119,
+            -0.02382236398288824
+          ],
+          [
+            0.018684559377084988,
+            0.057280156822006115,
+            0.030421209430346995,
+            -0.006056235882734861,
+            -0.006773303821215522,
+            0.02920581735014722,
+            0.007911314016976633,
+            -0.025741740252137407
+          ],
+          [
+            -0.00988872086083983,
+            -0.004828972963874548,
+            0.03180765030615172,
+            -2.9765715798237696e-05,
+            0.02139112306575898,
+            0.06007149338674968,
+            0.011252242995954058,
+            -0.007980488749762326
+          ],
+          [
+            0.014903525588110138,
+            -0.017874467392814366,
+            0.003600485587070298,
+            -0.014043456857891672,
+            0.019994731167594513,
+            -0.027446637011562528,
+            0.020659298116150034,
+            0.041566319692950784
+          ],
+          [
+            0.016250824874779767,
+            0.015402729370068487,
+            0.01547729595634749,
+            0.014088113892113778,
+            0.014439327477379575,
+            -0.0003956293463648723,
+            -0.07667351285162631,
+            0.002925328678405748
+          ],
+          [
+            -0.012211956101309618,
+            -0.033560454067777155,
+            -0.003908818684132817,
+            0.0465222932566181,
+            -0.054330794727839145,
+            -0.0353373986601964,
+            0.018309340384633166,
+            0.03531410719902677
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            0.0006970050611335084,
+            -0.02346322980717579,
+            -0.004507600218871584,
+            -0.003764049078093499,
+            -0.0022440743612835634,
+            -0.008558255864866922,
+            0.008823305330995977,
+            -0.0255878251384147
+          ],
+          [
+            -0.014532497719907575,
+            0.0025835597396210077,
+            -0.008631388982037327,
+            0.010578164812663092,
+            -0.019075969390892032,
+            0.05811421938321803,
+            -0.03243737551056214,
+            0.013832928682189792
+          ],
+          [
+            -0.03467808784079899,
+            0.019899388847231445,
+            -0.051414904790608916,
+            -0.01671636457891205,
+            -0.006518677005847149,
+            0.020200557895523927,
+            -0.01842234805947831,
+            -0.05281677274175013
+          ],
+          [
+            0.006844647448757974,
+            -0.07654658923362831,
+            -0.013598976268545726,
+            -0.026649313518551838,
+            0.007989942362178166,
+            0.024854031858178395,
+            -0.03146752982292261,
+            0.05169882516318175
+          ],
+          [
+            -0.036056969148023345,
+            -0.0030069232610209903,
+            -0.033929593943953694,
+            0.019892021993545343,
+            0.041017510401167696,
+            -0.02395553488727727,
+            0.011309613431992532,
+            0.03345873901514257
+          ],
+          [
+            -0.03835755510406144,
+            0.006854735595913709,
+            0.012913180627703021,
+            0.04938262343438683,
+            0.039106873030507194,
+            -0.0038188025125587156,
+            0.006761475264059892,
+            -0.035916612798067564
+          ],
+          [
+            -0.01702915113385053,
+            0.02557531680470506,
+            -0.034864211814029454,
+            0.012860906716007661,
+            0.054117512554132705,
+            0.02028153392456166,
+            0.007892063476384926,
+            0.057628667617400625
+          ],
+          [
+            0.011206594017374118,
+            -0.003701881209008109,
+            -0.018724807299993255,
+            0.014683546144610832,
+            -0.0035047477260418056,
+            -0.007005523690796267,
+            0.022380738471172144,
+            0.03666835532815851
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            -0.028292781311701213,
+            0.04481774580171257,
+            0.03680621487275766,
+            -0.021462105993237297,
+            0.012986690799670526,
+            0.02758142590060022,
+            0.0475058432083143,
+            0.020104552546387763
+          ],
+          [
+            0.033105420387694935,
+            -0.0015923273394451423,
+            0.006708685844704672,
+            -0.0021148400807710944,
+            0.019427806102793023,
+            0.021955135455145398,
+            0.007962095714685494,
+            -0.042452920894795416
+          ],
+          [
+            -0.0011696251990125767,
+            -0.03467514411256711,
+            -0.03521586868476963,
+            0.020993468188296397,
+            -0.04015610264573503,
+            -0.021321124219963763,
+            -0.05382326867063859,
+            0.030192940884742163
+          ],
+          [
+            0.0012743939200048383,
+            -0.0002813977518338808,
+            -0.017126034265561328,
+            0.008282190422620331,
+            -0.01149687280958933,
+            0.042915553165435806,
+            -0.038794364305151034,
+            0.021435330239336515
+          ],
+          [
+            0.02062498374178297,
+            -0.00801361292853137,
+            -0.04242594959180164,
+            -0.016656660968390736,
+            0.007192119638524882,
+            -0.01199293055496031,
+            0.04617362908058308,
+            0.0026537133286047908
+          ],
+          [
+            -0.038757159074844436,
+            0.05960655774478187,
+            -0.031937687847041187,
+            0.029648653666426605,
+            0.002883619706555319,
+            -0.004491904879960735,
+            -0.008528853574014606,
+            0.008854871688341254
+          ],
+          [
+            0.0555622322737362,
+            -0.018223508353523373,
+            -0.012612332498405673,
+            -0.0010941610775040504,
+            0.00093347400313823,
+            0.042736824329558894,
+            -0.03767554877255902,
+            0.008916330461198472
+          ],
+          [
+            0.017740396789289303,
+            -0.06792705375223347,
+            -0.025021557040321215,
+            0.046236462136192306,
+            0.019355718967196994,
+            -0.006306917634743513,
+            0.05584945842916413,
+            -0.03667593280564867
+          ]
+        ]
+      },
+      {
+        "episodes": 2000,
+        "teamASenderLogits": [
+          [
+            0.031237664636936415,
+            0.00799314298520394,
+            -0.015236476634947895,
+            -0.023211784191260024,
+            -0.003778184264907277,
+            0.016277816925247362,
+            0.050101814008046,
+            0.020331581747362885
+          ],
+          [
+            0.010146564255218087,
+            -0.00499644932676974,
+            -0.0452873972394062,
+            0.004036771227655457,
+            0.011060661676023664,
+            0.009398987518736036,
+            0.06589394784765862,
+            -0.04625093627662393
+          ],
+          [
+            0.03627630316085892,
+            -0.01868281204323898,
+            -0.047726512211727995,
+            0.03517267013726192,
+            0.022881880114738618,
+            0.032257832891571615,
+            -0.01290309205733061,
+            -0.06001894322528494
+          ],
+          [
+            -0.042751008947077174,
+            -0.022186087979905338,
+            -0.05509288532584302,
+            -0.031081648116005323,
+            -0.01435974053463194,
+            -0.029328895825476486,
+            0.005858394621223819,
+            0.061295541456819626
+          ],
+          [
+            -0.07373715098459376,
+            -0.009412386811949227,
+            -0.0504988550534036,
+            -0.006952843721292957,
+            0.09308323220242126,
+            0.033948193826627775,
+            0.0022940574962130025,
+            -0.029378008383734704
+          ],
+          [
+            0.02897269668359236,
+            0.013121258739967065,
+            -0.02740854907717464,
+            -0.050564268115387494,
+            -0.012155338071301968,
+            -0.0245656957447588,
+            -0.0027441141628433688,
+            0.057770948162480476
+          ],
+          [
+            0.0024027763241902776,
+            0.013234983409744477,
+            0.03049767775236431,
+            -0.04774928326388684,
+            0.040775120920350086,
+            0.003968701729353893,
+            -0.0839360067394273,
+            0.04487791204818062
+          ],
+          [
+            -0.09008855530875816,
+            -0.06534749148723282,
+            -0.010127810796662565,
+            -0.019266470919664526,
+            0.003005149627503622,
+            -0.00019512830174815265,
+            0.09242558191910806,
+            0.0569135088049392
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.026875828102071304,
+            0.06648514685368592,
+            0.03756631317911882,
+            0.0405691068083512,
+            0.012365282402980085,
+            -0.0004396158513034383,
+            -0.007210379682255899,
+            0.010700598531756254
+          ],
+          [
+            0.06019731451406061,
+            0.03314393079996216,
+            0.0008039253084607216,
+            -0.04653111774368278,
+            -0.03844614926307233,
+            -0.03340370081925594,
+            -0.004906678310635221,
+            0.02590789514542788
+          ],
+          [
+            0.06186380712568624,
+            -0.03496700281986448,
+            -0.058482755484345256,
+            -0.04809810336724938,
+            -0.03561933034647657,
+            -0.00023959951050178565,
+            0.0936831575023152,
+            -0.046881659041719106
+          ],
+          [
+            0.013599374588537919,
+            0.0453005780131494,
+            0.05796820951805511,
+            -0.011116029267263244,
+            -0.007859566445384717,
+            0.014452313753365774,
+            0.010622776837323822,
+            -0.018035879957309892
+          ],
+          [
+            0.0037750027728577613,
+            -0.004105680098551673,
+            0.03392150237917333,
+            -0.0013074507721344234,
+            0.06296886930079319,
+            0.042527205484282134,
+            -0.0096481390058822,
+            -0.026336748596198615
+          ],
+          [
+            0.020805924103876383,
+            -0.025106537474860746,
+            0.007213306372674366,
+            -0.018333841026246,
+            0.05677672818030331,
+            -0.035455041483465816,
+            0.006487023460884869,
+            0.028972236756440832
+          ],
+          [
+            0.02438563518999116,
+            0.020786898419536112,
+            0.02063622475806994,
+            -0.015148747292165015,
+            -0.01336022768796485,
+            -0.004624268202211964,
+            -0.10024503327429467,
+            0.06908399614014292
+          ],
+          [
+            -0.019056420488477294,
+            -0.06627950115596308,
+            -0.021675626863059978,
+            0.03931017762704763,
+            -0.07890107707791712,
+            0.01407832115923893,
+            0.03627041054292807,
+            0.057050034855225834
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            -0.005629906123193075,
+            -0.00359673991813708,
+            -0.007524521528728986,
+            -0.007445462929132366,
+            -0.025331368278147158,
+            0.012117594920125293,
+            -0.0014798159742535483,
+            -0.01971450424510965
+          ],
+          [
+            -0.02214052929426077,
+            0.0004402090446852106,
+            -0.023545700987827954,
+            0.008023335870663678,
+            -0.03435374151191045,
+            0.08383977626232199,
+            -0.026237816114403227,
+            0.024406107745024386
+          ],
+          [
+            -0.036838261991456095,
+            0.004431182839160325,
+            -0.04231472112044103,
+            -0.021308680080521777,
+            -0.00016408205629777923,
+            0.016804881255779582,
+            -0.0026822967646714007,
+            -0.05839523035619204
+          ],
+          [
+            -0.010956981144519375,
+            -0.044971995428074084,
+            -0.005760472342937287,
+            0.005501975501118778,
+            -0.012235471221642225,
+            0.005961501990958566,
+            -0.05620614658474542,
+            0.061792627218488855
+          ],
+          [
+            -0.010743239403550198,
+            -0.008597562077837987,
+            -0.027223771822796953,
+            -0.008182119646700068,
+            0.04855548314853786,
+            -0.012920235833382313,
+            0.01303886404834312,
+            0.014801445188959398
+          ],
+          [
+            -0.038966106352671566,
+            -0.004699306825984291,
+            0.013298073946751672,
+            0.09867886315076588,
+            0.04056943680344539,
+            -0.018209893962288816,
+            -0.002228927915961673,
+            -0.05151622130617363
+          ],
+          [
+            -0.03480759690373541,
+            0.07583016601271501,
+            -0.01889164047242711,
+            0.013334972113220477,
+            0.0416573769637739,
+            -0.006005468234401899,
+            0.022390149260548598,
+            0.03295467940561911
+          ],
+          [
+            -0.001055064176431337,
+            -0.006738148614750165,
+            -0.0387862385169335,
+            0.043593295289596976,
+            -0.006059565069204198,
+            0.005466843857208888,
+            0.0344838622390529,
+            0.021097289026936607
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            -0.02472861106237847,
+            0.02437725422669743,
+            0.043807460204428994,
+            0.00912982118230319,
+            0.039682650576470996,
+            0.015159975893838894,
+            0.03040460048165273,
+            0.0022144343214907792
+          ],
+          [
+            0.06835316412548022,
+            -0.008386034597033135,
+            -0.016386480141344407,
+            0.015401346689254428,
+            0.01736886231326386,
+            -0.0012300992579189706,
+            0.029576077746367665,
+            -0.06169778168805783
+          ],
+          [
+            0.007015386023407513,
+            -0.052118408109125054,
+            -0.03659409087730578,
+            0.037389293122793724,
+            -0.029292263675116257,
+            -0.016234108723673302,
+            -0.04103855913193673,
+            -0.0043019730886922555
+          ],
+          [
+            0.01531205068419354,
+            -0.02739172813885711,
+            -0.023814906537829042,
+            0.031737740990983816,
+            -0.02735846376781301,
+            0.07827644918129179,
+            -0.055580099155292766,
+            0.01502775535858471
+          ],
+          [
+            0.021813202073953642,
+            -0.00810325185800443,
+            -0.025874312284190626,
+            -0.03669179858822987,
+            0.01766645103392068,
+            -0.006653888756173584,
+            0.045937564530930834,
+            -0.010538674406394988
+          ],
+          [
+            0.0032857511199664235,
+            0.07421894274377827,
+            -0.06406505741992506,
+            0.009799121627516965,
+            0.016934807170067262,
+            -0.012075475852723278,
+            -0.028404670573211444,
+            0.017584678614774925
+          ],
+          [
+            0.06359441035723949,
+            -0.023323605748999422,
+            0.002823491670675508,
+            -0.016876881076320505,
+            0.0031539928021463684,
+            0.03889934331505528,
+            -0.03739504379085102,
+            0.007667602836693946
+          ],
+          [
+            0.03983481571691969,
+            -0.07135998764695968,
+            -0.024154818302695922,
+            0.07316549541988221,
+            0.013273724686824872,
+            -0.010347273114606231,
+            0.04326215379034131,
+            -0.06042353546081042
+          ]
+        ]
+      },
+      {
+        "episodes": 4000,
+        "teamASenderLogits": [
+          [
+            0.03770867238686771,
+            -0.008065628732643593,
+            -0.02726008859026734,
+            -0.03213730428500229,
+            0.017501154010618403,
+            0.03269226558758563,
+            0.06083489596227791,
+            0.002441608872244947
+          ],
+          [
+            0.011417645054377468,
+            0.04433476131656515,
+            -0.032852057270147325,
+            -0.007144200821110839,
+            0.012975280933456528,
+            0.0012227824229158024,
+            0.03327057258436379,
+            -0.05922263453792853
+          ],
+          [
+            0.06794872395267099,
+            -0.022242325489722468,
+            -0.03413811759293185,
+            0.012832162407387318,
+            0.01819989744947862,
+            0.036534527063865924,
+            -0.04393796587983381,
+            -0.04793957514406625
+          ],
+          [
+            -0.02665615198602355,
+            -0.029981249240229865,
+            -0.044040627371108435,
+            -0.0358091457164375,
+            -0.027104455478323658,
+            -0.049239678362204,
+            -0.002866193676069171,
+            0.08805117117950034
+          ],
+          [
+            -0.08506634819186455,
+            -0.022528895778638654,
+            0.0091772060904926,
+            0.006720735218213253,
+            0.08206772772895271,
+            0.03193104052186393,
+            0.0004076112563503987,
+            -0.06336283827508195
+          ],
+          [
+            0.013790589335853802,
+            0.0872290953103431,
+            -0.06642632846880885,
+            -0.07153973005102764,
+            -0.04520926488566286,
+            0.008176263891075971,
+            -0.008044915610923714,
+            0.06445122889372383
+          ],
+          [
+            0.017395876299236807,
+            0.003734526200876058,
+            0.08255378989113164,
+            -0.08205889985159487,
+            0.08146229820210324,
+            0.008277501986555448,
+            -0.12337598253173698,
+            0.016082771984298194
+          ],
+          [
+            -0.10132651240643288,
+            -0.10355719403452293,
+            -0.01617322809255552,
+            -0.002529897091222611,
+            0.031229268145314126,
+            -0.008708278216973217,
+            0.07063963737337403,
+            0.09774498786050373
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.012057145394256638,
+            0.043956900707867876,
+            0.058549614613318424,
+            0.04252483947660919,
+            0.0139026169860425,
+            0.011279772238434899,
+            0.012683990081689609,
+            -0.008042599153814852
+          ],
+          [
+            0.04103448188438183,
+            0.07176490401862282,
+            -0.017586428829674122,
+            -0.06304613181326817,
+            -0.05607691968953109,
+            0.029950631501425753,
+            -0.024565543901811614,
+            0.015290426461119671
+          ],
+          [
+            0.03521033605933435,
+            -0.05326051678542216,
+            -0.061408309508663064,
+            -0.04366369982791424,
+            0.0029782400531539526,
+            -0.03660264779685604,
+            0.13766907749220597,
+            -0.049663965627993995
+          ],
+          [
+            0.011048960042053278,
+            0.023313804214505487,
+            0.029855175840435844,
+            -0.008546835654213693,
+            0.014797709480235857,
+            -0.005381187515505372,
+            -0.0023783559204497563,
+            0.04222250655341251
+          ],
+          [
+            0.022680360142001796,
+            -0.016160708625845715,
+            0.012785142867796839,
+            -0.018490525035005208,
+            0.045315104775653474,
+            0.025487744777624697,
+            0.009805341206125407,
+            0.020372101355988218
+          ],
+          [
+            0.036320376617160484,
+            -0.03596874415252589,
+            0.013448690694122092,
+            -0.01441948267997021,
+            0.04529054381632409,
+            -0.03754554583410011,
+            0.014111727015993815,
+            0.020122233412602903
+          ],
+          [
+            0.03501368899935794,
+            0.004539325444601088,
+            -0.01510361114872135,
+            0.00240272877038962,
+            -0.006544818694621835,
+            0.01440965133025634,
+            -0.11540618283264314,
+            0.08220369618248503
+          ],
+          [
+            -0.04762322708193696,
+            -0.10013747593751009,
+            -0.043346750716519465,
+            0.06503269559155822,
+            -0.09901030590172263,
+            0.03429803104691982,
+            0.04668203576309886,
+            0.10490131583513528
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            -0.01816841708356466,
+            -0.004205518539303948,
+            -0.027489449178841975,
+            -0.028403390526025488,
+            -0.012746170741239855,
+            0.024265947714449617,
+            0.039967071711698735,
+            -0.03182479743374905
+          ],
+          [
+            -0.007071347295276458,
+            -0.0070405326926879785,
+            -0.06289661511697675,
+            0.005538291828964737,
+            -0.0674006645653112,
+            0.1041662009712137,
+            -0.02301271294954994,
+            0.06814902083391672
+          ],
+          [
+            -0.010815038907960728,
+            0.03297951684258436,
+            -0.01242582289991944,
+            -0.02353627789033039,
+            -0.012343672160220056,
+            -0.006085971134046667,
+            -0.028187369354909078,
+            -0.08005257276983821
+          ],
+          [
+            0.02448445204960041,
+            -0.019511827674633383,
+            -0.005720199641480644,
+            0.014560770773993134,
+            -0.03848605064591349,
+            0.014059754863010093,
+            -0.08323525488677123,
+            0.03697339315084284
+          ],
+          [
+            -0.018675834577282932,
+            0.023530834306654497,
+            -0.048441514865289664,
+            -0.01642381804894716,
+            0.02479232220883702,
+            -0.019174013400364166,
+            0.01693854869568746,
+            0.04618233928227776
+          ],
+          [
+            -0.07702978793860922,
+            -0.038770750282911604,
+            0.07781705219812665,
+            0.10307385953685645,
+            0.042850437575784855,
+            -0.0176609451538173,
+            0.00697700984544827,
+            -0.06033095824299512
+          ],
+          [
+            -0.05910165933165141,
+            0.1460836954848103,
+            -0.05144796390399059,
+            -0.0019703176535015767,
+            0.044877212039589505,
+            0.016288211599351468,
+            0.014392588018705884,
+            0.017340871891999225
+          ],
+          [
+            0.013045029119509317,
+            0.02854887607529091,
+            -0.05574521843164008,
+            0.04163842061117037,
+            -0.011541551795490828,
+            0.0094514114454906,
+            0.019438582855619838,
+            0.007166724155526055
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            -0.03294411135720782,
+            0.03140976937276681,
+            0.031043278280016098,
+            0.06012543780783891,
+            0.05906679668025661,
+            -0.03367967116055808,
+            -0.0013992258908926151,
+            0.026425312092284596
+          ],
+          [
+            0.04005330043406881,
+            -0.023596545545949914,
+            -0.0012876136710261589,
+            0.030944017009153505,
+            0.026615003878747306,
+            -0.050049588332963225,
+            0.07882564176341876,
+            -0.05850516034543726
+          ],
+          [
+            0.009013915313086575,
+            -0.07796892777408876,
+            -0.004836337610118973,
+            0.04484210180682684,
+            -0.07142085323055783,
+            0.0479919693539788,
+            -0.07659638828061839,
+            -0.006200204038156387
+          ],
+          [
+            0.020465702442299137,
+            -0.02637361776515086,
+            -0.04065706532706735,
+            0.04487666658212042,
+            -0.019581691951831244,
+            0.09025583428094609,
+            -0.07727957891318127,
+            0.014502549267126979
+          ],
+          [
+            0.07144491352941067,
+            -0.04347339614243085,
+            -0.019012252264063202,
+            -0.06562838849078158,
+            0.0002388272626818466,
+            -0.0029191650991472946,
+            0.059393326959820775,
+            -0.002488574009678738
+          ],
+          [
+            0.01754752661874896,
+            0.10196856188969058,
+            -0.09018675624472872,
+            0.015119648251141498,
+            -0.004712872774841046,
+            -0.012006070047994487,
+            -0.018362521388560676,
+            0.007910581126787922
+          ],
+          [
+            0.10172566887737297,
+            -0.01071523020658547,
+            -0.015527519676446652,
+            -0.04974641428570782,
+            0.021695277142148195,
+            0.046759080648901837,
+            -0.05290185623629244,
+            -0.002745695897750977
+          ],
+          [
+            0.03400170269009286,
+            -0.034249067615787804,
+            -0.047883044494319786,
+            0.055178003150436805,
+            0.03915988711386133,
+            0.011015141862930492,
+            0.022870076626315,
+            -0.07684212424463312
+          ]
+        ]
+      },
+      {
+        "episodes": 8000,
+        "teamASenderLogits": [
+          [
+            0.006315559752094556,
+            0.048413067004078984,
+            -0.05939222386388248,
+            -0.08299175257934836,
+            -0.025408104989283302,
+            0.04024280247788448,
+            0.1337428471900096,
+            0.022793380220128015
+          ],
+          [
+            -0.011389243798736636,
+            0.07756192183682128,
+            -0.009517727160433887,
+            -0.013035642193279611,
+            0.030556817185293364,
+            -0.014362211455669452,
+            0.027821788883599527,
+            -0.0836335536151026
+          ],
+          [
+            0.11841547521923321,
+            -0.005416319845212961,
+            -0.07457994427272918,
+            0.005091132972819063,
+            0.007976159871806558,
+            0.01936901008253895,
+            -0.0522812343591082,
+            -0.03131695290249891
+          ],
+          [
+            -0.0727765017466921,
+            -0.05288380869821211,
+            0.041503720065372014,
+            -0.05389554531262243,
+            -0.08305415989862083,
+            -0.027317443032608673,
+            0.03343049915285136,
+            0.08734690881963682
+          ],
+          [
+            -0.042249718972825354,
+            -0.08309593387349803,
+            -0.011441467906830191,
+            0.0393837267337857,
+            0.06250460996259206,
+            0.005773816161852166,
+            0.08123218195923552,
+            -0.09276097549402414
+          ],
+          [
+            -0.014258235190590414,
+            0.1408662409438881,
+            -0.09434804748282122,
+            -0.10361702970773343,
+            -0.06215207781644958,
+            0.014552355148978787,
+            0.006693498113014502,
+            0.09469023440628695
+          ],
+          [
+            -0.05065764633578525,
+            0.09069634216254949,
+            0.13894183041918023,
+            -0.07099933615671014,
+            0.05555101570790298,
+            0.01714669657076755,
+            -0.1379796449098579,
+            -0.038627375277177335
+          ],
+          [
+            -0.1697781166048942,
+            -0.09417857278033029,
+            -0.012853084554758767,
+            -0.05245665065331792,
+            0.03762436849620115,
+            0.04976611195973528,
+            0.0959242791549611,
+            0.11327044851988834
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.018361011380067356,
+            0.004580375041250111,
+            0.1309502182793333,
+            0.01543087056391954,
+            0.07120576086864469,
+            0.017066091368293596,
+            -0.010873279132065785,
+            -0.059808768025038594
+          ],
+          [
+            0.06011882186797432,
+            0.06809980504001363,
+            -0.034528749679500904,
+            -0.08041465526533345,
+            -0.13986972343622872,
+            0.0803644568597278,
+            0.03559824611778859,
+            0.007397218126823864
+          ],
+          [
+            -0.05686787322008493,
+            -0.06760926712986218,
+            -0.10924575711891148,
+            0.055732157276551605,
+            0.008474652938503503,
+            -0.03375399865109744,
+            0.18110878873750477,
+            -0.04658018877475924
+          ],
+          [
+            -0.04734587817543873,
+            -9.944378298885143e-05,
+            0.04004181079663316,
+            0.01909083133553484,
+            0.06203899084094762,
+            -0.03460394851539776,
+            0.030552499237300794,
+            0.03525691530388311
+          ],
+          [
+            0.013895498816491731,
+            0.008682364268133846,
+            0.029603058217903943,
+            -0.052687666253671994,
+            0.05755952871975144,
+            0.007611579838999403,
+            0.00016238279489698458,
+            0.036967815061834136
+          ],
+          [
+            -0.0005076301056994993,
+            -0.05293206010702469,
+            -0.015060156643449904,
+            -0.0003054989357859691,
+            -0.006294892262311108,
+            0.00047385077480603937,
+            0.025102194918445245,
+            0.090883991250627
+          ],
+          [
+            0.11058872124861022,
+            -0.033866730664206965,
+            -0.06264782058977776,
+            0.015750403787545653,
+            0.040695820657662696,
+            0.017884948798002953,
+            -0.16966422391858949,
+            0.08277335873185633
+          ],
+          [
+            -0.006426826717845857,
+            -0.13013967546054947,
+            -0.01081832110863714,
+            0.043876049870575515,
+            -0.092406650502642,
+            0.07584136727213805,
+            -0.02446911181026117,
+            0.10533948705624517
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            -0.014447750758210729,
+            -0.024203689934442957,
+            -0.07736460183007494,
+            -0.07271391591815711,
+            0.028784184058401285,
+            0.09189732316138968,
+            0.05334105779356403,
+            -0.04389733064904606
+          ],
+          [
+            -0.02301630779730528,
+            -0.0028476169940156878,
+            -0.07481331348774803,
+            0.01417187288191055,
+            -0.05733045650535696,
+            0.1341231611628943,
+            -0.05342012340805888,
+            0.07356442516197288
+          ],
+          [
+            0.01932315696888926,
+            0.0532497934500211,
+            -0.01627577067261865,
+            -0.019867691030986886,
+            -0.03967234462798351,
+            -0.02269400174332278,
+            -0.06486190618648079,
+            -0.049668444432157954
+          ],
+          [
+            0.0003456857168923889,
+            -0.0026273243405895595,
+            0.021674183742843262,
+            0.0520659782829493,
+            -0.026682920979530827,
+            0.015132435615851394,
+            -0.13392915997950736,
+            0.017146159929739214
+          ],
+          [
+            -0.06392339259073052,
+            0.08552189874297222,
+            -0.05054825480085011,
+            -0.029634015298492758,
+            0.011397823786441831,
+            0.006512086595616967,
+            0.020407193408888854,
+            0.02899552375772627
+          ],
+          [
+            -0.07217643169096989,
+            -0.039103558888908964,
+            0.06234823069725944,
+            0.02337357022562791,
+            0.0823700305419768,
+            0.009406753817370345,
+            -0.017469643964090547,
+            -0.011823033200382077
+          ],
+          [
+            -0.06347261097454786,
+            0.10905439747342562,
+            -0.047984776114971484,
+            0.0174475497844337,
+            0.002902896471564263,
+            0.02311655616568075,
+            0.013178790038786706,
+            0.07221983530094109
+          ],
+          [
+            -0.004668369427676503,
+            -0.02041298987423711,
+            -0.00474003518720779,
+            0.015809377440379687,
+            -0.029298420489004582,
+            0.01649074662636835,
+            0.06214819599855605,
+            0.016673768948298084
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            0.0018353857953149675,
+            0.015814803529937926,
+            0.06658998803662339,
+            0.053164211541708646,
+            0.006907767936823673,
+            -0.03183312369091803,
+            -0.001868501577121047,
+            0.02943705425213498
+          ],
+          [
+            0.026781469959472615,
+            -0.03557610425351118,
+            0.025756080361598956,
+            0.05969897662414879,
+            0.07858225986568422,
+            -0.04222434486908198,
+            0.024430155184623225,
+            -0.0944494376829228
+          ],
+          [
+            -0.05022527220914157,
+            -0.08331325334385638,
+            -0.01315677079900789,
+            0.07259797279265466,
+            -0.06672111992311126,
+            0.0424664168499044,
+            -0.08273369616797212,
+            0.04591099834088192
+          ],
+          [
+            -0.008318834009588683,
+            -0.01958203318059168,
+            -0.011636042305347984,
+            0.10526035437815741,
+            -0.03476778867646012,
+            0.020026290210174356,
+            -0.05167050684993304,
+            0.006897359048851559
+          ],
+          [
+            0.10679162551368136,
+            -0.04660113205691956,
+            -0.0434309173272025,
+            -0.053016864968734145,
+            0.0017340895675196089,
+            0.031893156014261737,
+            0.021953715822161365,
+            -0.021768380818956302
+          ],
+          [
+            0.07172383672277605,
+            0.11395282110099747,
+            -0.11699373697375143,
+            -0.02881563733024322,
+            -0.0031258767852463043,
+            -0.002903451855205662,
+            -0.01368510770278801,
+            -0.00287474974629499
+          ],
+          [
+            0.14561601213648098,
+            -0.05472497816625533,
+            -0.03734992362079656,
+            -0.09228685157031535,
+            0.037952507564913036,
+            0.03547578641101298,
+            -0.06336379368836143,
+            0.06722455129896138
+          ],
+          [
+            0.018956932253212364,
+            -0.03175582219277169,
+            -0.03108071362842425,
+            0.0024941663122169553,
+            0.0017534592767621472,
+            0.06481876847419257,
+            0.05344162772428216,
+            -0.07537784313057448
+          ]
+        ]
+      },
+      {
+        "episodes": 12000,
+        "teamASenderLogits": [
+          [
+            -0.018697799156287533,
+            0.14005448081152605,
+            -0.09027696330411593,
+            -0.11752416936863508,
+            -0.04427884532853711,
+            0.10436652970872579,
+            0.14966521630731983,
+            -0.03959287445831444
+          ],
+          [
+            -0.033670865399596496,
+            0.14875599284560792,
+            -0.06051175443461942,
+            -0.04463779485538553,
+            0.00794409643844957,
+            0.009736374551216977,
+            0.031086793014282167,
+            -0.05470069247746321
+          ],
+          [
+            0.20928150691740374,
+            0.0011257428938620689,
+            -0.11672427470052178,
+            -0.03872879591546484,
+            0.05552860124945284,
+            0.00022236283829285818,
+            -0.07826534597052193,
+            -0.04518247054565453
+          ],
+          [
+            -0.085219472030073,
+            -0.06881696881246324,
+            -0.02602592371971097,
+            -0.03694724719483721,
+            -0.08873369533097206,
+            0.03754205648664526,
+            -0.01465835226416686,
+            0.15521327221468198
+          ],
+          [
+            -0.08371078998718665,
+            -0.09562408690426677,
+            0.07378858673138362,
+            0.05434677800764162,
+            0.09271561474239601,
+            0.0287928213756746,
+            0.011679148004566688,
+            -0.12264183339992132
+          ],
+          [
+            0.0003787845758239216,
+            0.09411423962674047,
+            -0.1517189373656794,
+            -0.027949623042784116,
+            -0.0368478213402946,
+            0.009896920365611095,
+            -0.05441451867628056,
+            0.148967894271437
+          ],
+          [
+            -0.08269889781144527,
+            0.1457357948292095,
+            0.19089430808744287,
+            -0.04949042165408822,
+            0.03109190028368733,
+            0.0545353424360466,
+            -0.21020092276294292,
+            -0.07579522122704023
+          ],
+          [
+            -0.15976979609289413,
+            -0.09272631551119367,
+            -0.0334486607570849,
+            -0.08272569902437522,
+            -0.009553773956885723,
+            0.06951221094282149,
+            0.15457779521055096,
+            0.12145302272654593
+          ]
+        ],
+        "teamAReceiverLogits": [
+          [
+            0.026063423904562896,
+            -0.01741541296536207,
+            0.24179566687219217,
+            0.017766780866794847,
+            -0.004916923397935612,
+            0.0458462486962522,
+            -0.05234150400123572,
+            -0.06988599963086432
+          ],
+          [
+            0.12409684365842834,
+            0.12880823647778036,
+            -0.03712111511002851,
+            -0.10188724307555584,
+            -0.18948914273996842,
+            0.02134924392527485,
+            0.08321270873118664,
+            -0.032204112235852296
+          ],
+          [
+            -0.08257797708713746,
+            -0.08580746662194298,
+            -0.1034243002999357,
+            0.005584276912601887,
+            0.0697989972143782,
+            -0.08573184206194188,
+            0.2554180095190482,
+            -0.0420011835172255
+          ],
+          [
+            -0.07707620941222931,
+            -0.03868652514001833,
+            0.030475191160819523,
+            0.058700974718337136,
+            0.04000390043008136,
+            0.048117232214323166,
+            0.055410251065515274,
+            -0.012013037996354697
+          ],
+          [
+            0.005847187211508877,
+            -0.008397564034116047,
+            0.0856486432417994,
+            -0.07121038531807677,
+            0.08810584698874317,
+            0.03064422005641695,
+            -0.004794326961993769,
+            -0.024049059719942308
+          ],
+          [
+            0.04990971291911319,
+            -0.040996486678870674,
+            -0.04929383573130964,
+            0.016336774901748684,
+            -0.010222577446359429,
+            -0.01755527200107248,
+            0.03412378622370049,
+            0.05905769670265696
+          ],
+          [
+            0.13573838556943627,
+            0.0035773263588877663,
+            -0.03024705499595012,
+            0.0037901214826436313,
+            -0.03775508796402537,
+            -0.007057365916124969,
+            -0.20696669092305534,
+            0.14043484443929177
+          ],
+          [
+            -0.04790137917754804,
+            -0.10858994352449369,
+            0.00574268578193538,
+            0.10167733847104178,
+            -0.15116482166098522,
+            0.12418477032823723,
+            -0.0573803977831817,
+            0.09422806616401729
+          ]
+        ],
+        "teamBSenderLogits": [
+          [
+            -0.0555187944982066,
+            -0.01744374572148971,
+            -0.04908100888990716,
+            -0.025770380173585954,
+            0.003043454618096501,
+            0.12629566631417477,
+            0.029375580759627925,
+            -0.06950549648528648
+          ],
+          [
+            -0.010112465841678443,
+            0.01430317141422972,
+            -0.10729023303891715,
+            0.0797962874244018,
+            -0.04880748103918267,
+            0.10214473149349819,
+            -0.08803590211112249,
+            0.06843353271306382
+          ],
+          [
+            0.023520973223148344,
+            0.10581825941844836,
+            0.01080757945169203,
+            -0.06209145812577107,
+            -0.05960867814253602,
+            -0.029524691597862345,
+            -0.06349593993600947,
+            -0.06589325256575006
+          ],
+          [
+            -0.03568059447445303,
+            0.006368039799219276,
+            0.005623433505643078,
+            0.09333159046168188,
+            -0.037401933733608526,
+            0.022952151019088908,
+            -0.15774952691612246,
+            0.04568187832719857
+          ],
+          [
+            -0.05533073665576193,
+            0.15169243546339498,
+            -0.07357900221893705,
+            -0.06588117219403836,
+            -0.03474606728359076,
+            0.01919685983388087,
+            0.0787414935180234,
+            -0.011364946861398438
+          ],
+          [
+            -0.1182079769267591,
+            -0.02449109070756543,
+            0.0011497245677318892,
+            0.06072137476560846,
+            0.14328286708235471,
+            0.03282492606576087,
+            -0.012992473973103564,
+            -0.04536143333614482
+          ],
+          [
+            -0.04205174413811794,
+            0.09818704894323413,
+            -0.0674290246841322,
+            -0.018265030037972002,
+            0.03159008700146316,
+            0.03122664609693429,
+            0.05805650043748144,
+            0.035148154526421865
+          ],
+          [
+            0.052751701746469065,
+            -0.05116654780531478,
+            -0.03504939127244426,
+            -0.01684343897137169,
+            -0.037890624388996944,
+            0.036752673266095146,
+            0.08236907682058862,
+            0.021078824640451008
+          ]
+        ],
+        "teamBReceiverLogits": [
+          [
+            -0.050094309074202294,
+            0.03190353110651665,
+            0.07535371444517591,
+            0.04707013439864124,
+            0.014418304511822182,
+            -0.044472527519420324,
+            0.0070111101623128,
+            0.05885762779365831
+          ],
+          [
+            0.035469986691900955,
+            -0.03952471476417139,
+            0.04748678423792184,
+            0.0472743913319767,
+            0.14488153839391488,
+            -0.014921796082640923,
+            -0.028935257328764293,
+            -0.14873187729012574
+          ],
+          [
+            -0.00658658992020984,
+            -0.07525089487808649,
+            0.0022786933715709863,
+            0.08082560624111135,
+            -0.0620167579985434,
+            0.023832353864199136,
+            -0.0854454009425261,
+            -0.012811734197163816
+          ],
+          [
+            0.008830021795223271,
+            0.029921481214258104,
+            -0.053243632514170844,
+            0.08897423445244501,
+            -0.048917514012782354,
+            0.07145553672591638,
+            -0.06730155366338447,
+            -0.02350977538224328
+          ],
+          [
+            0.07559636005961662,
+            -0.07132301083736238,
+            -0.059254841110607755,
+            -0.0250594923216131,
+            -0.009747021756523295,
+            0.12336696586848923,
+            0.0372788743120685,
+            -0.07330254246825627
+          ],
+          [
+            0.07931446592884384,
+            0.08789098400838505,
+            -0.14251378928324226,
+            -0.04246148474436068,
+            0.029025050640447067,
+            0.029492269517713,
+            -0.01923478671664872,
+            -0.004234611920893338
+          ],
+          [
+            0.08627050285558285,
+            -0.10786524701766041,
+            -0.03247351234186618,
+            -0.08531325572719298,
+            0.09684503596174059,
+            0.029045360021039062,
+            -0.0279426494771107,
+            0.07997707609110762
+          ],
+          [
+            -0.011613864400279623,
+            -0.015552139573538822,
+            -0.028407472056068566,
+            0.052436018378842555,
+            -0.00482675081126925,
+            0.05894419472682413,
+            0.03816046950845242,
+            -0.08588988068406699
+          ]
+        ]
+      }
+    ]
+  },
+  "mistranslationReplay": {
+    "sourceRule": "Highest-confidence systematic cross-team collision from canonical seed pair (seedA=1001, seedB=2001, K=8)",
+    "seedA": 1001,
+    "seedB": 2001,
+    "K": 8,
+    "event": {
+      "pair": "AB",
+      "senderTeam": "A",
+      "receiverTeam": "B",
+      "targetClass": 6,
+      "symbolId": 2,
+      "wrongChoiceClass": 3,
+      "senderProb": 0.15007913650215313,
+      "ownReceiverCorrectProb": 0.16166093129698986,
+      "otherReceiverWrongProb": 0.1376429797533005,
+      "otherReceiverTrueTargetProb": 0.1165583752249465,
+      "otherSenderProbForWrongClass": 0.12630306024951626,
+      "score": 0.00333948474927948
+    },
+    "crossMatrix": {
+      "AA": 0.12590002916274387,
+      "BB": 0.12534850419649177,
+      "AB": 0.1250093488879739,
+      "BA": 0.1249540376601392,
+      "greedy": {
+        "AA": 0.75,
+        "BB": 0.5,
+        "AB": 0.25,
+        "BA": 0.25
+      },
+      "ownMean": 0.12562426667961782,
+      "crossMean": 0.12498169327405656,
+      "swapDrop": 0.0006425734055612586
+    },
+    "teamA_S_targetRow": [
+      0.11415641002014064,
+      0.1434525356405963,
+      0.15007913650215313,
+      0.11801101905360857,
+      0.1279142763896315,
+      0.13094845415125067,
+      0.10049093262653096,
+      0.11494723561608836
+    ],
+    "teamA_R_symbolRow": [
+      0.11529627716669813,
+      0.11492452964664723,
+      0.11291765263466817,
+      0.1259225949673441,
+      0.13427394957486694,
+      0.11493322109227434,
+      0.16166093129698986,
+      0.12007084362051122
+    ],
+    "teamB_S_wrongClassRow": [
+      0.12119250491490369,
+      0.12639714132540975,
+      0.12630306024951626,
+      0.13788119602792487,
+      0.12098407094253404,
+      0.12851080373764426,
+      0.10726595364122846,
+      0.13146526916083873
+    ],
+    "teamB_R_symbolRow": [
+      0.12612216912466914,
+      0.11775270775947808,
+      0.12724524873726578,
+      0.1376429797533005,
+      0.11932142059650078,
+      0.13001761967183656,
+      0.1165583752249465,
+      0.12533947913200266
+    ]
+  }
+}

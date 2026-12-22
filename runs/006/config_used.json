@@ -1,0 +1,32 @@
+{
+  "methodName": "reinforce_lr8_cond15_marg25_noise",
+  "description": "Experiment 3: Channel symbol noise p comparison (clean-trained vs noise-trained), verifying trace(S T R)/8 with p=0 identity and p=(K-1)/K exact 1/8 chance invariant. 12 independent seed pairs per K in {4, 8}.",
+  "KList": [
+    4,
+    8
+  ],
+  "noiseLevels": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.5
+  ],
+  "episodesPerTeam": 15000,
+  "numSeedPairs": 12,
+  "baseSeedA": 7001,
+  "baseSeedB": 8001,
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

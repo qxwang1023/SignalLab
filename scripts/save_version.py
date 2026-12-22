@@ -1,0 +1,168 @@
+"""
+Save a reproducible numbered milestone snapshot under versions/NNN/.
+Includes source files, configs, tests, SHA-256 manifest, result index, and changelog note.
+Strictly excludes internal prompt/night-loop logs, large raw data, and user paths.
+Supports --verify NNN to verify integrity and clean restoration into a temp directory.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import tempfile
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+PUBLIC_PATHS = [
+    "index.html",
+    "experiment.py",
+    "experiment.cjs",
+    "report.py",
+    "report.cjs",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "src",
+    "tests",
+    "configs",
+    "scripts",
+    "data",
+    "assets",
+    "reports/charts",
+]
+
+EXCLUDED_NAMES = {
+    "04_SignalLab.md",
+    "NIGHT.md",
+    "STATE.json",
+    "QUEUE.md",
+    "MORNING.md",
+    "STOP_REQUESTED",
+    "__pycache__",
+}
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def collect_files() -> list[Path]:
+    files: list[Path] = []
+    for rel in PUBLIC_PATHS:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        if p.is_file():
+            files.append(p)
+        else:
+            for sub in sorted(p.rglob("*")):
+                if sub.is_file() and not any(part in EXCLUDED_NAMES for part in sub.parts) and sub.suffix != ".pyc":
+                    files.append(sub)
+    return sorted(set(files))
+
+
+def next_version_dir() -> Path:
+    v_root = ROOT / "versions"
+    v_root.mkdir(parents=True, exist_ok=True)
+    existing = []
+    for d in v_root.iterdir():
+        if d.is_dir() and d.name.isdigit():
+            existing.append(int(d.name))
+    nxt = (max(existing) + 1) if existing else 1
+    return v_root / f"{nxt:03d}"
+
+
+def create_version(summary: str, runs_index: list[str]) -> Path:
+    v_dir = next_version_dir()
+    v_dir.mkdir(parents=True, exist_ok=False)
+    files = collect_files()
+    manifest = {}
+    zip_path = v_dir / "source_bundle.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for f in files:
+            rel = f.relative_to(ROOT).as_posix()
+            zf.write(f, arcname=rel)
+            manifest[rel] = sha256_file(f)
+
+    # Index of run artifacts (referenced by relative path + sha256 without copying big files)
+    run_refs = {}
+    for r in runs_index:
+        rp = ROOT / r
+        if rp.exists() and rp.is_file():
+            run_refs[rp.relative_to(ROOT).as_posix()] = {
+                "bytes": rp.stat().st_size,
+                "sha256": sha256_file(rp),
+            }
+
+    meta = {
+        "version": v_dir.name,
+        "createdAt": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
+        "summary": summary,
+        "fileCount": len(manifest),
+        "bundleSha256": sha256_file(zip_path),
+        "runsIndex": run_refs,
+        "files": manifest,
+    }
+    with open(v_dir / "manifest.json", "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+
+    with open(v_dir / "CHANGES.md", "w", encoding="utf-8") as f:
+        f.write(f"# Version {v_dir.name}\n\n")
+        f.write(f"- Created: `{meta['createdAt']}`\n")
+        f.write(f"- Summary: {summary}\n")
+        f.write(f"- Files bundled: {len(manifest)}\n")
+        f.write(f"- Bundle SHA-256: `{meta['bundleSha256']}`\n")
+        if run_refs:
+            f.write("- Referenced runs:\n")
+            for k, v in run_refs.items():
+                f.write(f"  - `{k}` ({v['bytes']} bytes, sha256 `{v['sha256'][:16]}...`)\n")
+
+    print(f"[VERSION] Created versions/{v_dir.name}/ ({len(manifest)} files, bundle {zip_path.stat().st_size} bytes)")
+    return v_dir
+
+
+def verify_version(ver_name: str) -> None:
+    v_dir = ROOT / "versions" / ver_name
+    meta = json.loads((v_dir / "manifest.json").read_text(encoding="utf-8"))
+    zip_path = v_dir / "source_bundle.zip"
+    actual_bundle_hash = sha256_file(zip_path)
+    assert actual_bundle_hash == meta["bundleSha256"], "Bundle SHA-256 mismatch!"
+
+    tmp = Path(tempfile.mkdtemp(prefix=f"signallab_restore_{ver_name}_"))
+    try:
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            zf.extractall(tmp)
+        for rel, expected_hash in meta["files"].items():
+            restored = tmp / rel
+            assert restored.exists(), f"Missing restored file: {rel}"
+            assert sha256_file(restored) == expected_hash, f"Restored file hash mismatch: {rel}"
+        print(f"[VERIFY] versions/{ver_name}/ restored cleanly to temp dir: {len(meta['files'])}/{len(meta['files'])} files matched SHA-256!")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--summary", type=str, default="Milestone snapshot")
+    parser.add_argument("--runs", nargs="*", default=[])
+    parser.add_argument("--verify", type=str, default=None)
+    args = parser.parse_args()
+    if args.verify:
+        verify_version(args.verify)
+        return 0
+    v_dir = create_version(args.summary, args.runs)
+    verify_version(v_dir.name)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

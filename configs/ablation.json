@@ -1,0 +1,107 @@
+{
+  "description": "Round 2 single-factor ablation on paired seeds (K=4,8) diagnosing symbol collapse and comparing learning rate, batch size, conditional entropy annealing, and marginal usage entropy.",
+  "episodesPerTeam": 15000,
+  "trainCheckpoints": [0, 500, 2000, 5000, 10000, 15000],
+  "KList": [4, 8],
+  "numSeedPairs": 6,
+  "baseSeedA": 3001,
+  "baseSeedB": 4001,
+  "variants": [
+    {
+      "name": "vanilla_baseline",
+      "trainer": {
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.0,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      }
+    },
+    {
+      "name": "cond_entropy_0.08",
+      "trainer": {
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.08,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      }
+    },
+    {
+      "name": "lr_0.60_cond_ent",
+      "trainer": {
+        "lr": 0.60,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.08,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      }
+    },
+    {
+      "name": "lr_0.15_cond_ent",
+      "trainer": {
+        "lr": 0.15,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.08,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      }
+    },
+    {
+      "name": "batch_50_cond_ent",
+      "trainer": {
+        "lr": 0.35,
+        "batchSize": 50,
+        "baselineWindow": 20,
+        "entropyStart": 0.08,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.0,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      }
+    },
+    {
+      "name": "marginal_ent_0.15",
+      "trainer": {
+        "lr": 0.35,
+        "batchSize": 25,
+        "baselineWindow": 20,
+        "entropyStart": 0.06,
+        "entropyEnd": 0.0,
+        "entropyDecayEpisodes": 10000,
+        "marginalEntropyStart": 0.15,
+        "marginalEntropyEnd": 0.0,
+        "marginalEntropyDecayEpisodes": 10000,
+        "noiseP": 0.0,
+        "initScale": 0.05
+      }
+    }
+  ]
+}

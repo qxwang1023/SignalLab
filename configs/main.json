@@ -1,0 +1,26 @@
+{
+  "methodName": "reinforce_lr8_cond15_marg25",
+  "description": "Locked Experiment 1 configuration (selected on validation seeds 3001/4001; evaluated here on fresh seeds 1001/2001..1191/2191). 20 independent seed pairs per K in {2,4,8}, with frozen AA/BB/AB/BA evaluation, independent 4000-episode Monte Carlo verification, and re-adaptation curves at 0/50/200/1000/2000/5000 episodes.",
+  "episodesPerTeam": 15000,
+  "readaptEpisodes": 5000,
+  "readaptCheckpoints": [0, 50, 200, 1000, 2000, 5000],
+  "trainCheckpoints": [0, 200, 500, 1000, 2000, 4000, 8000, 12000, 15000],
+  "mcEvalEpisodes": 4000,
+  "KList": [2, 4, 8],
+  "numSeedPairs": 20,
+  "baseSeedA": 1001,
+  "baseSeedB": 2001,
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

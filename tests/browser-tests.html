@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalLab · Offline Core Unit Tests</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1b2430; background: #f8f6f2; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    .summary { padding: 0.85rem 1rem; border-radius: 10px; font-weight: 600; margin: 1rem 0; }
+    .summary.pass { background: #e1f5e8; color: #12582c; border: 1px solid #9ad7b0; }
+    .summary.fail { background: #fde8e8; color: #8c1d18; border: 1px solid #f5a6a6; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { background: #fff; border: 1px solid #dfd9ce; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; }
+    li.ok { border-left: 4px solid #1b7f46; }
+    li.bad { border-left: 4px solid #c62828; }
+    .meta { color: #5b6573; font-size: 0.85rem; margin-left: 0.5rem; }
+    pre { background: #261b1b; color: #ffd9d9; padding: 0.75rem; border-radius: 6px; overflow-x: auto; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>SignalLab · Core Unit Tests (Offline Browser Runner)</h1>
+  <p>Zero dependencies · runs directly via <code>file://</code> without Node.js.</p>
+  <div id="summary" class="summary">Running tests...</div>
+  <ul id="list"></ul>
+
+  <script src="../src/core/prng.js"></script>
+  <script src="../src/core/world.js"></script>
+  <script src="../src/core/policy.js"></script>
+  <script src="../src/core/metrics.js"></script>
+  <script src="../src/core/trainer.js"></script>
+  <script src="../src/core/population.js"></script>
+  <script src="../src/core/serialization.js"></script>
+  <script src="./suite.js"></script>
+  <script>
+    (function () {
+      const report = window.SignalLabTestSuite.runAllTests();
+      window.__SIGNALLAB_TEST_REPORT__ = report;
+
+      // Also emit a deterministic parity checksum for cross-engine JS vs Python verification
+      const parityCfg = { K: 8, lr: 0.35, batchSize: 25, entropyStart: 0.08, entropyEnd: 0, entropyDecayEpisodes: 10000, noiseP: 0 };
+      const pair = window.SignalLab.createPairState(42, 'A', parityCfg);
+      window.SignalLab.trainPairBatches(pair, 40, parityCfg);
+      const S = window.SignalLab.softmaxMatrix(pair.sender.logits);
+      const R = window.SignalLab.softmaxMatrix(pair.receiver.logits);
+      window.__SIGNALLAB_PARITY_PROBE__ = {
+        episodes: pair.episodes,
+        rngState: pair.trainRng.getState(),
+        analyticalAccuracy: window.SignalLab.computeAnalyticalAccuracy(S, R, 0),
+        senderLogits: pair.sender.logits,
+        receiverLogits: pair.receiver.logits
+      };
+
+      const summary = document.getElementById('summary');
+      summary.className = 'summary ' + (report.failed === 0 ? 'pass' : 'fail');
+      summary.textContent = (report.failed === 0 ? 'PASS: ' : 'FAIL: ') +
+        report.passed + ' / ' + report.total + ' tests passed (' + report.failed + ' failed)';
+
+      const list = document.getElementById('list');
+      for (const r of report.results) {
+        const li = document.createElement('li');
+        li.className = r.ok ? 'ok' : 'bad';
+        li.innerHTML = '<strong>' + (r.ok ? '✓' : '✗') + '</strong> ' + r.name +
+          '<span class="meta">(' + r.ms + ' ms)</span>' +
+          (r.error ? '<pre>' + String(r.error).replace(/</g, '&lt;') + '</pre>' : '');
+        list.appendChild(li);
+      }
+      document.title = (report.failed === 0 ? 'PASS' : 'FAIL') + ' · SignalLab Tests';
+    })();
+  </script>
+</body>
+</html>

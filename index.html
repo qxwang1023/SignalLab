@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalLab · 两个智能体会发明怎样的暗号</title>
+  <link rel="stylesheet" href="src/ui/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 class="brand-title" id="brand-title">SignalLab</h1>
+        <span class="brand-tag" id="brand-tag">多智能体信号协议实验</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="btn-lang" aria-label="Switch language">EN</button>
+        <button type="button" class="btn btn-sm" id="btn-help" aria-haspopup="dialog">帮助</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="app-main">
+    <!-- ==================== SCREEN 1: TWO-AGENT COMMUNICATION LAB BENCH ==================== -->
+    <section class="screen1" aria-label="Communication Lab Bench">
+      <div class="status-bar">
+        <div class="status-left">
+          <span class="badge badge-teal" id="mode-badge">真实预训练小快照</span>
+          <div class="pairing-pills" role="group" aria-label="Active pairing selector" id="pairing-pills">
+            <button type="button" class="pairing-pill active-own" data-pairing="AA">AA</button>
+            <button type="button" class="pairing-pill" data-pairing="BB">BB</button>
+            <button type="button" class="pairing-pill" data-pairing="AB">AB</button>
+            <button type="button" class="pairing-pill" data-pairing="BA">BA</button>
+          </div>
+          <span class="muted" id="pairing-desc">A发 → A收（原搭档）</span>
+        </div>
+
+        <div class="action-group">
+          <button type="button" class="btn btn-primary" id="btn-start">开始训练</button>
+          <button type="button" class="btn" id="btn-pause" disabled>暂停</button>
+          <button type="button" class="btn btn-swap" id="btn-swap">交换搭档</button>
+          <button type="button" class="btn btn-guess" id="btn-guess">我来猜</button>
+          <button type="button" class="btn" id="btn-scratch">从零训练</button>
+          <button type="button" class="btn btn-sage" id="btn-readapt" hidden>重新磨合副本</button>
+          <button type="button" class="btn btn-sm" id="btn-step">单步抽样演示</button>
+        </div>
+      </div>
+
+      <!-- Compact metrics strip -->
+      <div class="metrics-strip" id="metrics-strip">
+        <div class="metric-tile">
+          <span class="metric-label" id="lbl-analytic">解析期望正确率</span>
+          <span class="metric-val tabular" id="val-analytic">--%</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label" id="lbl-greedy">贪心策略正确率</span>
+          <span class="metric-val tabular" id="val-greedy">--%</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label" id="lbl-sampled">独立抽样命中率</span>
+          <span class="metric-val tabular" id="val-sampled">--%</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label" id="lbl-bound">单符号理论上限</span>
+          <span class="metric-val tabular" id="val-bound">100%</span>
+          <span class="metric-sub" id="val-chance">随机 12.5%</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label" id="lbl-episodes">已训练回合</span>
+          <span class="metric-val tabular" id="val-episodes">0</span>
+          <span class="metric-sub" id="val-k-pill">K=8</span>
+        </div>
+      </div>
+
+      <!-- Optional I Guess banner (shown only when I Guess mode is active) -->
+      <div class="guess-panel" id="guess-panel" hidden>
+        <div class="guess-top">
+          <div>
+            <strong id="guess-heading">我来猜 · 体验当一次接收者</strong>
+            <span class="badge badge-ochre" id="guess-phase-badge">热身示例</span>
+          </div>
+          <div class="action-group">
+            <span class="tabular" id="guess-progress-txt"></span>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-guess-action">下一题</button>
+            <button type="button" class="btn btn-sm" id="btn-guess-clear">清除本次会话记录</button>
+            <button type="button" class="btn btn-sm" id="btn-guess-exit">退出猜题</button>
+          </div>
+        </div>
+        <div class="muted" id="guess-history-row"></div>
+      </div>
+
+      <!-- 3-Column Communication Bench -->
+      <div class="bench-grid">
+        <!-- Left: Sender -->
+        <article class="bench-col" id="sender-col">
+          <div class="bench-col-head">
+            <h2 class="bench-col-title" id="sender-title">发送者 · A队</h2>
+            <span class="badge badge-teal" id="sender-badge">仅知目标</span>
+          </div>
+          <div class="target-stage" id="sender-target-stage"></div>
+          <div class="sender-prob-bars" id="sender-prob-bars"></div>
+        </article>
+
+        <!-- Center: Symbol Channel -->
+        <article class="bench-col channel-col" id="channel-col">
+          <div class="bench-col-head" style="width: 100%;">
+            <h2 class="bench-col-title" id="channel-title">离散符号信道</h2>
+            <span class="badge badge-neutral" id="channel-noise-badge">噪声 p=0.00</span>
+          </div>
+          <div class="channel-stage" id="channel-stage"></div>
+        </article>
+
+        <!-- Right: Receiver -->
+        <article class="bench-col" id="receiver-col">
+          <div class="bench-col-head">
+            <h2 class="bench-col-title" id="receiver-title">接收者 · A队</h2>
+            <span class="muted" id="candidates-note">位置每轮独立打乱</span>
+          </div>
+          <div class="candidates-grid" id="candidates-grid" role="group" aria-label="Candidate objects"></div>
+        </article>
+      </div>
+
+      <!-- One-sentence dynamic explanation -->
+      <div class="explain-box" id="explain-box" aria-live="polite">
+        <span id="explain-text">正在初始化实验台...</span>
+        <span class="muted tabular" id="readapt-mini-status"></span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: CODEBOOK, CURVES, REPLAY, CONTROLS & BATCH ==================== -->
+    <section class="card" aria-labelledby="sec-codebook-title">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-codebook-title">动态码表与符号使用率</h2>
+        <span class="muted" id="click-symbol-hint">点击任意符号，对比 A 队与 B 队在该符号上的编码含义与接收者解码概率</span>
+      </div>
+
+      <!-- Checkpoint History Slider -->
+      <div class="slider-row">
+        <label for="checkpoint-slider" id="lbl-cp-slider" style="font-weight:700;font-size:0.86rem;">历史检查点回放</label>
+        <input type="range" id="checkpoint-slider" min="0" max="0" value="0" step="1" />
+        <span class="badge badge-neutral tabular" id="cp-slider-val">最新状态</span>
+      </div>
+
+      <!-- Clickable symbol strip -->
+      <div class="symbol-selector" id="symbol-selector" role="group" aria-label="Inspect symbol"></div>
+
+      <!-- Selected symbol cross-team inspector -->
+      <div class="inspector-box" id="symbol-inspector"></div>
+
+      <!-- Side-by-side Team A and Team B codebooks & usage -->
+      <div class="two-col">
+        <div>
+          <div class="section-header" style="margin-bottom:0.4rem;">
+            <strong id="team-a-cb-title">A 队码表</strong>
+            <span class="muted tabular" id="team-a-diag-summary"></span>
+          </div>
+          <div class="codebook-table-wrap" id="codebook-a"></div>
+          <div class="usage-bars" id="usage-a"></div>
+        </div>
+        <div>
+          <div class="section-header" style="margin-bottom:0.4rem;">
+            <strong id="team-b-cb-title">B 队码表</strong>
+            <span class="muted tabular" id="team-b-diag-summary"></span>
+          </div>
+          <div class="codebook-table-wrap" id="codebook-b"></div>
+          <div class="usage-bars" id="usage-b"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Pairing Matrix & Learning Curve -->
+    <section class="card" aria-labelledby="sec-matrix-title">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-matrix-title">四组合正确率矩阵与学习曲线</h2>
+        <span class="muted" id="frozen-note">原始 A/B 队快照已冻结保存，随时可切回。</span>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="matrix-grid" id="matrix-grid"></div>
+          <div id="readapt-box" style="margin-top:0.75rem;" hidden></div>
+        </div>
+        <div id="learning-curve-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Shareable Real Mistranslation Local Replay -->
+    <section class="card" aria-labelledby="sec-replay-title">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-replay-title">真实错译本地回放</h2>
+        <div class="action-group">
+          <button type="button" class="btn btn-sm" id="btn-replay-prev">上一步</button>
+          <span class="badge badge-neutral tabular" id="replay-step-badge">1 / 3</span>
+          <button type="button" class="btn btn-sm" id="btn-replay-next">下一步</button>
+          <button type="button" class="btn btn-sm" id="btn-replay-copy">复制回放 JSON</button>
+        </div>
+      </div>
+      <div class="replay-grid" id="replay-content"></div>
+    </section>
+
+    <!-- Controls & Versioned JSON Snapshot I/O -->
+    <section class="card" aria-labelledby="sec-controls-title">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-controls-title">实验参数与快照存取</h2>
+        <span class="muted" id="worker-mode-status"></span>
+      </div>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="ctrl-k" id="lbl-ctrl-k">信道容量 K</label>
+          <select id="ctrl-k">
+            <option value="2">K = 2 (上限 25%)</option>
+            <option value="4">K = 4 (上限 50%)</option>
+            <option value="8" selected>K = 8 (上限 100%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ctrl-seed-a" id="lbl-ctrl-seed-a">A 队种子</label>
+          <input type="number" id="ctrl-seed-a" value="1001" step="1" />
+        </div>
+        <div class="field">
+          <label for="ctrl-seed-b" id="lbl-ctrl-seed-b">B 队种子</label>
+          <input type="number" id="ctrl-seed-b" value="2001" step="1" />
+        </div>
+        <div class="field">
+          <label for="ctrl-speed" id="lbl-ctrl-speed">训练演示速度（不影响数值结果）</label>
+          <select id="ctrl-speed">
+            <option value="slow">慢速</option>
+            <option value="normal" selected>中速</option>
+            <option value="fast">快速</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ctrl-noise" id="lbl-ctrl-noise">信道噪声 p: <span id="ctrl-noise-val" class="tabular">0.00</span></label>
+          <input type="range" id="ctrl-noise" min="0" max="0.875" step="0.025" value="0" />
+        </div>
+        <div class="field" style="justify-content:center;">
+          <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;margin-top:1rem;">
+            <input type="checkbox" id="ctrl-reduced-motion" />
+            <span id="lbl-ctrl-rm">减弱动效</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="json-actions">
+        <button type="button" class="btn btn-sm" id="btn-apply-reset">按当前参数从零重置</button>
+        <button type="button" class="btn btn-sm" id="btn-load-canonical">载入预训练规范快照</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-export-json">导出 JSON 快照</button>
+        <label class="btn btn-sm" for="input-import-file" id="lbl-import-json" style="cursor:pointer;">导入 JSON 快照</label>
+        <input type="file" id="input-import-file" accept=".json,application/json" class="sr-only" />
+      </div>
+      <div id="json-toast" class="toast" hidden role="status"></div>
+    </section>
+
+    <!-- ==================== BATCH EXPERIMENT RESULTS (SEPARATE FROM LIVE DEMO) ==================== -->
+    <section class="card batch-divider" aria-labelledby="sec-batch-title">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-batch-title">批量实验统计（独立于上方单组实时演示）</h2>
+      </div>
+      <div class="batch-banner" id="batch-disclaimer">
+        下方统计来自预设种子的独立重复实验，与上方实时交互示例严格区分显示。
+      </div>
+      <div class="tabs" role="tablist" id="batch-tabs">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="swap" id="tab-swap">实验 1 · 跨队交换</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="readapt" id="tab-readapt">重新磨合速度</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="pop" id="tab-pop">实验 2 · 固定与轮换群体</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="noise" id="tab-noise">实验 3 · 信道噪声</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="browser-batch" id="tab-browser-batch">浏览器可恢复小批量实验</button>
+      </div>
+      <div id="batch-panel-body"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SignalLab · 有限任务中的多智能体离散信号协议实验（非自然语言理解）</span>
+    <span>100% 离线原生 HTML / CSS / JS / SVG · <a href="tests/browser-tests.html">离线浏览器单测页</a></span>
+  </footer>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="help-modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-card">
+      <div class="section-header">
+        <h2 class="section-title" id="help-modal-title">关于 SignalLab 与实验说明</h2>
+        <button type="button" class="btn btn-sm" id="btn-help-close">关闭</button>
+      </div>
+      <div id="help-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Core UMD scripts (zero ES modules, zero fetch, 100% file:// compatible) -->
+  <script src="src/core/prng.js"></script>
+  <script src="src/core/world.js"></script>
+  <script src="src/core/policy.js"></script>
+  <script src="src/core/metrics.js"></script>
+  <script src="src/core/trainer.js"></script>
+  <script src="src/core/population.js"></script>
+  <script src="src/core/serialization.js"></script>
+  <script src="src/worker/engine-bridge.js"></script>
+  <!-- Precomputed verified snapshot & experiment summary data -->
+  <script src="data/demo_snapshot.js"></script>
+  <script src="data/experiment_data.js"></script>
+  <!-- UI modules -->
+  <script src="src/ui/i18n.js"></script>
+  <script src="src/ui/renderers.js"></script>
+  <script src="src/ui/app.js"></script>
+</body>
+</html>

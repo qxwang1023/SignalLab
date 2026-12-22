@@ -1,0 +1,82 @@
+{
+  "version": "002",
+  "createdAt": "2026-12-22T23:26:58+08:00",
+  "summary": "v0.3.0 Complete SignalLab release: Exp 1-3 + Round 4 inertia study, 13/13 V8 JS tests, 18/18 Chrome QA, bilingual READMEs, 5 SVG charts",
+  "fileCount": 51,
+  "bundleSha256": "3f87f89eae3b701a5f7ca6455f7142fd4a136d7d9fa0c3df5e01c87ef6ca48a3",
+  "runsIndex": {
+    "runs/004/results.json": {
+      "bytes": 632788,
+      "sha256": "a7ec1e3bcb0f2ac1e814daf63e52b01bc36ab0d2071e99cd1615819e1f5abf58"
+    },
+    "runs/005_full/results.json": {
+      "bytes": 41093,
+      "sha256": "f215d3adae87ea8403f669e358af961b406feb2e69c4494fbdcd480a09385a47"
+    },
+    "runs/006/results.json": {
+      "bytes": 58269,
+      "sha256": "4adc2e1846c34f8ca7c8fb186f1557e4be06eb32d8f78f1c38e347c96778f860"
+    },
+    "runs/007/results.json": {
+      "bytes": 41763,
+      "sha256": "d1e3c35331fdbeb607f73ad9069d9c1a9656de07855a793a585b51313536442f"
+    },
+    "reports/summary.json": {
+      "bytes": 208707,
+      "sha256": "f828b1872b0b931cfa08da902e9ed296b208bfd78d846f7924c67eb84b4b5333"
+    }
+  },
+  "files": {
+    "assets/screenshot_codebook_inspector.png": "17e903efe133c53a69de3029202a29f884f1a5d1a316515ffd0e7013a387e63a",
+    "assets/screenshot_lab_swapped.png": "4dac7ac29fa8c7d5ca08bc12e8c6885ede2c7ccc329dc3fe3c0f9d5a7514fba3",
+    "CHANGELOG.md": "cd73890a39907576caf7d13a79b35400a71c5088dcc01d97e74ea1907c9144d7",
+    "configs/ablation.json": "45cbe811dbfcf635cae92b43f1911d719db35e2abe602798b103c14c081e1acd",
+    "configs/ablation_anticollapse.json": "a23e68be02b91e859f2d1ea095914bd4f4513791a9e6df1d780f1402cbe33143",
+    "configs/ablation_lr.json": "7101b4b24188888b0679df3c0ba1988844d40a15ab2bac8d521a446ed60a643b",
+    "configs/ablation_r2c.json": "6ddde43866ba74027a48f4498a1ff52d4f9b69ff043b3ec259daec653a011d38",
+    "configs/baseline.json": "3e92a14e8fd7d4d1b10f7eb8cfeee255358f71f7516f453401575146fa098d46",
+    "configs/main.json": "1a89f2a1e611a3744984eb225b023990244928f4b0e2028f90fbc041b522bec0",
+    "configs/noise.json": "b5a70aeea2488058f4953542008bcb094d96becf069ea6cf64e0f2f6348a72c7",
+    "configs/population.json": "1fd5d7084d3b4d15e252486323b9d54600ba129af2f070a952ea6283e289214d",
+    "configs/population_probe.json": "eb8b9fdaa367a328f68284492bdcb56f80c40c65c63caddd057fe82c26ad0f4f",
+    "data/demo_snapshot.js": "474f76073e9cf5345d1f376c0b055bd67638c37ef9ec4f7e9da73c38676e40c8",
+    "data/experiment_data.js": "44cb581c0553e5b18ad583fcf20e33cea21cb96cb9ad629fd1573b23ff622fb1",
+    "experiment.cjs": "705e62049dd1edba845676acd49afaf3b10d1482910c8cad820367fa8e24469f",
+    "experiment.py": "7cf2a71bcb36d880ecb93aaca6b7ed891e228d98b4cd347d7d08d2ad1c744cd3",
+    "index.html": "1c37cf7781e37be457f72816ad4f030ac7fb44b271cec9c17134b3b86c853b6d",
+    "README.md": "5d879ca6c03cc9e07810b5134de4333f45d81d9b6c83598571c9881205c21199",
+    "README.zh-CN.md": "f2eea96fb21d8199a79ad1d85ba04f3f84391fa2afd33b1dc3909395ae1b9432",
+    "report.cjs": "2967bb5f4e152885da0dacf73ddc7bf57a8887f1b6909d89ae294d4310bc8288",
+    "report.py": "0c9e1db31bf29ebf7f735109d6b1209b72f63465e372cb41751b174f83080804",
+    "reports/charts/ablation_anticollapse.svg": "23b4109daa2ffb9c4cabd944b4448126f012ed2b068bbe7b2829b68234792df3",
+    "reports/charts/channel_noise.svg": "b8578ddf261f61797bfb9fda007898c06dc45d118d97a1ee2fd612b566e6ad15",
+    "reports/charts/population_comparison.svg": "54baea740b7f8e3d5ecea26b227b31bd10b9aefed38def0d1a5774ffb5b9cad1",
+    "reports/charts/readapt_speed.svg": "5bf226aa14ea04e2d9170a199d89889644b17bbc907ecce8a70f4f00b9b51806",
+    "reports/charts/swap_gap_by_k.svg": "9d63824e6345324c3eecf1ad4faadea04ba7f500fa3224c90ba4870932f0fc99",
+    "scripts/analyze_readapt_inertia.py": "86185f6f65a08935d0eea8d0968d055dc9b028fe23cc741d0d4216b2e4648273",
+    "scripts/print_stats.py": "d4ff96614bc31e4e99a52a5081a7c10c2bccc1365ac7247e66b148ac6023282f",
+    "scripts/qa_browser.py": "e279531d3be398318fcce6e94e0eb33e036f97ad2709096a75f7a5c677f6f91d",
+    "scripts/run_browser_tests.py": "26aa2303a667c9e980e89741f1cfe7cc196ea8c3d3da53f64a470039e19dfa8e",
+    "scripts/save_version.py": "aa562c86c486716098f610dea53fc572504f97d81d7da9f5e1953646784dba23",
+    "scripts/signallab_py.py": "5207143a6c39bdb2d4e1fa1448c2c2dd50733adfe1c3dca55deb2b2213f77540",
+    "scripts/test_stop_and_resume.py": "08847813a8caf8ef693edb7fe29188c253233f1d050ae8e28ce4423c866e2c80",
+    "src/core/index.js": "199f5de50bf50a928a50fd05d6e54a367b36fdbd6fecf463d16ec35b12b3d76a",
+    "src/core/metrics.js": "59a281424e8715569999760142863b0a5d498a78444f2f92317d8c83b21bfe02",
+    "src/core/policy.js": "e1238e7705a2a6b110c67ca9ba83b7f396ff5566752b406253b85073cfaf56cc",
+    "src/core/population.js": "a7d738555a386d735aee8cd6ea73e92bfa816aa710d6109321f1ac812fde684e",
+    "src/core/prng.js": "1dea07a70f57b2eae6ff1ef798804216ba714d9695c02c3906b5ad0b27d0dd58",
+    "src/core/serialization.js": "9de9d1d0bfed23f1bbe68030f92f24c92a3f31846b3d333090ee5ede2dcc4f8b",
+    "src/core/trainer.js": "fb56bf348b61a0fa03a0ae1e8974724a072850e1f877fae6f4886384f2a1b846",
+    "src/core/world.js": "62f757740b68896d3e804a3d4e4f4725a9fad53b39d1f2b919765f9125a3ebeb",
+    "src/ui/app.js": "ec7b592e318ba2965b996a857815212881f72344bbf8e260cfee0ebb68ec41a1",
+    "src/ui/i18n.js": "5edec2bbf4597d5d29cb2acd11079929cc30b4dd21d0ef05de358a5f3cb095a6",
+    "src/ui/renderers.js": "4ccb6c2752bb5508a8b9934ac0aca624d4871d4c1cd155fcc3734dbbcca58e22",
+    "src/ui/styles.css": "77b7c85abff7359716c972fbc77233bc6aa9192ac1c12111391ace548088369f",
+    "src/worker/engine-bridge.js": "58c370f257f2c940dc206cc12ca48794e06ffb90d3a1db483ed1ac6f65d184c1",
+    "src/worker/train-worker.js": "68fb44ab2198317dbf8742907d2f7a31bd0722903589d408698dbecb07096e49",
+    "tests/browser-tests.html": "0653f749e9fcde5903ef4b01c52c67df50127a766da11d2f6bc30121a34f91a1",
+    "tests/core.test.cjs": "924fb0d768553fd5ebd301db7c8e8bf5bee080796501aa73e1708b2ee4d50f61",
+    "tests/suite.js": "c08ba58ad9b7872ed62457d06b6b3e0106972380c41c7408025613aac43a91a4",
+    "tests/test_core.py": "3c15129a29c2a9eb58143befdc5ef8974e6d7b8b59ebb4731fe5fd1cc5f6a688"
+  }
+}
