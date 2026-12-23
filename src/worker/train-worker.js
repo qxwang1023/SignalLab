@@ -93,12 +93,14 @@ self.onmessage = function (ev) {
 };
 
 function restoreLightweight(raw, K) {
+  const sId = raw.senderId || (raw.teamId && raw.teamId.length === 2 ? 'S_' + raw.teamId[0] : 'S_' + raw.teamId);
+  const rId = raw.receiverId || (raw.teamId && raw.teamId.length === 2 ? 'R_' + raw.teamId[1] : 'R_' + raw.teamId);
   return {
     teamId: raw.teamId,
     seed: raw.seed,
     K: K,
-    sender: { role: 'sender', id: 'S_' + raw.teamId, K: K, logits: SL.cloneMatrix(raw.senderLogits) },
-    receiver: { role: 'receiver', id: 'R_' + raw.teamId, K: K, logits: SL.cloneMatrix(raw.receiverLogits) },
+    sender: { role: 'sender', id: sId, K: K, logits: SL.cloneMatrix(raw.senderLogits) },
+    receiver: { role: 'receiver', id: rId, K: K, logits: SL.cloneMatrix(raw.receiverLogits) },
     trainRng: SL.createPRNG(raw.trainRngState, true),
     episodes: raw.episodes,
     batches: raw.batches,

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "signallab.run.v2",
+  "createdAt": "2026-12-23T16:17:47+08:00",
+  "mode": "main",
+  "engine": "python",
+  "algoVersion": "py-ref-v1",
+  "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+  "provenance": {
+    "engine": "python",
+    "algoVersion": "py-ref-v1",
+    "coreFile": "scripts/signallab_py.py",
+    "coreSha256": "1afbccdb0b1d6f8b4fd3ea0c8a834e99523954f7ca952a81485afe9668f99be7",
+    "pythonVersion": "3.14.6",
+    "platform": "Windows",
+    "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1"
+  },
+  "planHash": "fbbab822064157f5db15d77fd714b6ace2beff07f9c94f2d5a00dbe9bad5762c",
+  "expectedRecordCount": 60,
+  "effectiveSpec": {
+    "methodName": "reinforce_lr8_cond15_marg25",
+    "KList": [
+      2,
+      4,
+      8
+    ],
+    "numSeedPairs": 20,
+    "baseSeedA": 1001,
+    "baseSeedB": 2001,
+    "seedStep": 10,
+    "episodesPerTeam": 15000,
+    "trainCheckpoints": [
+      0,
+      200,
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      12000,
+      15000
+    ],
+    "readaptEpisodes": 5000,
+    "readaptCheckpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000
+    ],
+    "mcEvalEpisodes": 4000,
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  }
+}

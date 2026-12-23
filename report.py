@@ -1,27 +1,27 @@
 """
-SignalLab Statistical Summary, CSV, Static Browser Data, and SVG Chart Generator.
-Single source of truth for all metrics shown in index.html, README.md, README.zh-CN.md, and MORNING.md.
+SignalLab Statistical Summary, CSV, Static Browser Data, and SVG Chart Generator (v0.4.0 — Q15/Q19 hardened).
 
-Usage:
-  python report.py
-  python report.py --main runs/004 --pop runs/005 --noise runs/006 --ablation-lr runs/002 --ablation-ac runs/003
-
-Chart style rules:
-- Unified warm-editorial palette.
-- Short titles, axis labels, and legends.
-- No parentheses and no "vs" in chart titles or legends.
-- Exact method names and units.
+Strict guarantees:
+- Validates ALL input run directories, record types, uniqueness, method/algo homogeneity,
+  and completeness BEFORE writing a single output file.
+- Any missing input, empty run, mixed heterogeneous run, duplicate seed, or incomplete formal run
+  exits non-zero while leaving ALL pre-existing reports and data/*.js completely untouched.
+- Supports --out-dir and --data-dir for isolated clean-room restoration verification (Q20).
+- Supports optional --forgetting run (Q19 paired forgetting study).
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import io
 import json
 import math
 import os
+import sys
 from pathlib import Path
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from scipy import stats
 
@@ -34,6 +34,10 @@ def atomic_write_text(path: Path, text: str) -> None:
     with open(tmp, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     os.replace(tmp, path)
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def summarize(values: Sequence[float]) -> Dict[str, Any]:
@@ -81,23 +85,102 @@ def summarize(values: Sequence[float]) -> Dict[str, Any]:
     }
 
 
-def write_csv(path: Path, fieldnames: List[str], rows: List[Dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
-    with open(tmp, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames)
-        w.writeheader()
-        for r in rows:
-            w.writerow(r)
-    os.replace(tmp, path)
+def render_csv_text(fieldnames: List[str], rows: List[Dict[str, Any]]) -> str:
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=fieldnames, lineterminator="\n")
+    w.writeheader()
+    for r in rows:
+        w.writerow(r)
+    return buf.getvalue()
 
 
-def load_run(rel_path: str) -> Dict[str, Any] | None:
-    p = ROOT / rel_path / "results.json"
-    if not p.exists():
-        return None
-    with open(p, "r", encoding="utf-8") as f:
-        return json.load(f)
+def resolve_path(rel_or_abs: str) -> Path:
+    p = Path(rel_or_abs)
+    return p if p.is_absolute() else (ROOT / p)
+
+
+def load_and_validate_run(
+    run_arg: str,
+    expected_experiment: str,
+    allow_multiple_methods: bool = False,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    run_dir = resolve_path(run_arg)
+    res_path = run_dir / "results.json"
+    if not res_path.exists():
+        raise ValueError(f"Missing results.json in required run directory: {run_arg}")
+    data = json.loads(res_path.read_text(encoding="utf-8"))
+    records = data.get("records")
+    if not isinstance(records, dict) or len(records) == 0:
+        raise ValueError(f"Run directory '{run_arg}' has empty or invalid records.")
+
+    rec_list = list(records.values())
+    # Validate experiment type homogeneity
+    bad_types = sorted({str(r.get("experiment")) for r in rec_list if r.get("experiment") != expected_experiment})
+    if bad_types:
+        raise ValueError(f"Run '{run_arg}' contains mismatched experiment types {bad_types}; expected '{expected_experiment}'.")
+
+    # Validate algoVersion homogeneity (legacy runs without field default to codeVersion)
+    top_algo = data.get("algoVersion") or data.get("codeVersion") or "legacy"
+    algos = sorted({str(r.get("algoVersion") or top_algo) for r in rec_list})
+    if len(algos) > 1:
+        raise ValueError(f"Run '{run_arg}' mixes multiple algoVersions: {algos}")
+
+    if not allow_multiple_methods:
+        methods = sorted({str(r.get("method", "default")) for r in rec_list})
+        if len(methods) > 1:
+            raise ValueError(f"Formal run '{run_arg}' mixes multiple methods: {methods}")
+
+    # Validate uniqueness per experiment type
+    seen_ids = set()
+    for r in rec_list:
+        if expected_experiment == "pair_swap":
+            uid = (r["K"], r["pairIndex"])
+        elif expected_experiment == "ablation":
+            uid = (r["K"], r["method"], r["pairIndex"])
+        elif expected_experiment == "population":
+            uid = (r["K"], r["mode"], r["groupIndex"])
+        elif expected_experiment == "noise":
+            uid = (r["K"], r["pairIndex"])
+        elif expected_experiment == "forgetting":
+            uid = (r["K"], r["pairIndex"])
+        else:
+            uid = None
+        if uid is not None:
+            if uid in seen_ids:
+                raise ValueError(f"Run '{run_arg}' contains duplicate record identity {uid}.")
+            seen_ids.add(uid)
+
+    # Validate completeness against run_manifest.json or config_used.json when present
+    manifest_path = run_dir / "run_manifest.json"
+    cfg_path = run_dir / "config_used.json"
+    expected_count = None
+    if manifest_path.exists():
+        man = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected_count = man.get("expectedRecordCount")
+    elif cfg_path.exists():
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        if expected_experiment in ("pair_swap", "noise") and "KList" in cfg and "numSeedPairs" in cfg:
+            expected_count = len(cfg["KList"]) * int(cfg["numSeedPairs"])
+        elif expected_experiment == "ablation" and "variants" in cfg and "KList" in cfg and "numSeedPairs" in cfg:
+            expected_count = len(cfg["variants"]) * len(cfg["KList"]) * int(cfg["numSeedPairs"])
+        elif expected_experiment == "population" and "KList" in cfg and "numGroups" in cfg:
+            expected_count = len(cfg["KList"]) * len(cfg.get("modes", ["fixed", "rotating"])) * int(cfg["numGroups"])
+        elif expected_experiment == "forgetting" and "numSeedPairs" in cfg:
+            expected_count = int(cfg["numSeedPairs"])
+
+    if expected_count is not None and len(rec_list) != expected_count:
+        raise ValueError(
+            f"Run '{run_arg}' is incomplete or has extra records: found {len(rec_list)}, expected {expected_count}."
+        )
+
+    provenance = {
+        "runDir": run_arg,
+        "recordCount": len(rec_list),
+        "algoVersion": algos[0],
+        "planHash": data.get("planHash"),
+        "resultsSha256": sha256_file(res_path),
+    }
+    return data, provenance
 
 
 def svg_escape(s: str) -> str:
@@ -160,7 +243,6 @@ def build_swap_gap_svg(main_summary: Dict[str, Any]) -> str:
         f'<text x="{ml}" y="30" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
     ]
 
-    # Legend
     lx = ml
     for lbl, col in legend_items:
         if lbl == "Theoretical Bound":
@@ -170,18 +252,14 @@ def build_swap_gap_svg(main_summary: Dict[str, Any]) -> str:
         parts.append(f'<text x="{lx+24}" y="56" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
         lx += 24 + len(lbl) * 7.2 + 20
 
-    # Grid & Y axis
     for pct in (0, 25, 50, 75, 100):
         yp = y_px(pct)
         parts.append(f'<line x1="{ml}" y1="{yp:.1f}" x2="{ml+pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}" stroke-width="1"/>')
         parts.append(f'<text x="{ml-10}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{pct}%</text>')
 
-    # Chance floor 12.5%
     y_chance = y_px(12.5)
     parts.append(f'<line x1="{ml}" y1="{y_chance:.1f}" x2="{ml+pw}" y2="{y_chance:.1f}" stroke="{PALETTE["axis"]}" stroke-width="1.2" stroke-dasharray="2 3"/>')
     parts.append(f'<text x="{ml+pw-6}" y="{y_chance-5:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">Chance 12.5%</text>')
-
-    # Y axis label
     parts.append(f'<text x="20" y="{mt + ph/2:.1f}" transform="rotate(-90 20 {mt + ph/2:.1f})" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">Analytical Accuracy %</text>')
 
     slot_w = pw / len(k_list)
@@ -203,25 +281,19 @@ def build_swap_gap_svg(main_summary: Dict[str, Any]) -> str:
             bx = cx + offset
             ym = y_px(mean_pct)
             y0 = y_px(0.0)
-            # Soft bar
             parts.append(f'<rect x="{bx - bar_w/2:.1f}" y="{ym:.1f}" width="{bar_w}" height="{y0 - ym:.1f}" rx="4" fill="{col}" fill-opacity="0.18" stroke="{col}" stroke-width="1.5"/>')
-            # Individual seed scatter points with deterministic horizontal jitter
             vals = stat["values"]
             n = len(vals)
             for si, v in enumerate(vals):
                 jitter = ((si - (n - 1) / 2.0) / max(1, n - 1)) * (bar_w * 0.62)
                 py = y_px(v * 100.0)
                 parts.append(f'<circle cx="{bx + jitter:.1f}" cy="{py:.1f}" r="3.1" fill="{col}" fill-opacity="0.72"/>')
-            # 95% CI error bar
             ylo = y_px(ci_lo)
             yhi = y_px(ci_hi)
             parts.append(f'<line x1="{bx:.1f}" y1="{yhi:.1f}" x2="{bx:.1f}" y2="{ylo:.1f}" stroke="{PALETTE["ink"]}" stroke-width="2"/>')
             parts.append(f'<line x1="{bx-7:.1f}" y1="{yhi:.1f}" x2="{bx+7:.1f}" y2="{yhi:.1f}" stroke="{PALETTE["ink"]}" stroke-width="2"/>')
             parts.append(f'<line x1="{bx-7:.1f}" y1="{ylo:.1f}" x2="{bx+7:.1f}" y2="{ylo:.1f}" stroke="{PALETTE["ink"]}" stroke-width="2"/>')
-            # Mean value label
-            lbl_y = min(yhi, ym) - 7
-            if lbl_y < mt + 13:
-                lbl_y = mt + 13
+            lbl_y = max(mt + 13, min(yhi, ym) - 7)
             parts.append(f'<text x="{bx:.1f}" y="{lbl_y:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="{PALETTE["ink"]}">{mean_pct:.1f}%</text>')
 
         parts.append(f'<text x="{cx:.1f}" y="{mt+ph+22:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600" fill="{PALETTE["ink"]}">K = {K} Symbols</text>')
@@ -248,11 +320,7 @@ def build_readapt_svg(main_summary: Dict[str, Any]) -> str:
     W, H = 760, 380
     ml, mr, mt, mb = 68, 30, 74, 54
     pw, ph = W - ml - mr, H - mt - mb
-    max_ep = max(cps)
 
-    # Use non-linear visual spacing or clean linear axis? Linear with 0..max_ep is clearest and honest;
-    # let's mark 0, 50, 200, 1000, 2000, 5000 on sqrt-like or linear scale? Linear is most faithful;
-    # wait: 0, 50, 200 are close to 0 on 0..5000. Let's use discrete uniform milestone spacing with exact episode labels!
     def x_px(idx: int) -> float:
         return ml + pw * (idx / max(1, len(cps) - 1))
 
@@ -290,10 +358,7 @@ def build_readapt_svg(main_summary: Dict[str, Any]) -> str:
 
     for key, col in [("swappedMean", PALETTE["terracotta"]), ("scratch", PALETTE["teal"])]:
         series = ra[key]
-        # Shaded 95% CI ribbon
-        upper_pts = []
-        lower_pts = []
-        line_pts = []
+        upper_pts, lower_pts, line_pts = [], [], []
         for idx, stat in enumerate(series):
             xp = x_px(idx)
             ym = y_px(stat["mean"] * 100.0)
@@ -360,7 +425,6 @@ def build_ablation_svg(ac_summary: Dict[str, Any]) -> str:
         parts.append(f'<text x="{xp:.1f}" y="{mt+ph+20:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{pct}%</text>')
     parts.append(f'<text x="{ml + pw/2:.1f}" y="{H - 10}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">Own-Partner Accuracy %</text>')
 
-    row_h = ph / len(rows)
     pretty = {
         "lr8_vanilla": "REINFORCE lr 8.0",
         "lr8_batch_50": "Batch Size 50",
@@ -373,6 +437,8 @@ def build_ablation_svg(ac_summary: Dict[str, Any]) -> str:
     }
     order = list(pretty.keys())
     rows = sorted(rows, key=lambda x: order.index(x["method"]) if x["method"] in order else 99)
+    row_h = ph / len(rows)
+
     for i, r in enumerate(rows):
         cy = mt + row_h * (i + 0.5)
         name = pretty.get(r["method"], r["method"])
@@ -542,7 +608,94 @@ def build_noise_svg(noise_summary: Dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
-def process_main(run_data: Dict[str, Any], reports_dir: Path) -> Dict[str, Any]:
+def build_forgetting_svg(fg_summary: Dict[str, Any]) -> str:
+    title = "Paired Cross-Team Re-Adaptation With Early Logit Decay at K = 8"
+    legend_items = [
+        ("Early Decay 0.96 First 2000 Ep", PALETTE["sage"]),
+        ("Standard REINFORCE Re-Adaptation", PALETTE["terracotta"]),
+        ("From-Scratch Reference", PALETTE["teal"]),
+    ]
+    assert_clean_label(title)
+    for lbl, _ in legend_items:
+        assert_clean_label(lbl)
+
+    cps = fg_summary["checkpoints"]
+    W, H = 760, 420
+    ml, mr, mt, mb = 68, 30, 86, 56
+    pw, ph = W - ml - mr, H - mt - mb
+
+    def x_px(idx: int) -> float:
+        return ml + pw * (idx / max(1, len(cps) - 1))
+
+    def y_px(pct: float) -> float:
+        return mt + ph * (1.0 - pct / 100.0)
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>',
+        f'<text x="{ml}" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    lx, ly = ml, 48
+    for idx, (lbl, col) in enumerate(legend_items):
+        if idx == 2:
+            lx = ml
+            ly = 68
+        parts.append(f'<line x1="{lx}" y1="{ly}" x2="{lx+18}" y2="{ly}" stroke="{col}" stroke-width="2.8"/>')
+        parts.append(f'<circle cx="{lx+9}" cy="{ly}" r="3.8" fill="{col}"/>')
+        parts.append(f'<text x="{lx+24}" y="{ly+4}" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+        lx += 24 + len(lbl) * 6.9 + 20
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_px(pct)
+        parts.append(f'<line x1="{ml}" y1="{yp:.1f}" x2="{ml+pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{ml-10}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    y_ch = y_px(12.5)
+    parts.append(f'<line x1="{ml}" y1="{y_ch:.1f}" x2="{ml+pw}" y2="{y_ch:.1f}" stroke="{PALETTE["axis"]}" stroke-dasharray="2 3"/>')
+    parts.append(f'<text x="20" y="{mt + ph/2:.1f}" transform="rotate(-90 20 {mt + ph/2:.1f})" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">Analytical Accuracy %</text>')
+    parts.append(f'<text x="{ml + pw/2:.1f}" y="{H - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">Training Checkpoint Episodes · n = {fg_summary["nPairs"]} Independent Seed Pairs</text>')
+
+    for idx, ep in enumerate(cps):
+        xp = x_px(idx)
+        parts.append(f'<line x1="{xp:.1f}" y1="{mt}" x2="{xp:.1f}" y2="{mt+ph}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        parts.append(f'<text x="{xp:.1f}" y="{mt+ph+20:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["ink"]}">{ep}</text>')
+
+    for key, col, dash in [
+        ("scratch", PALETTE["teal"], "5 3"),
+        ("decay", PALETTE["sage"], ""),
+        ("standard", PALETTE["terracotta"], ""),
+    ]:
+        series = fg_summary["byCheckpoint"][key]
+        up, lo, ln = [], [], []
+        for idx, stat in enumerate(series):
+            xp = x_px(idx)
+            ym = y_px(stat["mean"] * 100.0)
+            yhi = y_px(min(100.0, stat["ci95High"] * 100.0))
+            ylo = y_px(max(0.0, stat["ci95Low"] * 100.0))
+            up.append(f"{xp:.1f},{yhi:.1f}")
+            lo.append(f"{xp:.1f},{ylo:.1f}")
+            ln.append(f"{xp:.1f},{ym:.1f}")
+        parts.append(f'<polygon points="{" ".join(up + list(reversed(lo)))}" fill="{col}" fill-opacity="0.14"/>')
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<polyline points="{" ".join(ln)}" fill="none" stroke="{col}" stroke-width="2.6"{dash_attr}/>')
+        for idx, stat in enumerate(series):
+            xp = x_px(idx)
+            ym = y_px(stat["mean"] * 100.0)
+            # Subtle scatter points at primary/secondary milestones (5000, 15000)
+            if cps[idx] in (5000, 15000) and key != "scratch":
+                n_v = len(stat["values"])
+                for si, v in enumerate(stat["values"]):
+                    j = ((si - (n_v - 1) / 2.0) / max(1, n_v - 1)) * 18.0
+                    cx_dot = max(ml + 4.0, min(ml + pw - 4.0, xp + j))
+                    parts.append(f'<circle cx="{cx_dot:.1f}" cy="{y_px(v*100.0):.1f}" r="2.3" fill="{col}" fill-opacity="0.55"/>')
+            parts.append(f'<circle cx="{xp:.1f}" cy="{ym:.1f}" r="4.0" fill="{col}" stroke="#FFFFFF" stroke-width="1.3"/>')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def process_main(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str, Optional[str]]:
     records = list(run_data["records"].values())
     csv_rows = []
     ra_rows = []
@@ -597,10 +750,11 @@ def process_main(run_data: Dict[str, Any], reports_dir: Path) -> Dict[str, Any]:
                 )
 
     csv_rows.sort(key=lambda x: (x["K"], x["pairIndex"]))
-    write_csv(reports_dir / "main_pairs.csv", list(csv_rows[0].keys()), csv_rows)
+    main_csv = render_csv_text(list(csv_rows[0].keys()), csv_rows)
+    ra_csv = None
     if ra_rows:
         ra_rows.sort(key=lambda x: (x["K"], x["pairIndex"], x["episodes"]))
-        write_csv(reports_dir / "readapt_curves.csv", list(ra_rows[0].keys()), ra_rows)
+        ra_csv = render_csv_text(list(ra_rows[0].keys()), ra_rows)
 
     summary_by_k = {}
     for K, rs in sorted(by_k.items(), key=lambda x: int(x[0])):
@@ -652,19 +806,23 @@ def process_main(run_data: Dict[str, Any], reports_dir: Path) -> Dict[str, Any]:
             "readapt": ra_summary,
         }
 
-    return {
-        "method": records[0]["method"],
-        "episodesPerTeam": records[0]["episodesPerTeam"],
-        "config": records[0]["config"],
-        "byK": summary_by_k,
-        "mistranslationReplay": run_data.get("mistranslationReplay"),
-    }
+    return (
+        {
+            "method": records[0]["method"],
+            "episodesPerTeam": records[0]["episodesPerTeam"],
+            "config": records[0]["config"],
+            "byK": summary_by_k,
+            "mistranslationReplay": run_data.get("mistranslationReplay"),
+        },
+        main_csv,
+        ra_csv,
+    )
 
 
-def process_ablation(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, Any]:
+def process_ablation(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
     records = list(run_data["records"].values())
     csv_rows = []
-    grouped: Dict[tuple[int, str], List[Dict[str, Any]]] = {}
+    grouped: Dict[Tuple[int, str], List[Dict[str, Any]]] = {}
     for r in records:
         grouped.setdefault((r["K"], r["method"]), []).append(r)
         csv_rows.append(
@@ -685,7 +843,7 @@ def process_ablation(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, Any]
             }
         )
     csv_rows.sort(key=lambda x: (x["K"], x["method"], x["pairIndex"]))
-    write_csv(csv_path, list(csv_rows[0].keys()), csv_rows)
+    csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows)
 
     by_k: Dict[str, List[Dict[str, Any]]] = {}
     for (K, method), rs in sorted(grouped.items()):
@@ -707,13 +865,13 @@ def process_ablation(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, Any]
                 "totalTeams": len(rs) * 2,
             }
         )
-    return {"byK": by_k}
+    return {"byK": by_k}, csv_text
 
 
-def process_population(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, Any]:
+def process_population(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
     records = list(run_data["records"].values())
     csv_rows = []
-    grouped: Dict[tuple[int, str], List[Dict[str, Any]]] = {}
+    grouped: Dict[Tuple[int, str], List[Dict[str, Any]]] = {}
     for r in records:
         grouped.setdefault((r["K"], r["mode"]), []).append(r)
         m = r["metrics"]
@@ -736,7 +894,7 @@ def process_population(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, An
             }
         )
     csv_rows.sort(key=lambda x: (x["K"], x["mode"], x["groupIndex"]))
-    write_csv(csv_path, list(csv_rows[0].keys()), csv_rows)
+    csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows)
 
     by_k: Dict[str, Dict[str, Any]] = {}
     for (K, mode), rs in sorted(grouped.items()):
@@ -750,13 +908,13 @@ def process_population(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, An
             "crossPopulation": summarize([r["metrics"]["crossPopulation"] for r in rs]),
             "heldOutOverCrossGain": summarize([r["metrics"]["heldOutOverCrossGain"] for r in rs]),
         }
-    return {"byK": by_k}
+    return {"byK": by_k}, csv_text
 
 
-def process_noise(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, Any]:
+def process_noise(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
     records = list(run_data["records"].values())
     csv_rows = []
-    grouped: Dict[tuple[int, float], List[Dict[str, Any]]] = {}
+    grouped: Dict[Tuple[int, float], List[Dict[str, Any]]] = {}
     for r in records:
         for lv in r["levels"]:
             p_val = lv["noiseP"]
@@ -775,7 +933,7 @@ def process_noise(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, Any]:
                 }
             )
     csv_rows.sort(key=lambda x: (x["K"], x["noiseP"], x["pairIndex"]))
-    write_csv(csv_path, list(csv_rows[0].keys()), csv_rows)
+    csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows)
 
     by_k: Dict[str, List[Dict[str, Any]]] = {}
     for (K, p_val), lvs in sorted(grouped.items()):
@@ -788,88 +946,199 @@ def process_noise(run_data: Dict[str, Any], csv_path: Path) -> Dict[str, Any]:
                 "noiseTrain_test0_own": summarize([x["noiseTrain_test0_own"] for x in lvs]),
             }
         )
-    return {"byK": by_k}
+    return {"byK": by_k}, csv_text
+
+
+def process_forgetting(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
+    records = sorted(run_data["records"].values(), key=lambda x: x["pairIndex"])
+    cps = records[0]["checkpoints"]
+    i5k = cps.index(5000)
+    i15k = cps.index(15000)
+
+    csv_rows = []
+    for r in records:
+        ab_std = r["directions"]["AB"]["standard"]
+        ab_dec = r["directions"]["AB"]["decay"]
+        ba_std = r["directions"]["BA"]["standard"]
+        ba_dec = r["directions"]["BA"]["decay"]
+        p_std = r["pairMean"]["standard"]
+        p_dec = r["pairMean"]["decay"]
+        sc = r["scratch"]
+        csv_rows.append(
+            {
+                "pairIndex": r["pairIndex"],
+                "seedA": r["seedA"],
+                "seedB": r["seedB"],
+                "preOwnMean": round(r["pretrainCross"]["ownMean"], 6),
+                "preCrossMean": round(r["pretrainCross"]["crossMean"], 6),
+                "AB_std_5000": round(ab_std[i5k]["analytical"], 6),
+                "AB_dec_5000": round(ab_dec[i5k]["analytical"], 6),
+                "BA_std_5000": round(ba_std[i5k]["analytical"], 6),
+                "BA_dec_5000": round(ba_dec[i5k]["analytical"], 6),
+                "pairMean_std_5000": round(p_std[i5k]["analytical"], 6),
+                "pairMean_dec_5000": round(p_dec[i5k]["analytical"], 6),
+                "diff_5000": round(r["diff5000"], 6),
+                "scratch_5000": round(sc[i5k]["analytical"], 6),
+                "pairMean_std_15000": round(p_std[i15k]["analytical"], 6),
+                "pairMean_dec_15000": round(p_dec[i15k]["analytical"], 6),
+                "diff_15000": round(r["diff15000"], 6),
+                "scratch_15000": round(sc[i15k]["analytical"], 6),
+            }
+        )
+    csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows)
+
+    by_cp = {
+        "standard": [summarize([r["pairMean"]["standard"][i]["analytical"] for r in records]) for i in range(len(cps))],
+        "decay": [summarize([r["pairMean"]["decay"][i]["analytical"] for r in records]) for i in range(len(cps))],
+        "scratch": [summarize([r["scratch"][i]["analytical"] for r in records]) for i in range(len(cps))],
+        "diff": [summarize([r["pairMean"]["decay"][i]["analytical"] - r["pairMean"]["standard"][i]["analytical"] for r in records]) for i in range(len(cps))],
+    }
+    diff5k = summarize([r["diff5000"] for r in records])
+    diff15k = summarize([r["diff15000"] for r in records])
+    return (
+        {
+            "unit": "independent seed pair (AB and BA averaged within pair)",
+            "K": records[0]["K"],
+            "nPairs": len(records),
+            "algoVersion": records[0].get("algoVersion"),
+            "decayFactor": records[0]["decayFactor"],
+            "decayUntilEpisodes": records[0]["decayUntilEpisodes"],
+            "checkpoints": cps,
+            "primaryDiff5000": diff5k,
+            "secondaryDiff15000": diff15k,
+            "byCheckpoint": by_cp,
+            "positiveCount5000": sum(1 for r in records if r["diff5000"] > 0),
+            "negativeOrZeroCount5000": sum(1 for r in records if r["diff5000"] <= 0),
+            "positiveCount15000": sum(1 for r in records if r["diff15000"] > 0),
+            "negativeOrZeroCount15000": sum(1 for r in records if r["diff15000"] <= 0),
+        },
+        csv_text,
+    )
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate SignalLab reports, CSVs, SVG charts, and static browser data")
+    parser = argparse.ArgumentParser(description="Generate validated SignalLab reports, CSVs, SVG charts, and static browser data")
     parser.add_argument("--ablation-lr", type=str, default="runs/002")
     parser.add_argument("--ablation-ac", type=str, default="runs/003")
     parser.add_argument("--ablation-ac-extra", type=str, default="runs/003b")
     parser.add_argument("--main", type=str, default="runs/004")
     parser.add_argument("--pop", type=str, default="runs/005_full")
     parser.add_argument("--noise", type=str, default="runs/006")
+    parser.add_argument("--forgetting", type=str, default=None)
+    parser.add_argument("--out-dir", type=str, default="reports")
+    parser.add_argument("--data-dir", type=str, default="data")
     args = parser.parse_args()
 
-    reports_dir = ROOT / "reports"
+    reports_dir = resolve_path(args.out_dir)
     charts_dir = reports_dir / "charts"
-    data_dir = ROOT / "data"
-    reports_dir.mkdir(parents=True, exist_ok=True)
-    charts_dir.mkdir(parents=True, exist_ok=True)
-    data_dir.mkdir(parents=True, exist_ok=True)
+    data_dir = resolve_path(args.data_dir)
 
-    summary: Dict[str, Any] = {}
+    # STAGE 1: Strict validation & in-memory generation (ZERO disk writes until 100% validated!)
+    try:
+        lr_run, lr_prov = load_and_validate_run(args.ablation_lr, "ablation", allow_multiple_methods=True)
+        ac_run, ac_prov = load_and_validate_run(args.ablation_ac, "ablation", allow_multiple_methods=True)
+        ac_extra, ac_extra_prov = load_and_validate_run(args.ablation_ac_extra, "ablation", allow_multiple_methods=True)
+        main_run, main_prov = load_and_validate_run(args.main, "pair_swap", allow_multiple_methods=False)
+        pop_run, pop_prov = load_and_validate_run(args.pop, "population", allow_multiple_methods=False)
+        noise_run, noise_prov = load_and_validate_run(args.noise, "noise", allow_multiple_methods=False)
 
-    lr_run = load_run(args.ablation_lr)
-    if lr_run:
-        summary["ablationLR"] = process_ablation(lr_run, reports_dir / "ablation_lr.csv")
+        fg_run = None
+        fg_prov = None
+        if args.forgetting:
+            fg_run, fg_prov = load_and_validate_run(args.forgetting, "forgetting", allow_multiple_methods=False)
 
-    ac_run = load_run(args.ablation_ac)
-    ac_extra = load_run(args.ablation_ac_extra)
-    if ac_run or ac_extra:
-        merged_records = {}
-        if ac_run:
-            merged_records.update(ac_run["records"])
-        if ac_extra:
-            merged_records.update(ac_extra["records"])
-        summary["ablationAntiCollapse"] = process_ablation({"records": merged_records}, reports_dir / "ablation_anticollapse.csv")
-        svg = build_ablation_svg(summary["ablationAntiCollapse"])
-        if svg:
-            atomic_write_text(charts_dir / "ablation_anticollapse.svg", svg)
+        # Merge ablation_ac + ablation_ac_extra and verify uniqueness across merged set
+        merged_ac_records = {}
+        merged_ac_records.update(ac_run["records"])
+        merged_ac_records.update(ac_extra["records"])
+        seen_ac = set()
+        for r in merged_ac_records.values():
+            uid = (r["K"], r["method"], r["pairIndex"])
+            if uid in seen_ac:
+                raise ValueError(f"Duplicate merged ablation record: {uid}")
+            seen_ac.add(uid)
 
-    main_run = load_run(args.main)
-    if main_run:
-        summary["main"] = process_main(main_run, reports_dir)
-        atomic_write_text(charts_dir / "swap_gap_by_k.svg", build_swap_gap_svg(summary["main"]))
-        ra_svg = build_readapt_svg(summary["main"])
+        summary: Dict[str, Any] = {
+            "provenance": {
+                "ablationLR": lr_prov,
+                "ablationAC": ac_prov,
+                "ablationACExtra": ac_extra_prov,
+                "main": main_prov,
+                "population": pop_prov,
+                "noise": noise_prov,
+            }
+        }
+        staged_writes: List[Tuple[Path, str]] = []
+
+        lr_sum, lr_csv = process_ablation(lr_run)
+        summary["ablationLR"] = lr_sum
+        staged_writes.append((reports_dir / "ablation_lr.csv", lr_csv))
+
+        ac_sum, ac_csv = process_ablation({"records": merged_ac_records})
+        summary["ablationAntiCollapse"] = ac_sum
+        staged_writes.append((reports_dir / "ablation_anticollapse.csv", ac_csv))
+        ac_svg = build_ablation_svg(ac_sum)
+        if ac_svg:
+            staged_writes.append((charts_dir / "ablation_anticollapse.svg", ac_svg))
+
+        main_sum, main_csv, ra_csv = process_main(main_run)
+        summary["main"] = main_sum
+        staged_writes.append((reports_dir / "main_pairs.csv", main_csv))
+        if ra_csv:
+            staged_writes.append((reports_dir / "readapt_curves.csv", ra_csv))
+        staged_writes.append((charts_dir / "swap_gap_by_k.svg", build_swap_gap_svg(main_sum)))
+        ra_svg = build_readapt_svg(main_sum)
         if ra_svg:
-            atomic_write_text(charts_dir / "readapt_speed.svg", ra_svg)
-        if main_run.get("canonicalDemo"):
-            demo_js = (
-                "/* Auto-generated by report.py from verified canonical run. Do not edit manually. */\n"
-                "window.SIGNALLAB_DEMO_SNAPSHOT = "
-                + json.dumps(main_run["canonicalDemo"], ensure_ascii=False)
-                + ";\n"
-                "window.SIGNALLAB_MISTRANSLATION_REPLAY = "
-                + json.dumps(main_run.get("mistranslationReplay"), ensure_ascii=False)
-                + ";\n"
-            )
-            atomic_write_text(data_dir / "demo_snapshot.js", demo_js)
+            staged_writes.append((charts_dir / "readapt_speed.svg", ra_svg))
 
-    pop_run = load_run(args.pop)
-    if pop_run:
-        summary["population"] = process_population(pop_run, reports_dir / "population_groups.csv")
-        psvg = build_population_svg(summary["population"])
-        if psvg:
-            atomic_write_text(charts_dir / "population_comparison.svg", psvg)
+        if not main_run.get("canonicalDemo"):
+            raise ValueError(f"Main run '{args.main}' is missing required canonicalDemo snapshot.")
+        demo_js = (
+            "/* Auto-generated by report.py from verified canonical run. Do not edit manually. */\n"
+            "window.SIGNALLAB_DEMO_SNAPSHOT = "
+            + json.dumps(main_run["canonicalDemo"], ensure_ascii=False)
+            + ";\n"
+            "window.SIGNALLAB_MISTRANSLATION_REPLAY = "
+            + json.dumps(main_run.get("mistranslationReplay"), ensure_ascii=False)
+            + ";\n"
+        )
+        staged_writes.append((data_dir / "demo_snapshot.js", demo_js))
 
-    noise_run = load_run(args.noise)
-    if noise_run:
-        summary["noise"] = process_noise(noise_run, reports_dir / "noise_pairs.csv")
-        nsvg = build_noise_svg(summary["noise"])
-        if nsvg:
-            atomic_write_text(charts_dir / "channel_noise.svg", nsvg)
+        pop_sum, pop_csv = process_population(pop_run)
+        summary["population"] = pop_sum
+        staged_writes.append((reports_dir / "population_groups.csv", pop_csv))
+        staged_writes.append((charts_dir / "population_comparison.svg", build_population_svg(pop_sum)))
 
-    atomic_write_text(reports_dir / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2))
-    exp_js = (
-        "/* Auto-generated by report.py from verified experiment runs. */\n"
-        "window.SIGNALLAB_EXPERIMENTS = "
-        + json.dumps(summary, ensure_ascii=False)
-        + ";\n"
-    )
-    atomic_write_text(data_dir / "experiment_data.js", exp_js)
+        noise_sum, noise_csv = process_noise(noise_run)
+        summary["noise"] = noise_sum
+        staged_writes.append((reports_dir / "noise_pairs.csv", noise_csv))
+        staged_writes.append((charts_dir / "channel_noise.svg", build_noise_svg(noise_sum)))
 
-    print("[REPORT] Generated reports/summary.json, CSVs, SVG charts, and data/*.js successfully.")
+        if fg_run is not None:
+            summary["provenance"]["forgetting"] = fg_prov
+            fg_sum, fg_csv = process_forgetting(fg_run)
+            summary["forgetting"] = fg_sum
+            staged_writes.append((reports_dir / "forgetting_pairs.csv", fg_csv))
+            staged_writes.append((charts_dir / "forgetting_paired.svg", build_forgetting_svg(fg_sum)))
+
+        staged_writes.append((reports_dir / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2)))
+        exp_js = (
+            "/* Auto-generated by report.py from verified experiment runs. */\n"
+            "window.SIGNALLAB_EXPERIMENTS = "
+            + json.dumps(summary, ensure_ascii=False)
+            + ";\n"
+        )
+        staged_writes.append((data_dir / "experiment_data.js", exp_js))
+
+    except Exception as exc:
+        print(f"[REPORT ERROR] Validation failed; zero output files were overwritten.\n  Reason: {exc}", file=sys.stderr)
+        return 1
+
+    # STAGE 2: Atomic commit of all validated outputs
+    for path, content in staged_writes:
+        atomic_write_text(path, content)
+
+    print(f"[REPORT] Validated inputs and wrote {len(staged_writes)} files to '{reports_dir}' and '{data_dir}'.")
     return 0
 
 

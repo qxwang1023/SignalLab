@@ -1,0 +1,24 @@
+{
+  "runs008_vs_runs004": {
+    "checkedEntries": 240,
+    "maxAbsDiff": 0.0,
+    "nonzeroDiffCount": 0,
+    "nonzeroDiffs": [],
+    "targetTolerance": 1e-10,
+    "passed": true
+  },
+  "crossEngine": {
+    "frozenMatrixMaxDiff": 1.3877787807814457e-17,
+    "longK4Pair17": {
+      "py_ref_v1_AB": 0.3152408053849167,
+      "js_v8_AB": 0.3371322588573098,
+      "absDiff": 0.021891453472393074,
+      "note": "Cross-engine libm exp/log 1-ULP differences can branch discrete categorical trajectories after hundreds of batches; short 40-batch parity must not be extrapolated to 600-batch bit-identity."
+    },
+    "noisyK8p02_5000ep": {
+      "py_ref_v1_ownMean": 0.6063507835395738,
+      "js_v8_ownMean": 0.6063507835395734,
+      "maxPairMetricDiff": 8.881784197001252e-16
+    }
+  }
+}

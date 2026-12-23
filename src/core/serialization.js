@@ -15,9 +15,29 @@
   'use strict';
 
   const SCHEMA_VERSION = 'signallab.v1';
-  const MAX_JSON_BYTES = 2 * 1024 * 1024; // 2 MB strict cap
+  const MAX_JSON_BYTES = 2 * 1024 * 1024; // 2 MiB strict UTF-8 byte cap
   const NUM_OBJECTS = 8;
   const ALLOWED_PAIRINGS = ['AA', 'BB', 'AB', 'BA'];
+
+  function utf8ByteLength(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(str).length;
+    }
+    if (typeof Buffer !== 'undefined') {
+      return Buffer.byteLength(str, 'utf8');
+    }
+    let bytes = 0;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      if (code < 0x80) bytes += 1;
+      else if (code < 0x800) bytes += 2;
+      else if (code >= 0xd800 && code <= 0xdbff) {
+        bytes += 4;
+        i++;
+      } else bytes += 3;
+    }
+    return bytes;
+  }
 
   function serializePairState(pairState) {
     return {
@@ -144,14 +164,15 @@
       })
     };
     const json = JSON.stringify(payload, null, 2);
-    if (json.length > MAX_JSON_BYTES) {
-      throw new Error('Serialized payload exceeds 2 MB limit');
+    if (utf8ByteLength(json) > MAX_JSON_BYTES) {
+      throw new Error('Serialized payload exceeds 2 MiB byte limit');
     }
     return json;
   }
 
   /**
    * Parse and strictly validate a versioned JSON string.
+   * Checks UTF-8 byte size before parsing and validates all config/annealing/dimension/RNG fields.
    * Never mutates external state; throws descriptive errors on any malformed input.
    */
   function importExperimentJSON(jsonText) {
@@ -161,8 +182,8 @@
     if (jsonText.length === 0) {
       throw new Error('Empty JSON input');
     }
-    if (jsonText.length > MAX_JSON_BYTES) {
-      throw new Error('JSON input exceeds maximum size of ' + MAX_JSON_BYTES + ' bytes');
+    if (utf8ByteLength(jsonText) > MAX_JSON_BYTES) {
+      throw new Error('JSON input exceeds maximum size of ' + MAX_JSON_BYTES + ' bytes (2 MiB)');
     }
 
     let parsed;
@@ -185,6 +206,9 @@
       );
     }
 
+    if (!parsed.config || typeof parsed.config !== 'object' || Array.isArray(parsed.config)) {
+      throw new Error('config must be an object');
+    }
     const cfg = Trainer.mergeConfig(parsed.config);
     const activePairing = parsed.activePairing === undefined ? 'AA' : parsed.activePairing;
     if (ALLOWED_PAIRINGS.indexOf(activePairing) === -1) {
@@ -195,12 +219,27 @@
     const teamB = validateAndRestorePairState(parsed.teamB, cfg.K, 'teamB');
     const checkpoints = validateCheckpointList(parsed.checkpoints, cfg.K);
 
+    const seedA = parsed.seedA !== undefined ? parsed.seedA : teamA.seed;
+    const seedB = parsed.seedB !== undefined ? parsed.seedB : teamB.seed;
+    if (typeof seedA !== 'number' && typeof seedA !== 'string') {
+      throw new Error('seedA must be a number or string');
+    }
+    if (typeof seedA === 'number' && !Number.isFinite(seedA)) {
+      throw new Error('seedA must be finite');
+    }
+    if (typeof seedB !== 'number' && typeof seedB !== 'string') {
+      throw new Error('seedB must be a number or string');
+    }
+    if (typeof seedB === 'number' && !Number.isFinite(seedB)) {
+      throw new Error('seedB must be finite');
+    }
+
     return {
       schemaVersion: SCHEMA_VERSION,
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null,
       meta: parsed.meta && typeof parsed.meta === 'object' ? Object.assign({}, parsed.meta) : {},
-      seedA: parsed.seedA !== undefined ? parsed.seedA : teamA.seed,
-      seedB: parsed.seedB !== undefined ? parsed.seedB : teamB.seed,
+      seedA: seedA,
+      seedB: seedB,
       config: cfg,
       activePairing: activePairing,
       teamA: teamA,
@@ -212,6 +251,7 @@
   return {
     SCHEMA_VERSION: SCHEMA_VERSION,
     MAX_JSON_BYTES: MAX_JSON_BYTES,
+    utf8ByteLength: utf8ByteLength,
     serializePairState: serializePairState,
     exportExperimentJSON: exportExperimentJSON,
     importExperimentJSON: importExperimentJSON

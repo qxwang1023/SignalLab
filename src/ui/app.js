@@ -9,6 +9,7 @@
   const GUESS_STORAGE_KEY = 'signallab_guess_session_v1';
   const BATCH_STORAGE_KEY = 'signallab_browser_batch_v1';
   const READAPT_NODES = [0, 50, 200, 1000, 2000, 5000];
+  const READAPT_TARGET_EPISODES = 5000;
 
   const SPEED_CADENCE = {
     slow: { batches: 2, delayMs: 240 },
@@ -39,6 +40,7 @@
     readaptPair: null,
     readaptPairingLabel: null,
     readaptHistory: [], // [{ episodes, analytical, greedy }]
+    readaptSampledCache: null,
 
     // Display & independent evaluation RNGs (strictly isolated from training RNGs)
     displayRng: SL.createPRNG(SL.deriveSeed('ui-display', 'init')),
@@ -48,7 +50,7 @@
     currentDisplayOrder: [0, 1, 2, 3, 4, 5, 6, 7],
     sampledMatrixCache: null,
 
-    // I Guess state (completely isolated from weights/config/eval RNG)
+    // I Guess state (completely isolated from weights/config/eval RNG/readapt state)
     guessActive: false,
     guessPhase: 'learn', // 'learn' | 'quiz' | 'done'
     guessIndex: 0,
@@ -62,9 +64,12 @@
     replayStep: 0,
     activeBatchTab: 'swap',
 
-    // Recoverable in-browser mini-batch runner
+    // Recoverable in-browser mini-batch runner (authoritative memory store + localStorage persistence)
     browserBatchRunning: false,
-    browserBatchTimer: null
+    browserBatchTimer: null,
+    browserBatchMemStore: null,
+    browserBatchStorageMode: 'localStorage',
+    browserBatchRunsExecuted: 0
   };
 
   function tr(key) {
@@ -95,6 +100,42 @@
     return document.getElementById(id);
   }
 
+  function parseSeedInput(el, fallback) {
+    if (!el) return fallback;
+    const raw = String(el.value === undefined ? '' : el.value).trim();
+    if (raw === '') return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.trunc(n) : fallback;
+  }
+
+  function matricesEqual(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!Array.isArray(a[i]) || !Array.isArray(b[i]) || a[i].length !== b[i].length) return false;
+      for (let j = 0; j < a[i].length; j++) {
+        if (Math.abs(a[i][j] - b[i][j]) > 1e-12) return false;
+      }
+    }
+    return true;
+  }
+
+  function clearReadaptState() {
+    state.readaptPair = null;
+    state.readaptPairingLabel = null;
+    state.readaptHistory = [];
+    state.readaptSampledCache = null;
+  }
+
+  function syncResponsiveDetails() {
+    const det = $('sender-probs-details');
+    if (!det) return;
+    if (root.innerWidth <= 640) {
+      det.removeAttribute('open');
+    } else {
+      det.setAttribute('open', '');
+    }
+  }
+
   // ==================== Policy View Helpers ====================
   function getViewedTeams() {
     if (state.viewCheckpointIdx >= 0 && state.viewCheckpointIdx < state.checkpoints.length) {
@@ -121,16 +162,28 @@
   }
 
   function getActivePolicies(forLiveBench) {
-    if (forLiveBench && state.readaptPair && (state.activePairing === 'AB' || state.activePairing === 'BA')) {
-      return {
-        sender: state.readaptPair.sender,
-        receiver: state.readaptPair.receiver,
-        senderLabel: state.activePairing[0],
-        receiverLabel: state.activePairing[1],
-        isReadapt: true
-      };
+    const viewed = getViewedTeams();
+    if (
+      forLiveBench &&
+      !viewed.isHistorical &&
+      state.readaptPair &&
+      state.readaptPairingLabel === state.activePairing &&
+      (state.activePairing === 'AB' || state.activePairing === 'BA')
+    ) {
+      const expSId = 'S_' + state.activePairing[0];
+      const expRId = 'R_' + state.activePairing[1];
+      if (state.readaptPair.sender.id === expSId && state.readaptPair.receiver.id === expRId) {
+        return {
+          sender: state.readaptPair.sender,
+          receiver: state.readaptPair.receiver,
+          senderLabel: state.activePairing[0],
+          receiverLabel: state.activePairing[1],
+          isReadapt: true,
+          isHistorical: false,
+          episodes: state.readaptPair.episodes
+        };
+      }
     }
-    const viewed = forLiveBench ? { teamA: state.teamA, teamB: state.teamB } : getViewedTeams();
     const sTeam = state.activePairing[0] === 'A' ? viewed.teamA : viewed.teamB;
     const rTeam = state.activePairing[1] === 'A' ? viewed.teamA : viewed.teamB;
     return {
@@ -138,7 +191,9 @@
       receiver: rTeam.receiver,
       senderLabel: state.activePairing[0],
       receiverLabel: state.activePairing[1],
-      isReadapt: false
+      isReadapt: false,
+      isHistorical: viewed.isHistorical,
+      episodes: viewed.episodes
     };
   }
 
@@ -208,8 +263,7 @@
   function loadCanonicalSnapshot() {
     stopAllCompute();
     exitGuessMode(true);
-    state.readaptPair = null;
-    state.readaptHistory = [];
+    clearReadaptState();
     state.viewCheckpointIdx = -1;
 
     if (root.SIGNALLAB_DEMO_SNAPSHOT) {
@@ -225,6 +279,7 @@
         state.sourceMode = 'snapshot';
         state.selectedSymbol = 0;
         syncControlsFromState();
+        syncResponsiveDetails();
         refreshSampledMatrixCache();
         sampleLiveBenchEpisode();
         renderAll();
@@ -239,8 +294,7 @@
   function resetFromScratch(K, seedA, seedB, noiseP, autoStart) {
     stopAllCompute();
     exitGuessMode(true);
-    state.readaptPair = null;
-    state.readaptHistory = [];
+    clearReadaptState();
     state.viewCheckpointIdx = -1;
     state.config = SL.mergeConfig({ K: K, noiseP: noiseP });
     state.seedA = seedA;
@@ -253,6 +307,7 @@
     state.sourceMode = 'scratch';
     recordCheckpointIfNeeded(true);
     syncControlsFromState();
+    syncResponsiveDetails();
     refreshSampledMatrixCache();
     sampleLiveBenchEpisode();
     renderAll();
@@ -264,8 +319,7 @@
     stopBrowserBatch();
     exitGuessMode(true);
     state.isReadapting = false;
-    state.readaptPair = null;
-    state.readaptHistory = [];
+    clearReadaptState();
     state.viewCheckpointIdx = -1;
     state.isTraining = true;
     renderAll();
@@ -302,14 +356,28 @@
     exitGuessMode(true);
     state.viewCheckpointIdx = -1;
 
+    if (
+      state.readaptPair &&
+      state.readaptPairingLabel === state.activePairing &&
+      state.readaptPair.episodes >= READAPT_TARGET_EPISODES
+    ) {
+      state.isReadapting = false;
+      showToast(tr('readaptDone'), true);
+      renderAll();
+      return;
+    }
+
     if (!state.readaptPair || state.readaptPairingLabel !== state.activePairing) {
       const sPol = state.activePairing[0] === 'A' ? state.teamA.sender : state.teamB.sender;
       const rPol = state.activePairing[1] === 'A' ? state.teamA.receiver : state.teamB.receiver;
-      const seed = Number(state.seedA) * 31 + Number(state.seedB);
+      const sSeed = state.activePairing[0] === 'A' ? Number(state.seedA) : Number(state.seedB);
+      const rSeed = state.activePairing[1] === 'A' ? Number(state.seedA) : Number(state.seedB);
+      const seed = sSeed * 31 + rSeed;
       state.readaptPair = SL.createReadaptState(sPol, rPol, seed, state.activePairing, state.config);
       state.readaptPairingLabel = state.activePairing;
       const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
       const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
+      state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, state.config.noiseP).sampledAccuracy;
       state.readaptHistory = [{
         episodes: 0,
         analytical: SL.computeAnalyticalAccuracy(S, R, state.config.noiseP),
@@ -323,9 +391,23 @@
 
   function scheduleReadaptTick() {
     if (!state.isReadapting || !state.readaptPair) return;
+    const ep = state.readaptPair.episodes;
+    let nextMilestone = null;
+    for (let i = 0; i < READAPT_NODES.length; i++) {
+      if (READAPT_NODES[i] > ep) {
+        nextMilestone = READAPT_NODES[i];
+        break;
+      }
+    }
+    if (nextMilestone === null) {
+      state.isReadapting = false;
+      renderAll();
+      return;
+    }
     const cadence = SPEED_CADENCE[state.speed] || SPEED_CADENCE.normal;
-    // Step 2 batches at a time early so 50 and 200 nodes are hit cleanly
-    const stepB = state.readaptPair.episodes < 200 ? 2 : cadence.batches;
+    const batchesToMilestone = Math.max(1, Math.ceil((nextMilestone - ep) / state.config.batchSize));
+    const stepB = Math.min(cadence.batches, batchesToMilestone);
+
     Bridge.stepReadapt(state.readaptPair, state.config, stepB, function (err, res) {
       if (!state.isReadapting) return;
       if (err) {
@@ -336,14 +418,21 @@
       state.readaptPair = res.pair;
       const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
       const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
+      state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, state.config.noiseP).sampledAccuracy;
       state.readaptHistory.push({
         episodes: state.readaptPair.episodes,
         analytical: SL.computeAnalyticalAccuracy(S, R, state.config.noiseP),
         greedy: SL.computeGreedyAccuracy(S, R, state.config.noiseP)
       });
+      if (root.__SIGNALLAB_QA_FAULT_STOP_FIRST_STEP__) {
+        state.isReadapting = false;
+        sampleLiveBenchEpisode();
+        renderAll();
+        return;
+      }
       sampleLiveBenchEpisode();
       renderAll();
-      if (state.isReadapting && state.readaptPair.episodes < 5000) {
+      if (state.isReadapting && state.readaptPair.episodes < READAPT_TARGET_EPISODES) {
         state.loopTimer = setTimeout(scheduleReadaptTick, cadence.delayMs);
       } else {
         state.isReadapting = false;
@@ -355,9 +444,8 @@
   function setPairing(nextPairing) {
     if (['AA', 'BB', 'AB', 'BA'].indexOf(nextPairing) === -1) return;
     if (state.isReadapting) stopAllCompute();
-    if (nextPairing === 'AA' || nextPairing === 'BB') {
-      state.readaptPair = null;
-      state.readaptHistory = [];
+    if (nextPairing !== state.activePairing) {
+      clearReadaptState();
     }
     state.activePairing = nextPairing;
     if (state.guessActive) {
@@ -389,13 +477,14 @@
     } catch (_) {}
   }
 
-  function enterGuessMode() {
+  function enterGuessMode(optionalSeed) {
     stopAllCompute();
     state.guessActive = true;
     state.guessPhase = 'learn';
     state.guessIndex = 0;
     state.guessScore = 0;
-    state.guessRng = SL.createPRNG(Date.now() ^ 0x5a5a5a5a);
+    const seedVal = optionalSeed !== undefined ? (Number(optionalSeed) >>> 0) : ((Date.now() ^ 0x5a5a5a5a) >>> 0);
+    state.guessRng = SL.createPRNG(seedVal);
     prepareGuessRound();
     renderAll();
   }
@@ -404,7 +493,6 @@
     state.guessActive = false;
     state.guessRound = null;
     if (!silent) {
-      sampleLiveBenchEpisode();
       renderAll();
     }
   }
@@ -532,12 +620,15 @@
     $('batch-disclaimer').textContent = tr('batchDisclaimer');
     $('tab-swap').textContent = tr('tabSwap');
     $('tab-readapt').textContent = tr('tabReadapt');
+    if ($('tab-forgetting')) $('tab-forgetting').textContent = tr('tabForgetting');
     $('tab-pop').textContent = tr('tabPop');
     $('tab-noise').textContent = tr('tabNoise');
     $('tab-browser-batch').textContent = tr('tabBrowserBatch');
     $('worker-mode-status').textContent = tr('workerModeLabel') + ': ' + Bridge.getMode();
     $('candidates-note').textContent = tr('candidatesHeading');
     $('channel-title').textContent = tr('channelRole');
+    const spSummary = $('sender-probs-summary');
+    if (spSummary) spSummary.textContent = tr('senderProbsSummary');
   }
 
   function renderScreen1() {
@@ -548,13 +639,17 @@
     const analytic = SL.computeAnalyticalAccuracy(S, R, p);
     const greedy = SL.computeGreedyAccuracy(S, R, p);
     const bound = Math.min(state.config.K, 8) / 8;
+    // Pure render: NEVER mutate evalSampleRng inside renderScreen1!
     const sampledVal = act.isReadapt
-      ? SL.sampleAccuracy(S, R, 400, state.evalSampleRng, p).sampledAccuracy
+      ? state.readaptSampledCache
       : (state.sampledMatrixCache ? state.sampledMatrixCache[state.activePairing] : null);
 
     // Status badge & buttons
     const badge = $('mode-badge');
-    if (act.isReadapt) {
+    if (act.isHistorical) {
+      badge.className = 'badge badge-ochre';
+      badge.textContent = tr('checkpointBadge') + ' (' + act.episodes + ')';
+    } else if (act.isReadapt) {
       badge.className = 'badge badge-sage';
       badge.textContent = tr('readaptBadge');
     } else if (state.sourceMode === 'snapshot' && state.teamA.episodes === 15000) {
@@ -582,7 +677,7 @@
     $('btn-pause').disabled = !(state.isTraining || state.isReadapting);
     const isSwapped = state.activePairing === 'AB' || state.activePairing === 'BA';
     const raBtn = $('btn-readapt');
-    raBtn.hidden = !isSwapped || state.guessActive;
+    raBtn.hidden = !isSwapped || state.guessActive || act.isHistorical;
     raBtn.textContent = state.isReadapting ? tr('stopReadapt') : tr('readaptBtn');
 
     // Metric strip
@@ -591,9 +686,7 @@
     $('val-sampled').textContent = fmtPct(sampledVal);
     $('val-bound').textContent = fmtPct(bound, 0);
     $('val-chance').textContent = (state.lang === 'en' ? 'Chance ' : '随机 ') + '12.5%';
-    $('val-episodes').textContent = act.isReadapt
-      ? String(state.readaptPair.episodes)
-      : String(state.teamA.episodes);
+    $('val-episodes').textContent = String(act.episodes);
     $('val-k-pill').textContent = 'K=' + state.config.K;
     $('channel-noise-badge').textContent = (state.lang === 'en' ? 'Noise p=' : '噪声 p=') + p.toFixed(2);
 
@@ -603,11 +696,24 @@
     const hideTarget = isGuess && state.guessPhase === 'quiz' && !ep.answered;
     const displayOrder = isGuess ? ep.displayOrder : state.currentDisplayOrder;
 
+    // Lock Screen 2 spoiler panels for the ENTIRE blind quiz phase (Q18-1)
+    const lockSpoilers = state.guessActive && state.guessPhase === 'quiz';
+    ['sec-codebook', 'sec-matrix', 'sec-replay', 'sec-controls'].forEach(function (secId) {
+      const secEl = $(secId);
+      if (secEl) secEl.hidden = lockSpoilers;
+    });
+    const lockNotice = $('blind-quiz-lock-notice');
+    if (lockNotice) {
+      lockNotice.hidden = !lockSpoilers;
+      lockNotice.textContent = tr('blindLockNotice');
+    }
+
     // Sender Column
     $('sender-title').textContent = tr('senderRole') + ' · ' + (state.lang === 'en' ? 'Team ' : '') + act.senderLabel + (state.lang === 'zh' ? '队' : '');
     $('sender-badge').textContent = hideTarget ? tr('hiddenTargetTitle') : (state.lang === 'en' ? 'Knows Target Only' : '仅知目标');
     const targetStage = $('sender-target-stage');
     const senderBars = $('sender-prob-bars');
+    const senderDetails = $('sender-probs-details');
 
     if (hideTarget) {
       // STRICT ZERO-SPOILER DOM AND ACCESSIBILITY
@@ -617,6 +723,7 @@
         '<div class="target-name">' + tr('hiddenTargetTitle') + '</div>' +
         '<div class="muted" style="max-width:220px;">' + tr('hiddenTargetDesc') + '</div>';
       senderBars.innerHTML = '';
+      if (senderDetails) senderDetails.hidden = true;
     } else {
       const targetObj = SL.getObject(ep.target);
       targetStage.className = 'target-stage';
@@ -637,6 +744,7 @@
           '</div>';
       }
       senderBars.innerHTML = barsHtml;
+      if (senderDetails) senderDetails.hidden = false;
     }
 
     // Channel Center Column
@@ -651,7 +759,8 @@
     }
 
     let noiseBanner = '';
-    if (ep.corrupted) {
+    // CRITICAL (Q18-1): NEVER reveal ep.sent or noise flip before the player answers in blind quiz!
+    if (!hideTarget && ep.corrupted) {
       noiseBanner =
         '<div class="noise-alert">' +
         tr('sentSymbolLabel') + ' ' + symName(ep.sent) + ' → ' + tr('noiseCorrupted') + ' ' + symName(ep.received) +
@@ -964,12 +1073,12 @@
       });
     });
 
-    // Optional live re-adaptation milestones table
+    // Optional live re-adaptation milestones table (STRICT exact episode match — never backfill)
     const raBox = $('readapt-box');
     if (state.readaptHistory.length > 0) {
       raBox.hidden = false;
       const nodeSummaries = READAPT_NODES.map(function (ep) {
-        const hit = state.readaptHistory.find(function (pt) { return pt.episodes >= ep; });
+        const hit = state.readaptHistory.find(function (pt) { return pt.episodes === ep; });
         return '<td>' + (hit ? fmtPct(hit.analytical) : '—') + '</td>';
       }).join('');
       raBox.innerHTML =
@@ -1145,6 +1254,44 @@
       return;
     }
 
+    if (tab === 'forgetting') {
+      const fg = exp.forgetting;
+      if (!fg || !fg.byCheckpoint) {
+        body.innerHTML = '<p class="muted">Paired forgetting validation results not loaded yet. Run report.py --forgetting runs/009.</p>';
+        return;
+      }
+      let rows = '';
+      fg.checkpoints.forEach(function (ep, i) {
+        const st = fg.byCheckpoint.standard[i];
+        const dc = fg.byCheckpoint.decay[i];
+        const sc = fg.byCheckpoint.scratch[i];
+        const df = fg.byCheckpoint.diff[i];
+        rows +=
+          '<tr>' +
+          '<td>' + ep + '</td>' +
+          '<td>' + fmtPct(dc.mean) + ' ± ' + fmtPct(dc.halfCi95) + '</td>' +
+          '<td>' + fmtPct(st.mean) + ' ± ' + fmtPct(st.halfCi95) + '</td>' +
+          '<td>' + ((df.mean * 100 >= 0 ? '+' : '') + (df.mean * 100).toFixed(1) + ' ± ' + (df.halfCi95 * 100).toFixed(1) + ' pp') + '</td>' +
+          '<td>' + fmtPct(sc.mean) + ' ± ' + fmtPct(sc.halfCi95) + '</td>' +
+          '</tr>';
+      });
+      body.innerHTML =
+        '<div class="chart-img-frame"><img src="reports/charts/forgetting_paired.svg" alt="Paired Cross-Team Re-Adaptation With Early Logit Decay at K = 8" /></div>' +
+        '<p class="muted" style="margin:0.55rem 0;">' +
+        (state.lang === 'en'
+          ? ('Fresh non-overlapping n=' + fg.nPairs + ' pairs (K=8, AB & BA averaged per pair, shared initial RNG per direction). Decay factor ' + fg.decayFactor + ' for first ' + fg.decayUntilEpisodes + ' ep. At 5,000 ep: ' + fg.positiveCount5000 + '/' + fg.nPairs + ' pairs positive.')
+          : ('全新无重叠 n=' + fg.nPairs + ' 对独立种子（K=8，每对取 AB 与 BA 均值，同方向标准与衰减共享同一初始随机流）。前 ' + fg.decayUntilEpisodes + ' 回合每批 logits 乘 ' + fg.decayFactor + '。5,000 回合处正向差值 ' + fg.positiveCount5000 + '/' + fg.nPairs + ' 对。')) +
+        '</p>' +
+        '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>' + (state.lang === 'en' ? 'Episodes' : '检查点回合') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Early Decay 0.96 95% CI' : '早期衰减 0.96 95% CI') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Standard Re-Adapt 95% CI' : '标准磨合 95% CI') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Paired Diff (Decay − Std)' : '配对差值 95% CI') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'From-Scratch Ref 95% CI' : '从零参考 95% CI') + '</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      return;
+    }
+
     if (tab === 'pop') {
       const pop = exp.population;
       if (!pop || !pop.byK) {
@@ -1213,18 +1360,30 @@
   }
 
   function loadBrowserBatchStore() {
+    if (state.browserBatchMemStore && typeof state.browserBatchMemStore.items === 'object') {
+      return state.browserBatchMemStore;
+    }
     try {
       const raw = root.localStorage.getItem(BATCH_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : { items: {} };
+      const parsed = raw ? JSON.parse(raw) : { items: {} };
+      if (parsed && typeof parsed.items === 'object' && parsed.items !== null) {
+        state.browserBatchMemStore = parsed;
+        return state.browserBatchMemStore;
+      }
     } catch (_) {
-      return { items: {} };
+      state.browserBatchStorageMode = 'memory';
     }
+    state.browserBatchMemStore = { items: {} };
+    return state.browserBatchMemStore;
   }
 
   function saveBrowserBatchStore(store) {
+    state.browserBatchMemStore = { items: Object.assign({}, store.items) };
     try {
-      root.localStorage.setItem(BATCH_STORAGE_KEY, JSON.stringify(store));
-    } catch (_) {}
+      root.localStorage.setItem(BATCH_STORAGE_KEY, JSON.stringify(state.browserBatchMemStore));
+    } catch (_) {
+      state.browserBatchStorageMode = 'memory';
+    }
   }
 
   const BROWSER_BATCH_PLAN = [
@@ -1252,8 +1411,13 @@
         '</tr>';
     });
 
+    const memNoticeHtml = state.browserBatchStorageMode === 'memory'
+      ? '<div class="toast toast-err" style="margin-bottom:0.65rem;" role="status">' + tr('bbMemoryNotice') + '</div>'
+      : '';
+
     body.innerHTML =
       '<p class="muted" style="margin-top:0;">' + tr('bbDesc') + '</p>' +
+      memNoticeHtml +
       '<div class="action-group" style="margin-bottom:0.75rem;">' +
         '<button type="button" class="btn btn-sm btn-primary" id="btn-bb-start"' + (state.browserBatchRunning || doneCount >= BROWSER_BATCH_PLAN.length ? ' disabled' : '') + '>' + tr('bbStart') + '</button>' +
         '<button type="button" class="btn btn-sm" id="btn-bb-pause"' + (!state.browserBatchRunning ? ' disabled' : '') + '>' + tr('bbPause') + '</button>' +
@@ -1274,6 +1438,8 @@
     });
     $('btn-bb-clear').addEventListener('click', function () {
       stopBrowserBatch();
+      state.browserBatchRunsExecuted = 0;
+      state.browserBatchStorageMode = 'localStorage';
       saveBrowserBatchStore({ items: {} });
       renderBatchPanel();
     });
@@ -1326,6 +1492,7 @@
           crossMean: cross.crossMean,
           activeMean: 0.5 * (dA.activeSymbols + dB.activeSymbols)
         };
+        state.browserBatchRunsExecuted += 1;
         saveBrowserBatchStore(freshStore);
         renderBatchPanel();
         state.browserBatchTimer = setTimeout(runNextJob, 10);
@@ -1392,8 +1559,7 @@
       const restored = SL.importExperimentJSON(text);
       stopAllCompute();
       exitGuessMode(true);
-      state.readaptPair = null;
-      state.readaptHistory = [];
+      clearReadaptState();
       state.viewCheckpointIdx = -1;
       state.config = restored.config;
       state.seedA = restored.seedA;
@@ -1405,6 +1571,7 @@
       state.sourceMode = 'imported';
       state.selectedSymbol = 0;
       syncControlsFromState();
+      syncResponsiveDetails();
       refreshSampledMatrixCache();
       sampleLiveBenchEpisode();
       renderAll();
@@ -1467,9 +1634,9 @@
     });
     $('btn-scratch').addEventListener('click', function () {
       const K = Number($('ctrl-k').value);
-      const sA = Number($('ctrl-seed-a').value) || 1001;
-      const sB = Number($('ctrl-seed-b').value) || 2001;
-      const p = Number($('ctrl-noise').value) || 0;
+      const sA = parseSeedInput($('ctrl-seed-a'), 1001);
+      const sB = parseSeedInput($('ctrl-seed-b'), 2001);
+      const p = Math.min((K - 1) / K, Number($('ctrl-noise').value) || 0);
       resetFromScratch(K, sA, sB, p, true);
     });
     $('btn-readapt').addEventListener('click', function () {
@@ -1500,13 +1667,13 @@
       renderScreen1();
     });
 
-    // Checkpoint slider
+    // Checkpoint slider (synchronizes BOTH Screen 1 & Screen 2 cleanly)
     $('checkpoint-slider').addEventListener('input', function (ev) {
       const idx = Number(ev.target.value);
       state.viewCheckpointIdx = idx >= state.checkpoints.length ? -1 : idx;
       refreshSampledMatrixCache();
-      renderCodebookSection();
-      renderMatrixAndCurve();
+      sampleLiveBenchEpisode();
+      renderAll();
     });
 
     // Replay buttons
@@ -1530,14 +1697,40 @@
     });
 
     // Controls
+    $('ctrl-k').addEventListener('change', function (ev) {
+      const nextK = Number(ev.target.value);
+      const maxNoise = (nextK - 1) / nextK;
+      const nSlider = $('ctrl-noise');
+      nSlider.max = String(maxNoise);
+      const clamped = Math.min(maxNoise, Number(nSlider.value) || 0);
+      nSlider.value = String(clamped);
+      $('ctrl-noise-val').textContent = clamped.toFixed(3).replace(/0$/, '');
+      if (state.config.noiseP > maxNoise) {
+        state.config = SL.mergeConfig(Object.assign({}, state.config, { noiseP: clamped }));
+        refreshSampledMatrixCache();
+        if (state.readaptPair) {
+          const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
+          const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
+          state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, clamped).sampledAccuracy;
+        }
+        sampleLiveBenchEpisode();
+        renderAll();
+      }
+    });
     $('ctrl-speed').addEventListener('change', function (ev) {
       state.speed = ev.target.value;
     });
     $('ctrl-noise').addEventListener('input', function (ev) {
-      const val = Number(ev.target.value);
+      const maxNoise = (state.config.K - 1) / state.config.K;
+      const val = Math.min(maxNoise, Math.max(0, Number(ev.target.value) || 0));
       state.config = SL.mergeConfig(Object.assign({}, state.config, { noiseP: val }));
       $('ctrl-noise-val').textContent = val.toFixed(3).replace(/0$/, '');
       refreshSampledMatrixCache();
+      if (state.readaptPair) {
+        const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
+        const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
+        state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, val).sampledAccuracy;
+      }
       sampleLiveBenchEpisode();
       renderScreen1();
       renderCodebookSection();
@@ -1549,8 +1742,8 @@
     });
     $('btn-apply-reset').addEventListener('click', function () {
       const K = Number($('ctrl-k').value);
-      const sA = Number($('ctrl-seed-a').value) || 1001;
-      const sB = Number($('ctrl-seed-b').value) || 2001;
+      const sA = parseSeedInput($('ctrl-seed-a'), 1001);
+      const sB = parseSeedInput($('ctrl-seed-b'), 2001);
       const p = Math.min((K - 1) / K, Number($('ctrl-noise').value) || 0);
       resetFromScratch(K, sA, sB, p, false);
     });
@@ -1559,6 +1752,11 @@
     $('input-import-file').addEventListener('change', function (ev) {
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
+      if (file.size > SL.MAX_JSON_BYTES) {
+        showToast(tr('importFailPrefix') + tr('importTooLarge'), false);
+        ev.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = function () {
         handleImportJSONText(String(reader.result || ''));
@@ -1566,6 +1764,8 @@
       };
       reader.readAsText(file);
     });
+
+    root.addEventListener('resize', syncResponsiveDetails);
 
     // Batch tabs
     $('batch-tabs').querySelectorAll('.tab-btn').forEach(function (btn) {
@@ -1612,24 +1812,78 @@
     });
   }
 
-  // Expose controlled test hook for automated UI QA (read-only inspection + JSON import test)
+  // Expose controlled test hook for automated UI QA (read-only inspection + controlled fault/import tests)
   root.__SIGNALLAB_UI__ = {
     getStateSummary: function () {
       const cross = SL.computeCrossTeamMatrix(state.teamA, state.teamB, state.config.noiseP);
       return {
         lang: state.lang,
         K: state.config.K,
+        seedA: state.seedA,
+        seedB: state.seedB,
+        noiseP: state.config.noiseP,
         episodesA: state.teamA.episodes,
         episodesB: state.teamB.episodes,
         activePairing: state.activePairing,
         isTraining: state.isTraining,
         isReadapting: state.isReadapting,
+        readaptEpisodes: state.readaptPair ? state.readaptPair.episodes : 0,
+        readaptHistory: state.readaptHistory.slice(),
+        evalRngState: state.evalSampleRng.getState(),
         guessActive: state.guessActive,
         guessPhase: state.guessPhase,
         guessScore: state.guessScore,
         cross: cross,
         workerMode: Bridge.getMode()
       };
+    },
+    getActivePolicyDiagnostics: function () {
+      const act = getActivePolicies(true);
+      return {
+        activePairing: state.activePairing,
+        senderId: act.sender.id,
+        receiverId: act.receiver.id,
+        isReadapt: act.isReadapt,
+        isHistorical: act.isHistorical,
+        senderMatchesFrozenA: matricesEqual(act.sender.logits, state.teamA.sender.logits),
+        receiverMatchesFrozenA: matricesEqual(act.receiver.logits, state.teamA.receiver.logits),
+        senderMatchesFrozenB: matricesEqual(act.sender.logits, state.teamB.sender.logits),
+        receiverMatchesFrozenB: matricesEqual(act.receiver.logits, state.teamB.receiver.logits)
+      };
+    },
+    getIsolationFingerprint: function () {
+      return JSON.stringify({
+        seedA: state.seedA,
+        seedB: state.seedB,
+        config: state.config,
+        evalRngState: state.evalSampleRng.getState(),
+        teamA: SL.serializePairState(state.teamA),
+        teamB: SL.serializePairState(state.teamB),
+        readapt: state.readaptPair ? SL.serializePairState(state.readaptPair) : null
+      });
+    },
+    enterGuessWithSeed: function (seed) {
+      enterGuessMode(seed);
+    },
+    getGuessAudit: function () {
+      return {
+        active: state.guessActive,
+        phase: state.guessPhase,
+        answered: state.guessRound ? !!state.guessRound.answered : false,
+        corrupted: state.guessRound ? !!state.guessRound.corrupted : false
+      };
+    },
+    getBrowserBatchStatus: function () {
+      const store = loadBrowserBatchStore();
+      return {
+        running: state.browserBatchRunning,
+        completedCount: Object.keys(store.items).length,
+        runsExecuted: state.browserBatchRunsExecuted,
+        storageMode: state.browserBatchStorageMode
+      };
+    },
+    simulateWorkerErrorOnce: function () {
+      Bridge.simulateWorkerErrorOnce();
     },
     exportJSON: function () {
       return SL.exportExperimentJSON({

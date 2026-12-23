@@ -354,8 +354,20 @@
         badK.config.K = 3;
         assertThrows(function () { SL.importExperimentJSON(JSON.stringify(badK)); }, 'Invalid K');
 
+        const badStrEnt = JSON.parse(raw);
+        badStrEnt.config.entropyStart = '0.15';
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(badStrEnt)); }, 'String entropyStart');
+
+        const badNegDecay = JSON.parse(raw);
+        badNegDecay.config.entropyDecayEpisodes = -100;
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(badNegDecay)); }, 'Negative decay episodes');
+
         const huge = 'x'.repeat(SL.MAX_JSON_BYTES + 10);
-        assertThrows(function () { SL.importExperimentJSON(huge); }, 'Oversize payload');
+        assertThrows(function () { SL.importExperimentJSON(huge); }, 'Oversize ASCII payload');
+
+        // Multi-byte UTF-8 payload: 750,000 3-byte chars < 2M chars but > 2 MiB bytes!
+        const hugeUtf8 = '"' + '测'.repeat(750000) + '"';
+        assertThrows(function () { SL.importExperimentJSON(hugeUtf8); }, 'Oversize UTF-8 byte payload');
       }
     },
     {

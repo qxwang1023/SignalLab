@@ -98,7 +98,10 @@
             <span class="badge badge-teal" id="sender-badge">仅知目标</span>
           </div>
           <div class="target-stage" id="sender-target-stage"></div>
-          <div class="sender-prob-bars" id="sender-prob-bars"></div>
+          <details id="sender-probs-details" class="sender-probs-details" open>
+            <summary id="sender-probs-summary">发送符号概率分布</summary>
+            <div class="sender-prob-bars" id="sender-prob-bars"></div>
+          </details>
         </article>
 
         <!-- Center: Symbol Channel -->
@@ -128,7 +131,11 @@
     </section>
 
     <!-- ==================== SCREEN 2: CODEBOOK, CURVES, REPLAY, CONTROLS & BATCH ==================== -->
-    <section class="card" aria-labelledby="sec-codebook-title">
+    <div id="blind-quiz-lock-notice" class="card blind-lock-banner" hidden role="status">
+      10 轮盲测进行中：下方码表、四组合矩阵、错译回放与实验参数已暂时锁定隐藏，交卷或退出猜题后自动恢复。
+    </div>
+
+    <section class="card" id="sec-codebook" aria-labelledby="sec-codebook-title">
       <div class="section-header">
         <h2 class="section-title" id="sec-codebook-title">动态码表与符号使用率</h2>
         <span class="muted" id="click-symbol-hint">点击任意符号，对比 A 队与 B 队在该符号上的编码含义与接收者解码概率</span>
@@ -169,7 +176,7 @@
     </section>
 
     <!-- 4-Pairing Matrix & Learning Curve -->
-    <section class="card" aria-labelledby="sec-matrix-title">
+    <section class="card" id="sec-matrix" aria-labelledby="sec-matrix-title">
       <div class="section-header">
         <h2 class="section-title" id="sec-matrix-title">四组合正确率矩阵与学习曲线</h2>
         <span class="muted" id="frozen-note">原始 A/B 队快照已冻结保存，随时可切回。</span>
@@ -184,7 +191,7 @@
     </section>
 
     <!-- Shareable Real Mistranslation Local Replay -->
-    <section class="card" aria-labelledby="sec-replay-title">
+    <section class="card" id="sec-replay" aria-labelledby="sec-replay-title">
       <div class="section-header">
         <h2 class="section-title" id="sec-replay-title">真实错译本地回放</h2>
         <div class="action-group">
@@ -198,7 +205,7 @@
     </section>
 
     <!-- Controls & Versioned JSON Snapshot I/O -->
-    <section class="card" aria-labelledby="sec-controls-title">
+    <section class="card" id="sec-controls" aria-labelledby="sec-controls-title">
       <div class="section-header">
         <h2 class="section-title" id="sec-controls-title">实验参数与快照存取</h2>
         <span class="muted" id="worker-mode-status"></span>
@@ -261,6 +268,7 @@
       <div class="tabs" role="tablist" id="batch-tabs">
         <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="swap" id="tab-swap">实验 1 · 跨队交换</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="readapt" id="tab-readapt">重新磨合速度</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="forgetting" id="tab-forgetting">独立配对复验 · 旧暗号遗忘</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="pop" id="tab-pop">实验 2 · 固定与轮换群体</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="noise" id="tab-noise">实验 3 · 信道噪声</button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="browser-batch" id="tab-browser-batch">浏览器可恢复小批量实验</button>

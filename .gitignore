@@ -10,17 +10,20 @@ desktop.ini
 __pycache__/
 *.pyc
 
-# Local runtime scratch & stop signal
+# Local runtime scratch, handoff archives & stop signal
 STOP_REQUESTED
 *.log
 .tmp/
+.handoff/
 scratch/
 
 # Node (zero runtime dependencies)
 node_modules/
 
-# Internal prompt and overnight workflow logs (kept locally, excluded from public git publishing)
+# Internal prompts, review reports, and overnight workflow logs (kept locally, excluded from public publishing)
 04_SignalLab.md
+05_SignalLab.md
+05_SignalLab_Review.md
 NIGHT.md
 STATE.json
 QUEUE.md

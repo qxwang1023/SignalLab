@@ -1,0 +1,6682 @@
+{
+  "schemaVersion": "signallab.run.v2",
+  "mode": "forgetting",
+  "engine": "python",
+  "algoVersion": "py-ref-v1",
+  "planHash": "2ec733a7f55d269fa8e0c9115b744f8776e9e790c437d5841704636c2e067173",
+  "provenance": {
+    "engine": "python",
+    "algoVersion": "py-ref-v1",
+    "coreFile": "scripts/signallab_py.py",
+    "coreSha256": "1afbccdb0b1d6f8b4fd3ea0c8a834e99523954f7ca952a81485afe9668f99be7",
+    "pythonVersion": "3.14.6",
+    "platform": "Windows",
+    "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1"
+  },
+  "createdAt": "2026-12-23T16:33:25+08:00",
+  "updatedAt": "2026-12-23T16:34:36+08:00",
+  "records": {
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair0|s11001_12001": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 0,
+      "seedA": 11001,
+      "seedB": 12001,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9961028311080709,
+        "BB": 0.9959996611845608,
+        "AB": 0.24945738521445301,
+        "BA": 0.24963235667366562,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.25,
+          "BA": 0.25
+        },
+        "ownMean": 0.9960512461463158,
+        "crossMean": 0.2495448709440593,
+        "swapDrop": 0.7465063752022565
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 353032,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2377583155,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24945738521445301,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24946028575180837,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24945530323881618,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24954286543815618,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.24961711918338952,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.2500610083307331,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2553193127480005,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.4981752596808737,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24945738521445301,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24899436482605075,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.2452654738171175,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.23628435290448996,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.17146889159074388,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.6776895864176742,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.8715525250457057,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9945334057770594,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 383032,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 752611670,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24963235667366562,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24963398307849602,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24964098451077865,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24971691563274215,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.24989875793848254,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.25663452711523393,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.374225444733145,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.4972828036328677,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24963235667366562,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24928267702847082,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24632963692901183,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1919839507011949,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13548407694754705,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7593475497003969,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9904386569351488,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9950441554109293,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.2495448709440593
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.2495471344151522
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.2495481438747974
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.24962989053544915
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.24975793856093603
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.2533477677229835
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.31477237874057273
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.4977290316568707
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.2495448709440593
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.2491385209272608
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24579755537306466
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.21413415180284243
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.15347648426914545
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7185185680590356
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9309955909904273
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9947887805939943
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12500547653009075,
+          "greedy": 0.0
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12555662175720586,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12664604947459954,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.1569403314777242,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.3907532934503863,
+          "greedy": 0.875
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9521441249363938,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9913607297366047,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9958120685813139,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.46517080033605207,
+      "diff15000": 0.4970597489371236,
+      "elapsedSeconds": 1.4351
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair1|s11011_12011": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 1,
+      "seedA": 11011,
+      "seedB": 12011,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9960088636802195,
+        "BB": 0.9954369086447838,
+        "AB": 0.12520148858721755,
+        "BA": 0.1251918225094096,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9957228861625016,
+        "crossMean": 0.12519665554831358,
+        "swapDrop": 0.870526230614188
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 353352,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 357722889,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12520148858721755,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12520530449560446,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1252121369493725,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.125274523250374,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.125439238348909,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12671147344717285,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.36272248217511066,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.7246001626266596,
+              "greedy": 0.75
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12520148858721755,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12540516721008016,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12695941839692854,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1654873598995547,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13521359484278098,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7289318015372009,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9902419733563408,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9959522471558451,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 383352,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 1232085383,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.1251918225094096,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12519430621018374,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12520178927277775,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1254442123745473,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12561835594735132,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.24577523186616668,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2500051855345913,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.25062538356100816,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.1251918225094096,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.1253413562457884,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12662202269682463,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.16582620781451266,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13512411436219637,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8918627328108613,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9876986831332579,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9946070533995014,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.12519665554831358
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1251998053528941
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12520696311107513
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12535936781246065
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12552879714813014
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.18624335265666975
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.306363833854851
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.4876127730938339
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.12519665554831358
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12537326172793428
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12679072054687657
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1656567838570337
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13516885460248868
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8103972671740312
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9889703282447994
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9952796502776733
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12500490377686854,
+          "greedy": 0.0
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12545243509131876,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12721038960424563,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.18006686234979163,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.39458345559151187,
+          "greedy": 0.875
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9485257910948895,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.992058131183056,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9958195793242931,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.6241539145173614,
+      "diff15000": 0.5076668771838394,
+      "elapsedSeconds": 1.5
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair2|s11021_12021": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 2,
+      "seedA": 11021,
+      "seedB": 12021,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9964337995256547,
+        "BB": 0.9961491273060619,
+        "AB": 0.12497597130811576,
+        "BA": 0.12501401289170586,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9962914634158583,
+        "crossMean": 0.1249949920999108,
+        "swapDrop": 0.8712964713159475
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 353672,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 1564176545,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12497597130811576,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.1249768973179444,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12499557675844364,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12503976815783044,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12510457838529085,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.125411810252758,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12600400253241834,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.28445899444163986,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12497597130811576,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12495702584687561,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12514783409654895,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.18813904388832545,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13489459986571845,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8195179528901059,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9904702192875182,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9959437299807783,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 383672,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 2950269256,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12501401289170586,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.1250162461596925,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1250236038875409,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1251173700144784,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12524115255703194,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.24271011668536774,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.25050980129635725,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.49712125844104255,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12501401289170586,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12502039687367364,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12562126893995176,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1616752011982968,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13466006124424035,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.6144857940824398,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9889167457366888,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.995473234901902,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.1249949920999108
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12499657173881845
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12500959032299228
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12507856908615442
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1251728654711614
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.18406096346906287
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.1882569019143878
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.3907901264413412
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.1249949920999108
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12498871136027462
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12538455151825034
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.17490712254331112
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1347773305549794
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7170018734862729
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9896934825121035
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9957084824413401
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12499916222836813,
+          "greedy": 0.125
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12608415011053334,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12706699626822265,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.17220898967124343,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.23197986267187126,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.8422317705423727,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9897682738515743,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9948547753201947,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.53294091001721,
+      "diff15000": 0.6049183559999989,
+      "elapsedSeconds": 1.3517
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair3|s11031_12031": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 3,
+      "seedA": 11031,
+      "seedB": 12031,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9954594012229835,
+        "BB": 0.9961582875283469,
+        "AB": 0.1249721005965906,
+        "BA": 0.12493569018154324,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9958088443756652,
+        "crossMean": 0.12495389538906693,
+        "swapDrop": 0.8708549489865982
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 353992,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2075877078,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.1249721005965906,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12497413587408276,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1249813423915424,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12503567682659286,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12511013829309492,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12560763230902516,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2485100605787478,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.24999817883672376,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.1249721005965906,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12495782614201881,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1260994189957598,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.17061198716766057,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.19497391662131805,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8238250698079261,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9913814201563022,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9962385076532602,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 383992,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 3164436334,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12493569018154324,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.1249326089814484,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12494138978202556,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1249851463023245,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1250534710463626,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12543058415452263,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2472744543083713,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.33968136519706327,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12493569018154324,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12488516442585813,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12511671964115254,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1834934122943099,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13295360728414596,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7124059441845763,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9899008042346145,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9947131522007931,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.12495389538906693
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12495337242776558
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12496136608678399
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1250104115644587
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12508180466972876
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.1255191082317739
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.24789225744355955
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.2948397720168935
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.12495389538906693
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12492149528393848
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12560806931845617
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.17705269973098525
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.163963761952732
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7681155069962512
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9906411121954584
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9954758299270267
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12498915425779863,
+          "greedy": 0.0
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12586688682410582,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12877615660139977,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.16748217936220955,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.285638613694858,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.8897496304855179,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9906610377608462,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9953456703072506,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.6425963987644773,
+      "diff15000": 0.7006360579101332,
+      "elapsedSeconds": 1.904
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair4|s11041_12041": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 4,
+      "seedA": 11041,
+      "seedB": 12041,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9955866381422713,
+        "BB": 0.9962501288908845,
+        "AB": 0.12505192370689888,
+        "BA": 0.12517459574502257,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9959183835165779,
+        "crossMean": 0.1251132597259607,
+        "swapDrop": 0.8708051237906171
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 354312,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 1848711908,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12505192370689888,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12504980194019563,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12506139072797645,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1251336555173738,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12525833414306622,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.1257460345931441,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.14157920630686713,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.7409716660556637,
+              "greedy": 0.75
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12505192370689888,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12508771549805925,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1257070457363219,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1627552061785899,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13174181344729663,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8062097612653615,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9895962324331347,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9946860923821192,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 384312,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 501509412,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12517459574502257,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.1251785361893996,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12518761054673844,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12536493641311866,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12557142298153068,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.24388064769511555,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2503525750156461,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.3720308294089268,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12517459574502257,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12531427840384646,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1265725799027993,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.17772916922987486,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1337345142076059,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8541606154321206,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9891654103794757,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9952527976267307,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.1251132597259607
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.1251141690647976
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12512450063735744
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12524929596524623
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12541487856229844
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.18481334114412984
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.19596589066125664
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.5565012477322953
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.1251132597259607
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12520099695095285
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.1261398128195606
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.17024218770423238
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13273816382745127
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.830185188348741
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9893808214063051
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.994969445004425
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.1249811807707499,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12559478909646327,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12896034596046355,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.1426571340652334,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.24130176578511323,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9540046808716769,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9914746113016748,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9955140179246014,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.6453718472046112,
+      "diff15000": 0.4384681972721297,
+      "elapsedSeconds": 4.1814
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair5|s11051_12051": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 5,
+      "seedA": 11051,
+      "seedB": 12051,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9956567655134669,
+        "BB": 0.9922020281803351,
+        "AB": 0.0006139806818558799,
+        "BA": 0.001040898482071978,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.0,
+          "BA": 0.0
+        },
+        "ownMean": 0.993929396846901,
+        "crossMean": 0.000827439581963929,
+        "swapDrop": 0.993101957264937
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 354632,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2740048240,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0006139806818558799,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0006193574037948684,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0006349398078649869,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0007597137364033885,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0009817364697920633,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12234449348332685,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.1264394340910301,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.2536780956080316,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0006139806818558799,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0011566316763713907,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.006026680827170468,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.13181967942220257,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13089353638879875,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8106871103024786,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9909655917557514,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9946815228756866,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 384632,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 347113412,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.001040898482071978,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0010595943705958783,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.001175411904347027,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0016774122354294284,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0070311306099760775,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.24354185766074202,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2492839201316084,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.37082065044728946,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.001040898482071978,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.001824958872477942,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.008178745021077887,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1422318530904474,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1395247508983309,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8605387461475122,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9901844780880603,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9961039991918647,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.000827439581963929
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0008394758871953733
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.000905175856106007
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.0012185629859164085
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.00400643353988407
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.18294317557203443
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.18786167711131924
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.31224937302766054
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.000827439581963929
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0014907952744246662
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.007102712924124177
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.13702576625632498
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13520914364356484
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8356129282249954
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9905750349219058
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9953927610337756
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12499106497133118,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12582434488714925,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12777431781144793,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.14271337776901122,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.2351279625291908,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.8340585809791369,
+          "greedy": 0.875
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9917541690598077,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9959260946191052,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.652669752652961,
+      "diff15000": 0.6831433880061151,
+      "elapsedSeconds": 4.2403
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair6|s11061_12061": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 6,
+      "seedA": 11061,
+      "seedB": 12061,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9963556309694194,
+        "BB": 0.9950166135496152,
+        "AB": 0.1249353823219449,
+        "BA": 0.1248586876809496,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9956861222595172,
+        "crossMean": 0.12489703500144725,
+        "swapDrop": 0.87078908725807
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 354952,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 4171377038,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.1249353823219449,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12493977008618337,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1249638211958859,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12502903314821404,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12517038029276242,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12555176952363026,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12699007336336401,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.4044504442412123,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.1249353823219449,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12490497428031748,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12537615494520563,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.20111433588720717,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1336485528430068,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.9280483666833382,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9897748347234822,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9952014215676651,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 384952,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 278003051,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.1248586876809496,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12486344111604887,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12487559042078847,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12496671799750686,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12524848143786896,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12925561238103384,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.3739925628994207,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.6216356687024037,
+              "greedy": 0.625
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.1248586876809496,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.1247703035406155,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12542714231750654,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.21045540319534653,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13834328525689985,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7843844244107923,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9898640973656027,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9953016659159641,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.12489703500144725
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12490160560111613
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12491970580833718
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12499787557286045
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1252094308653157
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.12740369095233206
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.25049131813139236
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.513043056471808
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.12489703500144725
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12483763891046648
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12540164863135608
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.20578486954127684
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13599591904995334
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8562163955470652
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9898194660445424
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9952515437418146
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.1250015081706566,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12637232688477668,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12821760220069256,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.21116492198590442,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.3542032018274955,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9568062498894048,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9912420935867502,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9950853773592314,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.7288127045947331,
+      "diff15000": 0.48220848727000654,
+      "elapsedSeconds": 7.7125
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair7|s11071_12071": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 7,
+      "seedA": 11071,
+      "seedB": 12071,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9959836731235056,
+        "BB": 0.9954561661971534,
+        "AB": 0.24926599180839912,
+        "BA": 0.24943249679720522,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.25,
+          "BA": 0.25
+        },
+        "ownMean": 0.9957199196603295,
+        "crossMean": 0.24934924430280217,
+        "swapDrop": 0.7463706753575273
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 355272,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 1182958524,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24926599180839912,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24926599641806707,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.2492634123777099,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24928730939202384,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.2495222653436028,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.2514667473219957,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.6212486143701875,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.623852191027537,
+              "greedy": 0.625
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24926599180839912,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.2486760043997515,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24469821383859788,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.21835910356999283,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13699688386071512,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8006961832768502,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9911886053508583,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9959486234326064,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 385272,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 3400274692,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24943249679720522,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24943203872657255,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.2494355861334023,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24950215754605257,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.2495571224955935,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.2499019912970926,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.3732224855492271,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.37618136676945113,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24943249679720522,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24898634102501702,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24555574700126243,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.17912362327446998,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13931382867285982,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8104955936480249,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9901766048182563,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.995425072248813,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.24934924430280217
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.2493490175723198
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.2493494992555561
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.2493947334690382
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.24953969391959815
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.25068436930954413
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.4972355499597073
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.500016778898494
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.24934924430280217
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.24883117271238425
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24512698041993014
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.19874136342223142
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1381553562667875
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8055958884624376
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9906826050845573
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9956868478407097
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12500378537268625,
+          "greedy": 0.0
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12627485810799266,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.1281358277979865,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.14181387285840957,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.26584449555822864,
+          "greedy": 0.875
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9574896515733881,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9924308747663094,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9960409077424669,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.5549115191528935,
+      "diff15000": 0.49567006894221566,
+      "elapsedSeconds": 9.9315
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair8|s11081_12081": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 8,
+      "seedA": 11081,
+      "seedB": 12081,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9964114411240815,
+        "BB": 0.9964653803542938,
+        "AB": 0.00045999974902907726,
+        "BA": 0.0005207502278904247,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.0,
+          "BA": 0.0
+        },
+        "ownMean": 0.9964384107391877,
+        "crossMean": 0.0004903749884597509,
+        "swapDrop": 0.995948035750728
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 355592,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 126871083,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.00045999974902907726,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.00046272286268406746,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0004706505694862289,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0005153004185261354,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0006470662661020785,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.0009911764536266155,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12373471805325563,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.2495828787882849,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.00045999974902907726,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0008829781932399707,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.00481609767535896,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.14339839724753023,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13170715310707776,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8422905282736897,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9919484710933103,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9958917024502858,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 385592,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 2421864661,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005207502278904247,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0005237308309107801,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0005323066495127026,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0005798658270489981,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0007097133341839473,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.0012352393060378066,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.0032175865602176988,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.3697863221056799,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005207502278904247,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.000994939933528885,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.005576900926297449,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.13900948503423333,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12956260048974627,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7354023683369686,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9890266576400767,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9947230873391569,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.0004903749884597509
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0004932268467974238
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.0005014786094994657
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.0005475831227875667
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.0006783898001430129
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.0011132078798322112
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.06347615230673666
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.3096846004469824
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.0004903749884597509
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0009389590633844279
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.005196499300828205
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.14120394114088178
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13063487679841201
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7888464483053291
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9904875643666935
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9953073948947213
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12499287335887536,
+          "greedy": 0.125
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12552259363051335,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12742441530145673,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.16535233293061563,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.44188371789817393,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9692510759217609,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9910214584681973,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.995803485928186,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.787733240425497,
+      "diff15000": 0.6856227944477389,
+      "elapsedSeconds": 3.8532
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair9|s11091_12091": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 9,
+      "seedA": 11091,
+      "seedB": 12091,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9959841968109746,
+        "BB": 0.995861424794375,
+        "AB": 0.2496133876226047,
+        "BA": 0.2496176723329566,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.25,
+          "BA": 0.25
+        },
+        "ownMean": 0.9959228108026748,
+        "crossMean": 0.24961552997778064,
+        "swapDrop": 0.7463072808248941
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 355912,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 3247276404,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.2496133876226047,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24961426320831365,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24962171175842127,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.2497256663209136,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.24981367805066407,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.25016791705381164,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.25183553753377336,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.4969482499106348,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.2496133876226047,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24924771733067913,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24654073466023754,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.2000215826541108,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13656735736170297,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.9494418126345093,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.992797246366985,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9958890939744971,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 385912,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 1588862111,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.2496176723329566,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.2496206813748842,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24962752524340737,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24969617499917526,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.249818362610344,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.2510273635540793,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.4978561989299749,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.6226750472773219,
+              "greedy": 0.625
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.2496176723329566,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24926415564435678,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24651566741080994,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.22167084199240977,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.14222188567395264,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.6439457203673923,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9908264918198577,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9953140828378995,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.24961552997778064
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.24961747229159892
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24962461850091433
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.2497109206600444
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.24981602033050404
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.2505976403039455
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.37484586823187416
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.5598116485939784
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.24961552997778064
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.24925593648751795
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24652820103552375
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.21084621232326028
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1393946215178278
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7966937665009508
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9918118690934213
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9956015884061983
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12500557735511833,
+          "greedy": 0.125
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12612091545649182,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.1277288693144162,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.15315950625940164,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.2538003439221462,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.8241537391970231,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9920910151959894,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9955126648354825,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.5460961261970053,
+      "diff15000": 0.4357899398122199,
+      "elapsedSeconds": 5.7524
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair10|s11101_12101": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 10,
+      "seedA": 11101,
+      "seedB": 12101,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9963718971219934,
+        "BB": 0.995522538890773,
+        "AB": 0.0005679032259796921,
+        "BA": 0.0005328562112784069,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.0,
+          "BA": 0.0
+        },
+        "ownMean": 0.9959472180063832,
+        "crossMean": 0.0005503797186290495,
+        "swapDrop": 0.9953968382877542
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 356232,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 3730847822,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005679032259796921,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0005721317016736797,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0005843961450580279,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0006557311698088613,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0007609435976462341,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.0014202064824461469,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12554170075019627,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.24923745878778897,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005679032259796921,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.001070631013062484,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.005704310213596631,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.15185258488665823,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13104248551331157,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7601927634987423,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9882124298234358,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9950342763189026,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 386232,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 3111971186,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005328562112784069,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0005364404542576321,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.000547066727304364,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0006083844114932284,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0006974344696923135,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.00159350302640689,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.1254746241554626,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.2533669666591473,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005328562112784069,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0010109235515920315,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.00536058380043384,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.13144297291497836,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1356320661276544,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.807105809451869,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9913646323646239,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9956056260595563,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.0005503797186290495
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0005542860779656558
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.000565731436181196
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.0006320577906510448
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.0007291890336692738
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.0015068547544265184
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.12550816245282942
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.25130221272346814
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.0005503797186290495
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0010407772823272578
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.005532447007015235
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1416477789008183
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.133337275820483
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7836492864753057
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9897885310940299
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9953199511892294
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12499740508120047,
+          "greedy": 0.125
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12580745984461622,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12786933593434346,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.20419878329899246,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.32077609365252774,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.953765514786679,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9924531518068325,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9955223845627298,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.7821424317208793,
+      "diff15000": 0.7440177384657614,
+      "elapsedSeconds": 6.9138
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair11|s11111_12111": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 11,
+      "seedA": 11111,
+      "seedB": 12111,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9961214937328431,
+        "BB": 0.9957112406915155,
+        "AB": 0.12485885883469924,
+        "BA": 0.12471203707142231,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9959163672121794,
+        "crossMean": 0.12478544795306078,
+        "swapDrop": 0.8711309192591186
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 356552,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2206089253,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12485885883469924,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12486002533784252,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12488890954595845,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12493022597778712,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12499627586742111,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12531978936197735,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.24906616562663214,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.2498510464929972,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12485885883469924,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12476026596621552,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1242854732660793,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.19763710555062197,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1590228879475502,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.9253366954894816,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9911655112268769,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.995622137939971,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 386552,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 552837678,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12471203707142231,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12471270846386917,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12471987780625428,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12475433542089796,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12483177310671713,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.1253492351699222,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2511428804746847,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.3746324781359303,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12471203707142231,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12450930064998218,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12373396997550905,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.16463002897235432,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12993094519911527,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8550545315437501,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9920189973424274,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9958810187226477,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.12478544795306078
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12478636690085584
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12480439367610636
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12484228069934254
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12491402448706912
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.12533451226594977
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.25010452305065844
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.31224176231446377
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.12478544795306078
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12463478330809885
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12400972162079418
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.18113356726148816
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.14447691657333273
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8901956135166158
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9915922542846521
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9957515783313093
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12500595043178392,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12583817108597392,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.1293070992303586,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.15847802277856735,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.31191187289790184,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.8546024904580358,
+          "greedy": 0.875
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9926342544633228,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9956415693766661,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.7648611012506661,
+      "diff15000": 0.6835098160168456,
+      "elapsedSeconds": 5.3749
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair12|s11121_12121": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 12,
+      "seedA": 11121,
+      "seedB": 12121,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9952799982409618,
+        "BB": 0.9958203907564729,
+        "AB": 0.000640973707953707,
+        "BA": 0.0007543842013710009,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.0,
+          "BA": 0.0
+        },
+        "ownMean": 0.9955501944987173,
+        "crossMean": 0.0006976789546623539,
+        "swapDrop": 0.994852515544055
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 356872,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 4179246528,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.000640973707953707,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.000645606863306835,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0006591024072041791,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0007775651991525636,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0008954882954655261,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.0016544458633388581,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12565369924443193,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.37165829231994174,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.000640973707953707,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0011892126001628225,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.006003285526576583,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.14054536389529446,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13319701472266304,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7263269931738956,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9905771965218803,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9954250254778644,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 386872,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 1240879569,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0007543842013710009,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0007607819017138678,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0008178065165888389,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0009840667429047237,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0012241972396515612,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.09996315538149478,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.250464436030125,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.5824563714799309,
+              "greedy": 0.625
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0007543842013710009,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0013946000580751855,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.006935920334601743,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.15386687034175692,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13452783018320724,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8072979924302217,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9014593656450498,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9945206057963804,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.0006976789546623539
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0007031943825103514
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.000738454461896509
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.0008808159710286436
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.0010598427675585437
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.05080880062241682
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.18805906763727848
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.4770573318999363
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.0006976789546623539
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.001291906329119004
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.006469602930589163
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1472061171185257
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13386242245293514
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7668124928020587
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.946018281083465
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9949728156371224
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12500739426752397,
+          "greedy": 0.125
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12589031645090862,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12759375496460304,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.14127399021233217,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.3093068502747925,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9457174888381058,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9916236870477483,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.995877120266093,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.7160036921796419,
+      "diff15000": 0.517915483737186,
+      "elapsedSeconds": 1.8601
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair13|s11131_12131": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 13,
+      "seedA": 11131,
+      "seedB": 12131,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9962666127389336,
+        "BB": 0.9959091503231572,
+        "AB": 0.24954213235580422,
+        "BA": 0.24948994434809135,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.25,
+          "BA": 0.25
+        },
+        "ownMean": 0.9960878815310454,
+        "crossMean": 0.2495160383519478,
+        "swapDrop": 0.7465718431790976
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 357192,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2180256923,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24954213235580422,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.2495436390561857,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24954571758341673,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.2495517884272952,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.24965834333441272,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.24993116099943835,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2512229672662322,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.37456216691534416,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24954213235580422,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24913594406278777,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.2459438204813621,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.21096323418216478,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.179465174158291,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8551404823994938,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9911502118119735,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9952090719602462,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 387192,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 757079744,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24948994434809135,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24949023647598517,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24955677014337363,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24965878991637336,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.24973800150641595,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.2507650834775067,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.3765500745401718,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.6210945011595703,
+              "greedy": 0.625
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24948994434809135,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24907059382332059,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.2467470189698114,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.21897211775017167,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.14923897231541008,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8915828683535318,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9914642882362761,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9955782530556833,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.2495160383519478
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.24951693776608544
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24955124386339517
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.24960528917183428
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.24969817242041434
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.2503481222384725
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.313886520903202
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.49782833403745724
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.2495160383519478
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.24910326894305418
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24634541972558677
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.21496767596616823
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.16435207323685053
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8733616753765128
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9913072500241248
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9953936625079647
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.1249973987930317,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12586290428561517,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.13186025209933153,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.1577408658929475,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.2894970315491449,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9640130265470382,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.991143951099375,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9956908096620596,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.6230135531380403,
+      "diff15000": 0.49756532847050744,
+      "elapsedSeconds": 1.0975
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair14|s11141_12141": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 14,
+      "seedA": 11141,
+      "seedB": 12141,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9960969794563829,
+        "BB": 0.9954144055135261,
+        "AB": 0.12475723765398798,
+        "BA": 0.12508423203342284,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9957556924849544,
+        "crossMean": 0.12492073484370542,
+        "swapDrop": 0.8708349576412491
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 357512,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2367623313,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12475723765398798,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12475813960098589,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12476599992314939,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12485541309003373,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12505840594783454,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.24691537056873927,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2562641284112976,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.41167285977998863,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12475723765398798,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.124595892806783,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12406317736437639,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.18593143388139274,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.15435335305888512,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8133281154495272,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9892481812220548,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9947143960046712,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 387512,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 2639565372,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12508423203342284,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12508764940249728,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12510235495126773,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1252970185968726,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12548413739603387,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.23415012310304611,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.3740573261659697,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.48947372020140323,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12508423203342284,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12514314500471063,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12599691426111312,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.17053154107124438,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13545783988512702,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.9290976715938661,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.990128287428252,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9955183243904384,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.12492073484370542
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12492289450174159
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12493417743720855
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12507621584345316
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1252712716719342
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.2405327468358927
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.31516072728863365
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.4505732899906959
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.12492073484370542
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12486951890574682
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12503004581274474
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.17823148747631856
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.14490559647200607
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8712128935216967
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9896882343251534
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9951163601975548
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12499971866121072,
+          "greedy": 0.0
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.1257662299629537,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.1275713861151441,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.1649190287266467,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.31845626084496853,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9453310607556795,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9918235803898255,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9958399375306233,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.6306801466858041,
+      "diff15000": 0.5445430702068589,
+      "elapsedSeconds": 1.0869
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair15|s11151_12151": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 15,
+      "seedA": 11151,
+      "seedB": 12151,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9959916472843093,
+        "BB": 0.9954165297839376,
+        "AB": 0.24951894061781457,
+        "BA": 0.24930251651389096,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.25,
+          "BA": 0.25
+        },
+        "ownMean": 0.9957040885341235,
+        "crossMean": 0.24941072856585278,
+        "swapDrop": 0.7462933599682707
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 357832,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2282609093,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24951894061781457,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.2495192122302303,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24952405073104145,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24954808750756594,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.2496139067228746,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.25032509392040525,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2957367762451292,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.49951100796254455,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24951894061781457,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24909826167029783,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.2457970108922887,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.2078342880597317,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.14578159879359415,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.9207520039733402,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9913202849103475,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9956800131707304,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 387832,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 2465574866,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.24930251651389096,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.24930214438237855,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24933808921705547,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.24946552346276038,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.24964601103642609,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.2504509468191225,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.37477306990869175,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.4987529594615865,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.24930251651389096,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.2487296131705658,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.24431873709193913,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.17607890248098762,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13004218484140556,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8825946297337269,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9914034622490888,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9952894413940634,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.24941072856585278
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.24941067830630442
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24943106997404846
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.24950680548516316
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.24962995887965034
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.2503880203697639
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.33525492307691046
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.4991319837120655
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.24941072856585278
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.24891393742043183
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.24505787399211393
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.19195659527035966
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13791189181749985
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.9016733168535336
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9913618735797182
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9954847272823969
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12499849136231009,
+          "greedy": 0.125
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.1259699636946954,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12682864255394322,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.13849931441199295,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.17014274854695915,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.8882553491453461,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9900289439331116,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.99516437136413,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.6512852964837696,
+      "diff15000": 0.4963527435703314,
+      "elapsedSeconds": 1.0977
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair16|s11161_12161": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 16,
+      "seedA": 11161,
+      "seedB": 12161,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9963572492715332,
+        "BB": 0.9959625534680929,
+        "AB": 0.12510207865549758,
+        "BA": 0.12477381349883053,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.996159901369813,
+        "crossMean": 0.12493794607716405,
+        "swapDrop": 0.871221955292649
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 358152,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 40526043,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12510207865549758,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12510596480958744,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1251173346256976,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12519624314631744,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12531991264274303,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.1256902808520054,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12682695018584242,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.31229391464737666,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12510207865549758,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12518351871879443,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1269144769716885,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.19039692341650855,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1335985438397181,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7758225891900746,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9902762694101122,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9954353016992987,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 388152,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 1697129295,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12477381349883053,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12477607081722167,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12478140650155856,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12481869826023957,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12486753283946042,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.1251159850659281,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12610224472768833,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.24968510803642277,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12477381349883053,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12460802020627736,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12407334343776492,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1721859180693441,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.15645699963867865,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.9166515028021999,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9911753822732812,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.99592149606929,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.12493794607716405
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12494101781340455
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12494937056362808
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1250074707032785
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.12509372274110173
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.12540313295896677
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.12646459745676536
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.2809895113418997
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.12493794607716405
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12489576946253589
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12549391020472672
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1812914207429263
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.14502777173919837
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8462370459961372
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9907258258416967
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9956783988842943
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.1249991272787544,
+          "greedy": 0.0
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12556911962200942,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12872609696441856,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.14427416884047436,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.23548729588032064,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9462521228822395,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9923984237109607,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9957721336284093,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.7208339130371705,
+      "diff15000": 0.7146888875423947,
+      "elapsedSeconds": 1.0989
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair17|s11171_12171": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 17,
+      "seedA": 11171,
+      "seedB": 12171,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9962072172093077,
+        "BB": 0.9963327591734025,
+        "AB": 0.0005347554704134574,
+        "BA": 0.0003980164838074435,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.0,
+          "BA": 0.0
+        },
+        "ownMean": 0.996269988191355,
+        "crossMean": 0.0004663859771104504,
+        "swapDrop": 0.9958036022142446
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 358472,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2367354677,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005347554704134574,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0005381137096145342,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.000547720612639692,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0006015379356447634,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0006743844082465688,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.001183252521724411,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.12656173924835978,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.2862150387623195,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005347554704134574,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0010142557514058656,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.005515330403985396,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.14872466041729754,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.13573807801255647,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7913306436278504,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.992550196917999,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9964692749640253,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 388472,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 1540428648,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0003980164838074435,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0004003208742215402,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0004069599611725941,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0004441152454574982,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0005071133393705852,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.0010646806769490924,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.1253211603886133,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.24926126597525183,
+              "greedy": 0.25
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0003980164838074435,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0007746771069853807,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.004362495997057079,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.13734579418350346,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1304465547815547,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.9212663503196206,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.990445201070282,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9951375587539482,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.0004663859771104504
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.00046921729191803723
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.0004773402869061431
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.0005228265905511308
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.000590748873808577
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.0011239665993367518
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.12594144981848654
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.2677381523687857
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.0004663859771104504
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0008944664291956232
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.004938913200521238
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1430352273004005
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.1330923163970556
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.8562984969737355
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9914976989941404
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9958034168589867
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12499736606986127,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.1254762326006771,
+          "greedy": 0.375
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.1276929606152649,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.15204900356332385,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.2523449470352487,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.9520916595535507,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.991779756179841,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9958060939326311,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.8551745303743987,
+      "diff15000": 0.728065264490201,
+      "elapsedSeconds": 1.5488
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair18|s11181_12181": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 18,
+      "seedA": 11181,
+      "seedB": 12181,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9953475906794768,
+        "BB": 0.9961908015499261,
+        "AB": 0.0005837216003364568,
+        "BA": 0.0006802715762836537,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.0,
+          "BA": 0.0
+        },
+        "ownMean": 0.9957691961147015,
+        "crossMean": 0.0006319965883100553,
+        "swapDrop": 0.9951371995263915
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 358792,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 2150770662,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005837216003364568,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0005878646097177963,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.000599875164451269,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0007320063220678108,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0009911278899848112,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.006283037363123278,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.2505848204997596,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.37351925959739635,
+              "greedy": 0.375
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0005837216003364568,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0011020594640809062,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0062115400322189564,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.16506063578636002,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1311809496574801,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.6422909523690893,
+              "greedy": 0.875
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.990643882486776,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9955374028100372,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 388792,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 1685637608,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.0006802715762836537,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0006852284881255375,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.0006995903091166783,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.0007815546105605462,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.0010707954271704492,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.0020288712451254757,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.17940711469261436,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.4957253089061481,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.0006802715762836537,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.0012643577691118406,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.006364403039590951,
+              "greedy": 0.0
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.1621215770137908,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12992259170826226,
+              "greedy": 0.625
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8064263039266156,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.990824761705655,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9954375390541854,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.0006319965883100553
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0006365465489216669
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.0006497327367839737
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.0007567804663141785
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.0010309616585776303
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.004155954304124377
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.214995967596187
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.4346222842517722
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.0006319965883100553
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.0011832086165963734
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.006287971535904954
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.1635911064000754
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13055177068287116
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7243586281478525
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9907343220962155
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9954874709321113
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12502014920772825,
+          "greedy": 0.25
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.12566246192599914,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.1272130834198797,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.15102094477075687,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.27258648466262103,
+          "greedy": 0.75
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.8769057367032667,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.9936091464818464,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.9963605268899753,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.720202673843728,
+      "diff15000": 0.5608651866803391,
+      "elapsedSeconds": 3.3917
+    },
+    "forgetting|paired_forgetting_study_k8|py-ref-v1|2ec733a7f55d|K8|pair19|s11191_12191": {
+      "experiment": "forgetting",
+      "method": "paired_forgetting_study_k8",
+      "algoVersion": "py-ref-v1",
+      "K": 8,
+      "pairIndex": 19,
+      "seedA": 11191,
+      "seedB": 12191,
+      "pretrainEpisodes": 15000,
+      "readaptEpisodes": 15000,
+      "decayFactor": 0.96,
+      "decayUntilEpisodes": 2000,
+      "checkpoints": [
+        0,
+        50,
+        200,
+        1000,
+        2000,
+        5000,
+        10000,
+        15000
+      ],
+      "pretrainCross": {
+        "AA": 0.9954311315180981,
+        "BB": 0.9946878587978628,
+        "AB": 0.12508678439166512,
+        "BA": 0.12475861511194983,
+        "greedy": {
+          "AA": 1.0,
+          "BB": 1.0,
+          "AB": 0.125,
+          "BA": 0.125
+        },
+        "ownMean": 0.9950594951579805,
+        "crossMean": 0.12492269975180748,
+        "swapDrop": 0.8701367954061731
+      },
+      "directions": {
+        "AB": {
+          "dirSeed": 359112,
+          "sharedRngTag": "readapt-AB",
+          "sharedInitialRngState": 3607479499,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12508678439166512,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12509166409014502,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12509997885761087,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12523227828624753,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12544235104798418,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.12751583883952342,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.3729579320565188,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.49770069752864715,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12508678439166512,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12516132950208525,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12583895120013885,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.165704252052548,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.133805294866105,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.7047047499898289,
+              "greedy": 0.75
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9915478995199627,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9956512417812172,
+              "greedy": 1.0
+            }
+          ]
+        },
+        "BA": {
+          "dirSeed": 389112,
+          "sharedRngTag": "readapt-BA",
+          "sharedInitialRngState": 2556425518,
+          "standard": [
+            {
+              "episodes": 0,
+              "analytical": 0.12475861511194983,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.1247615504416002,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.1247761070784742,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.12488894259826398,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.12526653251435982,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.2218897374304486,
+              "greedy": 0.25
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.3750317833542791,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.4988805217036974,
+              "greedy": 0.5
+            }
+          ],
+          "decay": [
+            {
+              "episodes": 0,
+              "analytical": 0.12475861511194983,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 50,
+              "analytical": 0.12460811027084104,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 200,
+              "analytical": 0.12440602548109807,
+              "greedy": 0.125
+            },
+            {
+              "episodes": 1000,
+              "analytical": 0.18167096910965755,
+              "greedy": 0.375
+            },
+            {
+              "episodes": 2000,
+              "analytical": 0.1322656327234841,
+              "greedy": 0.5
+            },
+            {
+              "episodes": 5000,
+              "analytical": 0.8402995334284353,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 10000,
+              "analytical": 0.9922093801870515,
+              "greedy": 1.0
+            },
+            {
+              "episodes": 15000,
+              "analytical": 0.9959527720477644,
+              "greedy": 1.0
+            }
+          ]
+        }
+      },
+      "pairMean": {
+        "standard": [
+          {
+            "episodes": 0,
+            "analytical": 0.12492269975180748
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12492660726587261
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12493804296804253
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.12506061044225575
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.125354441781172
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.17470278813498602
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.373994857705399
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.4982906096161723
+          }
+        ],
+        "decay": [
+          {
+            "episodes": 0,
+            "analytical": 0.12492269975180748
+          },
+          {
+            "episodes": 50,
+            "analytical": 0.12488471988646314
+          },
+          {
+            "episodes": 200,
+            "analytical": 0.12512248834061845
+          },
+          {
+            "episodes": 1000,
+            "analytical": 0.17368761058110277
+          },
+          {
+            "episodes": 2000,
+            "analytical": 0.13303546379479456
+          },
+          {
+            "episodes": 5000,
+            "analytical": 0.7725021417091321
+          },
+          {
+            "episodes": 10000,
+            "analytical": 0.9918786398535071
+          },
+          {
+            "episodes": 15000,
+            "analytical": 0.9958020069144908
+          }
+        ]
+      },
+      "scratch": [
+        {
+          "episodes": 0,
+          "analytical": 0.12498097621731247,
+          "greedy": 0.0
+        },
+        {
+          "episodes": 50,
+          "analytical": 0.1260804086999893,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 200,
+          "analytical": 0.12948318830332822,
+          "greedy": 0.5
+        },
+        {
+          "episodes": 1000,
+          "analytical": 0.15549924511254543,
+          "greedy": 0.625
+        },
+        {
+          "episodes": 2000,
+          "analytical": 0.3628094755024385,
+          "greedy": 0.875
+        },
+        {
+          "episodes": 5000,
+          "analytical": 0.841634017084931,
+          "greedy": 0.875
+        },
+        {
+          "episodes": 10000,
+          "analytical": 0.99022510146086,
+          "greedy": 1.0
+        },
+        {
+          "episodes": 15000,
+          "analytical": 0.995519790530531,
+          "greedy": 1.0
+        }
+      ],
+      "diff5000": 0.5977993535741462,
+      "diff15000": 0.49751139729831856,
+      "elapsedSeconds": 3.5915
+    }
+  },
+  "canonicalDemo": null,
+  "mistranslationReplay": null
+}

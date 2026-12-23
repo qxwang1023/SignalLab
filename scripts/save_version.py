@@ -34,15 +34,20 @@ PUBLIC_PATHS = [
     "data",
     "assets",
     "reports/charts",
+    "reports/q14_verification.json",
 ]
 
 EXCLUDED_NAMES = {
     "04_SignalLab.md",
+    "05_SignalLab.md",
+    "05_SignalLab_Review.md",
     "NIGHT.md",
     "STATE.json",
     "QUEUE.md",
     "MORNING.md",
     "STOP_REQUESTED",
+    ".handoff",
+    ".tmp",
     "__pycache__",
 }
 

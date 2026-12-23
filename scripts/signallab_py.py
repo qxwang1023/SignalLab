@@ -6,8 +6,11 @@ remaining 100% compatible with src/core/*.js and signallab.v1 JSON snapshots.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import platform
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 NUM_OBJECTS = 8
@@ -15,6 +18,10 @@ ALLOWED_K = (2, 4, 8)
 SCHEMA_VERSION = "signallab.v1"
 MAX_JSON_BYTES = 2 * 1024 * 1024
 LN2 = math.log(2.0)
+
+SUPPORTED_ALGO_VERSIONS = ("py-ref-v1", "py-fast-v2")
+DEFAULT_ALGO_VERSION = "py-ref-v1"
+SEED_DERIVATION_RULE = "fnv1a-splitmix32-mulberry32-v1"
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "K": 8,
@@ -29,7 +36,24 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "marginalEntropyDecayEpisodes": 8000,
     "noiseP": 0.0,
     "initScale": 0.05,
+    "algoVersion": DEFAULT_ALGO_VERSION,
 }
+
+
+def get_engine_provenance(algo_version: str = DEFAULT_ALGO_VERSION) -> Dict[str, Any]:
+    if algo_version not in SUPPORTED_ALGO_VERSIONS:
+        raise ValueError(f"Unsupported algoVersion '{algo_version}'; expected one of {SUPPORTED_ALGO_VERSIONS}")
+    core_path = Path(__file__).resolve()
+    core_sha = hashlib.sha256(core_path.read_bytes()).hexdigest()
+    return {
+        "engine": "python",
+        "algoVersion": algo_version,
+        "coreFile": "scripts/signallab_py.py",
+        "coreSha256": core_sha,
+        "pythonVersion": platform.python_version(),
+        "platform": platform.system(),
+        "seedDerivationRule": SEED_DERIVATION_RULE,
+    }
 
 
 def hash_seed(seed: Any) -> int:
@@ -281,6 +305,10 @@ def merge_config(overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         cfg.update(overrides)
     if cfg["K"] not in ALLOWED_K:
         raise ValueError(f"Invalid K: {cfg['K']}")
+    algo = cfg.get("algoVersion", DEFAULT_ALGO_VERSION)
+    if algo not in SUPPORTED_ALGO_VERSIONS:
+        raise ValueError(f"Unsupported algoVersion: {algo}")
+    cfg["algoVersion"] = algo
     return cfg
 
 
@@ -323,15 +351,22 @@ def create_pair_state(seed: Any, team_id: str, config_overrides: Optional[Dict[s
     }
 
 
-def create_readapt_state(sender_policy: Dict[str, Any], receiver_policy: Dict[str, Any], readapt_seed: Any, label: str) -> Dict[str, Any]:
+def create_readapt_state(
+    sender_policy: Dict[str, Any],
+    receiver_policy: Dict[str, Any],
+    readapt_seed: Any,
+    label: str,
+    rng_tag: Optional[str] = None,
+) -> Dict[str, Any]:
     K = sender_policy["K"]
+    tag = rng_tag if rng_tag is not None else f"readapt-{label}"
     return {
         "teamId": label,
         "seed": readapt_seed,
         "K": K,
         "sender": {"role": "sender", "id": sender_policy["id"], "K": K, "logits": clone_matrix(sender_policy["logits"])},
         "receiver": {"role": "receiver", "id": receiver_policy["id"], "K": K, "logits": clone_matrix(receiver_policy["logits"])},
-        "trainRng": PRNG(derive_seed(readapt_seed, f"readapt-{label}")),
+        "trainRng": PRNG(derive_seed(readapt_seed, tag)),
         "episodes": 0,
         "batches": 0,
         "recentBatchRewards": [],
@@ -356,6 +391,9 @@ def compute_batch_gradients_and_sample(
 
     gS = [[0.0] * K for _ in range(NUM_OBJECTS)]
     gR = [[0.0] * NUM_OBJECTS for _ in range(K)]
+
+    algo_version = cfg.get("algoVersion", DEFAULT_ALGO_VERSION)
+    use_ref_v1 = (algo_version == "py-ref-v1")
 
     hits = 0
     state = rng.state
@@ -427,14 +465,21 @@ def compute_batch_gradients_and_sample(
             adv_r = -baseline_r
 
         gs_row = gS[target]
-        for k in range(K):
-            gs_row[k] -= adv_s * s_row[k]
-        gs_row[sent] += adv_s
-
         gr_row = gR[received]
-        for c in range(8):
-            gr_row[c] -= adv_r * r_row[c]
-        gr_row[choice] += adv_r
+        if use_ref_v1:
+            # Canonical py-ref-v1 arithmetic order (matches versions/001 and runs/004 bit-for-bit)
+            for k in range(K):
+                gs_row[k] += adv_s * ((1.0 if k == sent else 0.0) - s_row[k])
+            for c in range(NUM_OBJECTS):
+                gr_row[c] += adv_r * ((1.0 if c == choice else 0.0) - r_row[c])
+        else:
+            # Legacy py-fast-v2 arithmetic order (matches runs/005_full, 006, 007)
+            for k in range(K):
+                gs_row[k] -= adv_s * s_row[k]
+            gs_row[sent] += adv_s
+            for c in range(8):
+                gr_row[c] -= adv_r * r_row[c]
+            gr_row[choice] += adv_r
 
     rng.state = state
 
@@ -485,20 +530,34 @@ def compute_batch_gradients_and_sample(
     if lambda_m > 0.0:
         _log = math.log
         u_marg = [0.0] * K
-        for t in range(NUM_OBJECTS):
-            st_r = S[t]
-            for k in range(K):
-                u_marg[k] += st_r[k] * 0.125
-        log_u = [_log(uk) if uk > 1e-15 else _log(1e-15) for uk in u_marg]
-        scale_m = lambda_m / NUM_OBJECTS
-        for t in range(NUM_OBJECTS):
-            p_row = S[t]
-            exp_log_u = 0.0
-            for k in range(K):
-                exp_log_u += p_row[k] * log_u[k]
-            gs_row = gS[t]
-            for k in range(K):
-                gs_row[k] += scale_m * (-p_row[k] * (log_u[k] - exp_log_u))
+        if use_ref_v1:
+            for t in range(NUM_OBJECTS):
+                st_r = S[t]
+                for k in range(K):
+                    u_marg[k] += st_r[k] / NUM_OBJECTS
+            log_u = [_log(uk) if uk > 1e-15 else _log(1e-15) for uk in u_marg]
+            scale_m = lambda_m / NUM_OBJECTS
+            for t in range(NUM_OBJECTS):
+                p_row = S[t]
+                exp_log_u = sum(p_row[k] * log_u[k] for k in range(K))
+                gs_row = gS[t]
+                for k in range(K):
+                    gs_row[k] += scale_m * (-p_row[k] * (log_u[k] - exp_log_u))
+        else:
+            for t in range(NUM_OBJECTS):
+                st_r = S[t]
+                for k in range(K):
+                    u_marg[k] += st_r[k] * 0.125
+            log_u = [_log(uk) if uk > 1e-15 else _log(1e-15) for uk in u_marg]
+            scale_m = lambda_m / NUM_OBJECTS
+            for t in range(NUM_OBJECTS):
+                p_row = S[t]
+                exp_log_u = 0.0
+                for k in range(K):
+                    exp_log_u += p_row[k] * log_u[k]
+                gs_row = gS[t]
+                for k in range(K):
+                    gs_row[k] += scale_m * (-p_row[k] * (log_u[k] - exp_log_u))
 
     return {"gS": gS, "gR": gR, "hits": hits, "batchMeanReward": hits / B}
 

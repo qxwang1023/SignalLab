@@ -1,17 +1,22 @@
 """
-Round 4 Diagnostic Experiment (runs/007): Investigating Convention Inertia
-in Cross-Team Re-Adaptation at K = 8.
+Round 4 Exploratory Diagnostic Experiment (runs/007): Investigating Convention Inertia
+in Cross-Team Re-Adaptation at K = 8 (AB-only, n = 10 pairs).
 
-Hypothesis H4:
+Working Hypothesis H4 (exploratory, not a directly measured full gradient norm proof):
 Swapped experts (AA=99.6%, BB=99.6%) re-adapt far slower than from-scratch novices
-(11.7% vs 94.5% at 5,000 ep) because saturated softmax probabilities (p ~ 0.998)
-cause ~500x vanishing REINFORCE gradients (1 - p ~ 0.002) and vanishing entropy gradients.
+at 5,000 ep; a plausible mechanism to test is that strongly peaked softmax distributions
+(p ~ 0.998, 1 - p ~ 0.002) attenuate policy updates during early re-adaptation.
+
+NOTE: This script was preserved for provenance of historical runs/007 (n=10, AB-only,
+where method labels AB_def/AB_ent/AB_dec entered RNG derivation). For the formal paired
+bidirectional (AB & BA, n=20 fresh seeds, identical per-direction initial RNG) validation
+of the forgetting mechanism, see configs/forgetting.json and runs/009 via experiment.py --mode forgetting.
 
 Compares on n=10 independent frozen pairs (K=8, seeds 1001/2001..1091/2091):
 1. default_readapt (standard locked trainer, extended to 15,000 ep)
-2. high_entropy_readapt (condEnt 0.80 -> 0 over 6,000 ep, still suffers softmax saturation)
-3. plastic_decay_readapt (gentle local logit decay 0.015/batch for first 2,000 ep only,
-   no re-initialization and no partner peeking, testing non-vanishing gradient restoration)
+2. high_entropy_readapt (condEnt 0.80 -> 0 over 6,000 ep)
+3. plastic_decay_readapt (gentle local logit decay rate 0.04/batch, i.e., multiply by 0.96,
+   for first 2,000 ep only; no re-initialization and no partner peeking)
 4. from_scratch control
 """
 

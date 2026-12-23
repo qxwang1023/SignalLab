@@ -1,0 +1,117 @@
+{
+  "version": "003",
+  "createdAt": "2026-12-23T16:46:28+08:00",
+  "summary": "v0.4.0: Q14-Q20 versioned compute engines (240/240 runs/008 parity), manifest/report guards, unified CLI, Q17/Q18 browser/Worker/blind-quiz/mobile hardening, Q19 independent n=20 paired forgetting study (runs/009)",
+  "fileCount": 62,
+  "bundleSha256": "d8c5e7ea2f6ed28105057aa2bc7bdcf4956e376bdc765eed3b8b2b50ddce0d2d",
+  "runsIndex": {
+    "runs/002/results.json": {
+      "bytes": 387075,
+      "sha256": "a1f0a73c3bca34c4ec3804b5387bc9c127f6666f2f8fd8d964812045eb2fe001"
+    },
+    "runs/003/results.json": {
+      "bytes": 681045,
+      "sha256": "27006d12e88a423a184e82e1f1ffeac326cd5d410f92e095be2f7d83c9ef394a"
+    },
+    "runs/003b/results.json": {
+      "bytes": 227363,
+      "sha256": "7e7c6acfcd5d9f42daaad5114e22c5982e61d33ad8abd75b0097b0434906e5d7"
+    },
+    "runs/004/results.json": {
+      "bytes": 632788,
+      "sha256": "a7ec1e3bcb0f2ac1e814daf63e52b01bc36ab0d2071e99cd1615819e1f5abf58"
+    },
+    "runs/005_full/results.json": {
+      "bytes": 41093,
+      "sha256": "f215d3adae87ea8403f669e358af961b406feb2e69c4494fbdcd480a09385a47"
+    },
+    "runs/006/results.json": {
+      "bytes": 58269,
+      "sha256": "4adc2e1846c34f8ca7c8fb186f1557e4be06eb32d8f78f1c38e347c96778f860"
+    },
+    "runs/007/results.json": {
+      "bytes": 41763,
+      "sha256": "d1e3c35331fdbeb607f73ad9069d9c1a9656de07855a793a585b51313536442f"
+    },
+    "runs/008/results.json": {
+      "bytes": 640536,
+      "sha256": "99aa38ea9c1aa35d680e37b37d2843cfdb7368ca70252454b0015fde3832a19f"
+    },
+    "runs/008/run_manifest.json": {
+      "bytes": 1624,
+      "sha256": "86249c1d37b00f3514afaf0322dd52d53fcaeeeba048e689b1261a0079c95c34"
+    },
+    "runs/009/results.json": {
+      "bytes": 179743,
+      "sha256": "2312e0af62a3cd98f38c351a91d174bde308e6d0c930e59135035f81a8871bbd"
+    },
+    "runs/009/run_manifest.json": {
+      "bytes": 1550,
+      "sha256": "1141ea2547a2f52a7a9083cfd414691bf1b0d1111df96344203ad9f05570c345"
+    }
+  },
+  "files": {
+    "assets/screenshot_codebook_inspector.png": "609a302c0894e21259b781b650fe59cf3b88b89592c3099064b40dec40c57276",
+    "assets/screenshot_lab_swapped.png": "9be44cfb3f5cffbbc7c556d532661ab2bfdfd48a3c2a8baab4ec807bf2d6d34a",
+    "assets/screenshot_mobile_lab.png": "1e2565f80f3286f3ec63870e030b34011483bd2a4f0335a36e5858ec05b80078",
+    "CHANGELOG.md": "33121c163116aa69098facb27a68388aa598722827e6ebf87cd557f72c7cd748",
+    "configs/ablation.json": "45cbe811dbfcf635cae92b43f1911d719db35e2abe602798b103c14c081e1acd",
+    "configs/ablation_anticollapse.json": "a23e68be02b91e859f2d1ea095914bd4f4513791a9e6df1d780f1402cbe33143",
+    "configs/ablation_lr.json": "7101b4b24188888b0679df3c0ba1988844d40a15ab2bac8d521a446ed60a643b",
+    "configs/ablation_r2c.json": "6ddde43866ba74027a48f4498a1ff52d4f9b69ff043b3ec259daec653a011d38",
+    "configs/baseline.json": "3e92a14e8fd7d4d1b10f7eb8cfeee255358f71f7516f453401575146fa098d46",
+    "configs/forgetting.json": "28a92e3a22d09f43b97c6ef1eb58cc937bf5becf89cd876dcb9a6ce563de586d",
+    "configs/main.json": "1a89f2a1e611a3744984eb225b023990244928f4b0e2028f90fbc041b522bec0",
+    "configs/noise.json": "b5a70aeea2488058f4953542008bcb094d96becf069ea6cf64e0f2f6348a72c7",
+    "configs/population.json": "1fd5d7084d3b4d15e252486323b9d54600ba129af2f070a952ea6283e289214d",
+    "configs/population_probe.json": "eb8b9fdaa367a328f68284492bdcb56f80c40c65c63caddd057fe82c26ad0f4f",
+    "data/demo_snapshot.js": "474f76073e9cf5345d1f376c0b055bd67638c37ef9ec4f7e9da73c38676e40c8",
+    "data/experiment_data.js": "13330373f6f5e0a9e284bef39af946dfd5bdc2424cb4c52d878440117b59922d",
+    "experiment.cjs": "915aed375acc201c65e0bd855f4e7d16922c7952195c696319c03800d42e936e",
+    "experiment.py": "f677b3368a625dedcdf8506454b7b4c2c98ca03eaf1c906b02533b6e3c894c5e",
+    "index.html": "6332f9b7e0e2c7655c1bf7987e9416999b9ef9b022ccff092dd47405c68971a3",
+    "README.md": "a65a2bdaf6584dcabed31e7ac2e732ff70011cdaf99b4da23df61a4506d1076c",
+    "README.zh-CN.md": "b5f6283ef159b52f9486912e00626533229d4a0faa0ff025afb7a56895acb97e",
+    "report.cjs": "d5c4e31f5493b296489c70f9c42b50c7ab143bab853e232d403555d48151324e",
+    "report.py": "7171128d4cb426a3998d7bcfddc5369d42f966937a371b7bb70d6c1af1a74344",
+    "reports/charts/ablation_anticollapse.svg": "23b4109daa2ffb9c4cabd944b4448126f012ed2b068bbe7b2829b68234792df3",
+    "reports/charts/channel_noise.svg": "b8578ddf261f61797bfb9fda007898c06dc45d118d97a1ee2fd612b566e6ad15",
+    "reports/charts/forgetting_paired.svg": "f1a823beed28648d34fcaa12f1daa5d4066ceccf7b540728b9ff89de06464999",
+    "reports/charts/population_comparison.svg": "54baea740b7f8e3d5ecea26b227b31bd10b9aefed38def0d1a5774ffb5b9cad1",
+    "reports/charts/readapt_speed.svg": "5bf226aa14ea04e2d9170a199d89889644b17bbc907ecce8a70f4f00b9b51806",
+    "reports/charts/swap_gap_by_k.svg": "9d63824e6345324c3eecf1ad4faadea04ba7f500fa3224c90ba4870932f0fc99",
+    "reports/q14_verification.json": "fabc43ff4daae1987487610509cdd0f2e1c9c3324146f9c0ae8b4d32de4b9a98",
+    "scripts/analyze_readapt_inertia.py": "3027716ed0f8b710d5a9a860c01f927b46ca69661cca201188c8d1624a7653af",
+    "scripts/check_env.py": "23b5690b18add80d5b26973b0a0c6b74b4ea0aaaa9c105dd809aa6561dbc9fd5",
+    "scripts/print_stats.py": "d4ff96614bc31e4e99a52a5081a7c10c2bccc1365ac7247e66b148ac6023282f",
+    "scripts/qa_browser.py": "e279531d3be398318fcce6e94e0eb33e036f97ad2709096a75f7a5c677f6f91d",
+    "scripts/qa_browser_v04.py": "66a2d77e3ba6530a37b849e14e25fb57e8f05f5977fb25d8ea2ce1a2bb05b5c8",
+    "scripts/repro_q14_drift.py": "c3413b71de6d65d4902f64d6842a151bf8c9cd22e6d3c2090c4f3da31413011f",
+    "scripts/run_browser_tests.py": "26aa2303a667c9e980e89741f1cfe7cc196ea8c3d3da53f64a470039e19dfa8e",
+    "scripts/save_version.py": "2b9edd3eb56b7593126b0cd85885ad375c488fdd72d9396af1b67ffd4ed79a53",
+    "scripts/signallab_py.py": "1afbccdb0b1d6f8b4fd3ea0c8a834e99523954f7ca952a81485afe9668f99be7",
+    "scripts/test_stop_and_resume.py": "08847813a8caf8ef693edb7fe29188c253233f1d050ae8e28ce4423c866e2c80",
+    "scripts/verify_all.py": "d78dc236fc9e2cce1a8f17cb45d08e6a5f5ed63bdfab85c7b57d4236d6d404cf",
+    "scripts/verify_q14_full.py": "ffa6699d1c946c4d1e13021aa4ea675fb9e66ab0767b781675fc3ef877b89341",
+    "scripts/verify_version_restore.py": "1903f545a445b44106d9357b3a2d2b5675e3b2a89d20d6f65007c314328ae85b",
+    "src/core/index.js": "199f5de50bf50a928a50fd05d6e54a367b36fdbd6fecf463d16ec35b12b3d76a",
+    "src/core/metrics.js": "59a281424e8715569999760142863b0a5d498a78444f2f92317d8c83b21bfe02",
+    "src/core/policy.js": "e1238e7705a2a6b110c67ca9ba83b7f396ff5566752b406253b85073cfaf56cc",
+    "src/core/population.js": "a7d738555a386d735aee8cd6ea73e92bfa816aa710d6109321f1ac812fde684e",
+    "src/core/prng.js": "1dea07a70f57b2eae6ff1ef798804216ba714d9695c02c3906b5ad0b27d0dd58",
+    "src/core/serialization.js": "6efda6335cf7a340bd20cc849cae20a03b252a980bac0130c3ee3c3119cb68f0",
+    "src/core/trainer.js": "a394cf3ebed73e054aec612775ea5bc2f7fa44c537444c4c2acd71a9c9e528f3",
+    "src/core/world.js": "62f757740b68896d3e804a3d4e4f4725a9fad53b39d1f2b919765f9125a3ebeb",
+    "src/ui/app.js": "a4ed52e8995ff9967a371c481d33963f2faf32740439b7ffff2a157b1feb4f12",
+    "src/ui/i18n.js": "80859eac96b0a1e48e81bb749905424002595f2b20a28d98e2f6bbdfd402484a",
+    "src/ui/renderers.js": "4ccb6c2752bb5508a8b9934ac0aca624d4871d4c1cd155fcc3734dbbcca58e22",
+    "src/ui/styles.css": "55d34ca7beca66056b0e3c73c1eb1d1290ec86352a2142785b0c9f8c1dba1e03",
+    "src/worker/engine-bridge.js": "1906c9c202aafe046c65ca514375620cc7ff73705c670e2dfc0ea03c6392ccbd",
+    "src/worker/train-worker.js": "119ca2a9abe7aea46950b8452206a2636d3aa7c64e5ccf0aaf4bb7a4b74d78f9",
+    "tests/browser-tests.html": "0653f749e9fcde5903ef4b01c52c67df50127a766da11d2f6bc30121a34f91a1",
+    "tests/core.test.cjs": "924fb0d768553fd5ebd301db7c8e8bf5bee080796501aa73e1708b2ee4d50f61",
+    "tests/suite.js": "e885c2c94f7496699891b4a78d29eb59c2e3725ce487f49132089f4d43a4cfe8",
+    "tests/test_core.py": "3c15129a29c2a9eb58143befdc5ef8974e6d7b8b59ebb4731fe5fd1cc5f6a688",
+    "tests/test_regressions_q14_q15_q16.py": "cf428f6039327bb289cacdb18fa84fc32d82bd248aef7853cb7c9a4e5fca812b"
+  }
+}

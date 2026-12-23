@@ -12,6 +12,7 @@
   'use strict';
 
   const NUM_OBJECTS = 8;
+  const JS_ALGO_VERSION = 'js-core-v1';
 
   const DEFAULT_CONFIG = Object.freeze({
     K: 8,
@@ -28,22 +29,38 @@
     initScale: 0.05
   });
 
+  function assertNonNegativeFinite(val, name) {
+    if (typeof val !== 'number' || !Number.isFinite(val) || val < 0) {
+      throw new RangeError('Config ' + name + ' must be a finite number >= 0; got ' + JSON.stringify(val));
+    }
+  }
+
   function mergeConfig(overrides) {
+    if (overrides !== undefined && overrides !== null && (typeof overrides !== 'object' || Array.isArray(overrides))) {
+      throw new TypeError('Config overrides must be a plain object');
+    }
     const cfg = Object.assign({}, DEFAULT_CONFIG, overrides || {});
     if (!Number.isInteger(cfg.K) || [2, 4, 8].indexOf(cfg.K) === -1) {
-      throw new RangeError('Config K must be 2, 4, or 8; got ' + cfg.K);
+      throw new RangeError('Config K must be 2, 4, or 8; got ' + JSON.stringify(cfg.K));
     }
     if (typeof cfg.lr !== 'number' || !Number.isFinite(cfg.lr) || cfg.lr <= 0) {
-      throw new RangeError('Config lr must be finite > 0; got ' + cfg.lr);
+      throw new RangeError('Config lr must be finite > 0; got ' + JSON.stringify(cfg.lr));
     }
     if (!Number.isInteger(cfg.batchSize) || cfg.batchSize <= 0) {
-      throw new RangeError('Config batchSize must be positive integer; got ' + cfg.batchSize);
+      throw new RangeError('Config batchSize must be positive integer; got ' + JSON.stringify(cfg.batchSize));
     }
     if (!Number.isInteger(cfg.baselineWindow) || cfg.baselineWindow <= 0) {
-      throw new RangeError('Config baselineWindow must be positive integer; got ' + cfg.baselineWindow);
+      throw new RangeError('Config baselineWindow must be positive integer; got ' + JSON.stringify(cfg.baselineWindow));
     }
+    assertNonNegativeFinite(cfg.entropyStart, 'entropyStart');
+    assertNonNegativeFinite(cfg.entropyEnd, 'entropyEnd');
+    assertNonNegativeFinite(cfg.entropyDecayEpisodes, 'entropyDecayEpisodes');
+    assertNonNegativeFinite(cfg.marginalEntropyStart, 'marginalEntropyStart');
+    assertNonNegativeFinite(cfg.marginalEntropyEnd, 'marginalEntropyEnd');
+    assertNonNegativeFinite(cfg.marginalEntropyDecayEpisodes, 'marginalEntropyDecayEpisodes');
+    assertNonNegativeFinite(cfg.initScale, 'initScale');
     if (typeof cfg.noiseP !== 'number' || !Number.isFinite(cfg.noiseP) || cfg.noiseP < 0 || cfg.noiseP > 1) {
-      throw new RangeError('Config noiseP must be in [0, 1]; got ' + cfg.noiseP);
+      throw new RangeError('Config noiseP must be in [0, 1]; got ' + JSON.stringify(cfg.noiseP));
     }
     return cfg;
   }
@@ -389,6 +406,7 @@
   }
 
   return {
+    JS_ALGO_VERSION: JS_ALGO_VERSION,
     DEFAULT_CONFIG: DEFAULT_CONFIG,
     mergeConfig: mergeConfig,
     linearAnneal: linearAnneal,
