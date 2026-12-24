@@ -293,12 +293,13 @@ def assert_r6_pinned_checkpoint_stable_across_thinning(cdp: CDPSession) -> tuple
         }
         a.episodes = 77 * 250; a.batches = a.episodes / 25;
         b.episodes = 77 * 250; b.batches = b.episodes / 25;
+        a.sender.logits = sl.cloneMatrix(cps[77].teamASenderLogits);
         const json = sl.exportExperimentJSON({
             seedA: 1001, seedB: 2001, config: cfg, activePairing: 'AA',
             teamA: a, teamB: b, checkpoints: cps
         });
-        window.__SIGNALLAB_UI__.importJSONText(json);
-        return { ok: true };
+        const impOk = window.__SIGNALLAB_UI__.importJSONText(json);
+        return { ok: impOk };
     })()""")
     cdp.eval_js("document.getElementById('ctrl-speed').value='fast'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
     cdp.click_selector("#btn-start")

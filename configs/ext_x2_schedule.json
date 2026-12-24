@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "signallab.x2.schedule_config.v1",
+  "studyId": "ext_x2_schedule_decomposition",
+  "purpose": "Exploratory Extension X2: cleanly separate (1) 2,000-episode training budget loss, (2) RNG-stream segment offset (+6,000 uint32 draws), and (3) entropy/marginal-entropy annealing clock shift (+2,000 ep) on fresh unseen K=8, p=0 scratch pairs.",
+  "methodName": "reinforce_entropy_anneal",
+  "algoVersion": "py-ref-v1",
+  "K": 8,
+  "numSeedPairs": 20,
+  "baseSeedA": 29001,
+  "baseSeedB": 30001,
+  "seedStep": 10,
+  "directions": ["AB", "BA"],
+  "readaptEpisodes": 15000,
+  "delayEpisodes": 2000,
+  "checkpoints": [0, 50, 200, 1000, 2000, 3000, 5000, 10000, 13000, 15000],
+  "arms": [
+    "C_std",
+    "C_offsetRng_effAnneal",
+    "C_offsetRng_dispAnneal",
+    "C_earlyRng_dispAnneal",
+    "G_effAnneal",
+    "G2_dispAnneal"
+  ],
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

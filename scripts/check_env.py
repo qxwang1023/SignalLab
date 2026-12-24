@@ -48,6 +48,29 @@ def pkg_version(module_name: str, dist_name: str | None = None) -> str | None:
 
 def detect_node() -> str | None:
     node = shutil.which("node")
+    if not node and platform.system() == "Windows":
+        from pathlib import Path
+        candidates = []
+        for env_k in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA", "APPDATA", "USERPROFILE", "PROGRAMDATA"):
+            base = os.environ.get(env_k)
+            if not base:
+                continue
+            bp = Path(base)
+            candidates.extend([
+                bp / "nodejs" / "node.exe",
+                bp / "Programs" / "nodejs" / "node.exe",
+                bp / "scoop" / "shims" / "node.exe",
+                bp / "scoop" / "apps" / "nodejs" / "current" / "node.exe",
+                bp / "scoop" / "apps" / "nodejs-lts" / "current" / "node.exe",
+                bp / ".volta" / "bin" / "node.exe",
+                bp / "chocolatey" / "bin" / "node.exe",
+            ])
+            for glob_pat in ("nvm/*/node.exe", "fnm/node-versions/*/installation/node.exe", "fnm_multishells/*/node.exe"):
+                candidates.extend(sorted(bp.glob(glob_pat), reverse=True))
+        for cand in candidates:
+            if cand.exists() and cand.is_file():
+                node = str(cand)
+                break
     if not node:
         return None
     res = subprocess.run([node, "--version"], capture_output=True, text=True)

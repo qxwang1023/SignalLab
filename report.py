@@ -1605,6 +1605,494 @@ def build_gradient_signal_noise_svg(g11: Dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def build_q42_screening_svg(q42: Dict[str, Any]) -> str:
+    title = "Thirteen-Arm Retention and New-Partner Tradeoff at 5000 Ep"
+    legend_items = [
+        ("Baselines A B E", PALETTE["terracotta"]),
+        ("Bilateral Partial P10 to P70", PALETTE["teal"]),
+        ("Asymmetric Shrink SH_S SH_R", PALETTE["plum"]),
+        ("Unilateral Learning UL_S UL_R", PALETTE["sage"]),
+    ]
+    assert_clean_label(title)
+    for lbl, _ in legend_items:
+        assert_clean_label(lbl)
+
+    W, H = 780, 470
+    ml, mr, mt, mb = 72, 34, 96, 68
+    pw, ph = W - ml - mr, H - mt - mb
+
+    def x_px(pct: float) -> float:
+        return ml + pw * (max(0.0, min(100.0, pct)) / 100.0)
+
+    def y_px(pct: float) -> float:
+        return mt + ph * (1.0 - max(0.0, min(100.0, pct)) / 100.0)
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>',
+        f'<text x="{ml}" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    for idx, (lbl, col) in enumerate(legend_items):
+        row = idx // 2
+        col_i = idx % 2
+        lx = ml + col_i * 310
+        ly = 50 + row * 20
+        parts.append(f'<circle cx="{lx+8}" cy="{ly}" r="5" fill="{col}" stroke="#FFFFFF" stroke-width="1.2"/>')
+        parts.append(f'<text x="{lx+20}" y="{ly+4}" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_px(pct)
+        xp = x_px(pct)
+        parts.append(f'<line x1="{ml}" y1="{yp:.1f}" x2="{ml+pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{ml-10}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{pct}%</text>')
+        parts.append(f'<line x1="{xp:.1f}" y1="{mt}" x2="{xp:.1f}" y2="{mt+ph}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        parts.append(f'<text x="{xp:.1f}" y="{mt+ph+18:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    # Non-inferiority threshold line: E_new5k - 3.0 pp
+    e_new = q42["byArm"]["E"]["at5000"]["newSoft"]["mean"] * 100.0
+    thr_x = x_px(e_new - 3.0)
+    parts.append(f'<line x1="{thr_x:.1f}" y1="{mt}" x2="{thr_x:.1f}" y2="{mt+ph}" stroke="{PALETTE["ochre"]}" stroke-width="1.8" stroke-dasharray="5 3"/>')
+    parts.append(f'<text x="{thr_x-6:.1f}" y="{mt+16:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" fill="{PALETTE["ochre"]}">Eligibility Floor {e_new-3.0:.1f}%</text>')
+
+    # Connect partial shrink Pareto path E -> P10 -> P20 -> P35 -> P50 -> P70 -> A
+    path_arms = ["E", "P10", "P20", "P35", "P50", "P70"]
+    path_pts = []
+    for arm in path_arms:
+        a5 = q42["byArm"][arm]["at5000"]
+        path_pts.append(f'{x_px(a5["newSoft"]["mean"]*100.0):.1f},{y_px(a5["meanRetention"]["mean"]*100.0):.1f}')
+    parts.append(f'<polyline points="{" ".join(path_pts)}" fill="none" stroke="{PALETTE["teal"]}" stroke-width="1.8" stroke-dasharray="4 3" stroke-opacity="0.7"/>')
+
+    # Label offsets to avoid collisions
+    label_offsets = {
+        "A": (10, 4, "start"),
+        "B": (-10, -8, "end"),
+        "E": (-10, 14, "end"),
+        "P10": (-10, 4, "end"),
+        "P20": (-10, 4, "end"),
+        "P35": (-18, 16, "end"),
+        "P50": (-18, 2, "end"),
+        "P70": (-18, -12, "end"),
+        "UL_S": (-14, -22, "end"),
+    }
+    arm_colors = {
+        "A": PALETTE["terracotta"],
+        "B": PALETTE["ochre"],
+        "E": PALETTE["terracotta"],
+        "P10": PALETTE["teal"],
+        "P20": PALETTE["teal"],
+        "P35": PALETTE["teal"],
+        "P50": PALETTE["teal"],
+        "P70": PALETTE["teal"],
+        "SH_S": PALETTE["plum"],
+        "SH_R": PALETTE["plum"],
+        "UL_S": PALETTE["sage"],
+        "UL_R": PALETTE["sage"],
+    }
+    for arm in ("A", "B", "E", "P10", "P20", "P35", "P50", "P70", "SH_S", "SH_R", "UL_R", "UL_S"):
+        a5 = q42["byArm"][arm]["at5000"]
+        nx = a5["newSoft"]["mean"] * 100.0
+        oy = a5["meanRetention"]["mean"] * 100.0
+        xp, yp = x_px(nx), y_px(oy)
+        col = arm_colors[arm]
+        r = 7.2 if arm == q42["selectedCandidate"] else 5.2
+        stroke = PALETTE["ink"] if arm == q42["selectedCandidate"] else "#FFFFFF"
+        sw = 2.0 if arm == q42["selectedCandidate"] else 1.2
+        parts.append(f'<circle cx="{xp:.1f}" cy="{yp:.1f}" r="{r:.1f}" fill="{col}" stroke="{stroke}" stroke-width="{sw}"/>')
+        if arm in ("SH_S", "SH_R", "UL_R"):
+            continue
+        dx, dy, anch = label_offsets.get(arm, (8, -6, "start"))
+        tag = f"{arm} Locked {nx:.1f}% / {oy:.1f}%" if arm == q42["selectedCandidate"] else (
+            f"{arm} {nx:.1f}% / {oy:.1f}%" if arm in ("A", "B", "E", "P50", "P70") else arm
+        )
+        weight = "700" if arm in (q42["selectedCandidate"], "E", "P50", "P70") else "500"
+        parts.append(f'<text x="{xp+dx:.1f}" y="{yp+dy:.1f}" text-anchor="{anch}" font-family="system-ui, -apple-system, sans-serif" font-size="10.4" font-weight="{weight}" fill="{PALETTE["ink"]}">{svg_escape(tag)}</text>')
+        if arm == q42["selectedCandidate"]:
+            parts.append(f'<text x="{xp+dx:.1f}" y="{yp+dy+13:.1f}" text-anchor="{anch}" font-family="system-ui, -apple-system, sans-serif" font-size="9.6" fill="{PALETTE["muted"]}">Clustered with SH_S · SH_R · UL_R</text>')
+
+    parts.append(f'<text x="20" y="{mt + ph/2:.1f}" transform="rotate(-90 20 {mt + ph/2:.1f})" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">Original-Partner Mean Retention %</text>')
+    parts.append(f'<text x="{ml + pw/2:.1f}" y="{H - 26}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">New-Partner Soft Accuracy % at 5000 Ep · runs/016 n = {q42["nPairs"]} Pairs</text>')
+    parts.append(f'<text x="{ml + pw/2:.1f}" y="{H - 10}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">Note: UL_S protects Receiver 99.6% with Sender 17.4% · P50 and P70 protect both sides 48% to 56%</text>')
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def build_q43_confirmation_svg(q43: Dict[str, Any]) -> str:
+    title = "Independent Confirmation of Locked Candidate UL_S at 5000 Ep"
+    legend_items = [
+        ("Arm E One-Shot Shrink", PALETTE["terracotta"]),
+        ("Locked UL_S Unilateral Sender", PALETTE["sage"]),
+        ("Arm B Continuous Decay", PALETTE["ochre"]),
+        ("Arm A Standard Swapped", PALETTE["slate"]),
+    ]
+    assert_clean_label(title)
+    for lbl, _ in legend_items:
+        assert_clean_label(lbl)
+
+    W, H = 780, 460
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<text x="28" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    for idx, (lbl, col) in enumerate(legend_items):
+        row = idx // 2
+        col_i = idx % 2
+        lx = 28 + col_i * 330
+        ly = 48 + row * 19
+        parts.append(f'<rect x="{lx}" y="{ly-7}" width="14" height="10" rx="2" fill="{col}"/>')
+        parts.append(f'<text x="{lx+20}" y="{ly+2}" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+
+    # Left panel: Grouped bars comparing E and UL_S on New, OrigMean, SenderBack, ReceiverBack
+    lx0, ly0, lw, lh = 56, 98, 355, 290
+    parts.append(f'<rect x="{lx0}" y="{ly0}" width="{lw}" height="{lh}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>')
+    parts.append(f'<text x="{lx0+lw/2:.1f}" y="{ly0-8}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="{PALETTE["ink"]}">Left: Dual Gates and Bilateral Split</text>')
+
+    def y_l(pct: float) -> float:
+        return ly0 + lh * (1.0 - max(0.0, min(100.0, pct)) / 100.0)
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_l(pct)
+        parts.append(f'<line x1="{lx0}" y1="{yp:.1f}" x2="{lx0+lw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{lx0-8}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    i5k = q43["checkpoints"].index(5000)
+    cand = q43["lockedCandidate"]
+    cats = [
+        ("New Partner", "newSoft"),
+        ("Orig Mean", "meanRetention"),
+        ("Sender Back", "senderBack"),
+        ("Recv Back", "receiverBack"),
+    ]
+    bw = 28
+    for ci, (clbl, mkey) in enumerate(cats):
+        cx = lx0 + 46 + ci * 86
+        for oi, (arm, col) in enumerate((("E", PALETTE["terracotta"]), (cand, PALETTE["sage"]))):
+            st = q43["byArm"][arm][mkey][i5k]
+            m_pct = st["mean"] * 100.0
+            lo_pct = max(0.0, st["ci95Low"] * 100.0)
+            hi_pct = min(100.0, st["ci95High"] * 100.0)
+            bx = cx + (oi - 1) * (bw + 4) + 2
+            yt = y_l(m_pct)
+            bh = max(1.0, (ly0 + lh) - yt)
+            parts.append(f'<rect x="{bx:.1f}" y="{yt:.1f}" width="{bw}" height="{bh:.1f}" rx="3" fill="{col}" fill-opacity="0.88"/>')
+            # Error bar
+            ex = bx + bw / 2.0
+            parts.append(f'<line x1="{ex:.1f}" y1="{y_l(hi_pct):.1f}" x2="{ex:.1f}" y2="{y_l(lo_pct):.1f}" stroke="{PALETTE["ink"]}" stroke-width="1.6"/>')
+            parts.append(f'<line x1="{ex-4:.1f}" y1="{y_l(hi_pct):.1f}" x2="{ex+4:.1f}" y2="{y_l(hi_pct):.1f}" stroke="{PALETTE["ink"]}" stroke-width="1.4"/>')
+            parts.append(f'<line x1="{ex-4:.1f}" y1="{y_l(lo_pct):.1f}" x2="{ex+4:.1f}" y2="{y_l(lo_pct):.1f}" stroke="{PALETTE["ink"]}" stroke-width="1.4"/>')
+            inside_top = y_l(hi_pct) < (ly0 + 16)
+            lbl_y = (yt + 15.0) if inside_top else (y_l(hi_pct) - 5.0)
+            lbl_fill = "#FFFFFF" if inside_top else PALETTE["ink"]
+            parts.append(f'<text x="{ex:.1f}" y="{lbl_y:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="{lbl_fill}">{m_pct:.1f}%</text>')
+        parts.append(f'<text x="{cx+2:.1f}" y="{ly0+lh+18}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["ink"]}">{svg_escape(clbl)}</text>')
+
+    # Right panel: Weighted Scenarios 0%..100% original partner share for fixed 5k policies
+    rx0, ry0, rw, rh = 456, 98, 296, 290
+    parts.append(f'<rect x="{rx0}" y="{ry0}" width="{rw}" height="{rh}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>')
+    parts.append(f'<text x="{rx0+rw/2:.1f}" y="{ry0-8}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="{PALETTE["ink"]}">Right: Fixed-Policy Weighted Scenarios</text>')
+
+    ws = q43["weightedScenarios"]["5000"]
+    ws_keys = sorted(ws.keys(), key=lambda k: int(k.replace("origWeight_", "").replace("pct", "")))
+
+    def x_r(idx: int) -> float:
+        return rx0 + 18 + (rw - 36) * (idx / max(1, len(ws_keys) - 1))
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_l(pct)
+        parts.append(f'<line x1="{rx0}" y1="{yp:.1f}" x2="{rx0+rw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{rx0-8}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    for idx, wk in enumerate(ws_keys):
+        xp = x_r(idx)
+        wlbl = wk.replace("origWeight_", "").replace("pct", "") + "%"
+        parts.append(f'<line x1="{xp:.1f}" y1="{ry0}" x2="{xp:.1f}" y2="{ry0+rh}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        parts.append(f'<text x="{xp:.1f}" y="{ry0+rh+18}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["ink"]}">{wlbl}</text>')
+
+    for arm, col, dash in (
+        ("A", PALETTE["slate"], "5 3"),
+        ("B", PALETTE["ochre"], "5 3"),
+        ("E", PALETTE["terracotta"], ""),
+        (cand, PALETTE["sage"], ""),
+    ):
+        pts = []
+        for idx, wk in enumerate(ws_keys):
+            v = ws[wk][arm]["mean"] * 100.0
+            pts.append(f"{x_r(idx):.1f},{y_l(v):.1f}")
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.5"{dash_attr}/>')
+        for idx, wk in enumerate(ws_keys):
+            v = ws[wk][arm]["mean"] * 100.0
+            parts.append(f'<circle cx="{x_r(idx):.1f}" cy="{y_l(v):.1f}" r="3.6" fill="{col}" stroke="#FFFFFF" stroke-width="1.1"/>')
+
+    parts.append(f'<text x="{rx0+rw/2:.1f}" y="{ry0+rh+36}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">Original-Partner Weight Share</text>')
+    g1 = q43["dualGatesAt5000"]["gate1_origMeanGainVsE"]
+    g2 = q43["dualGatesAt5000"]["gate2_newPartnerDiffVsE"]
+    foot = (
+        f'runs/017 n = {q43["nPairs"]} Unseen Pairs · Gate 1 Orig Gain {g1["mean"]*100:+.2f} ± {g1["halfCi95"]*100:.2f} pp · '
+        f'Gate 2 New Diff {g2["mean"]*100:+.2f} ± {g2["halfCi95"]*100:.2f} pp · Single-Side Protection Only'
+    )
+    parts.append(f'<text x="{W/2:.1f}" y="{H - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.8" fill="{PALETTE["ink"]}">{svg_escape(foot)}</text>')
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def build_q44_return_svg(q44: Dict[str, Any]) -> str:
+    title = "Real Return-to-Original Retraining and Secondary Switch-Back"
+    legend_items = [
+        ("Arm B Bilateral Return Mean", PALETTE["ochre"], ""),
+        ("Arm E Bilateral Return Mean", PALETTE["terracotta"], ""),
+        ("UL_S Return Mean", PALETTE["sage"], ""),
+        ("UL_S Frozen Receiver Side", PALETTE["teal"], "5 3"),
+        ("UL_S Adapting Sender Side", PALETTE["plum"], "5 3"),
+    ]
+    assert_clean_label(title)
+    for lbl, _, _ in legend_items:
+        assert_clean_label(lbl)
+
+    W, H = 780, 470
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<text x="28" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    for idx, (lbl, col, dash) in enumerate(legend_items):
+        row = idx // 3
+        col_i = idx % 3
+        lx = 28 + col_i * 246
+        ly = 48 + row * 19
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<line x1="{lx}" y1="{ly}" x2="{lx+18}" y2="{ly}" stroke="{col}" stroke-width="2.6"{dash_attr}/>')
+        parts.append(f'<text x="{lx+24}" y="{ly+4}" font-family="system-ui, -apple-system, sans-serif" font-size="10.8" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+
+    # Left panel: Return curves 0..2000 ep
+    lx0, ly0, lw, lh = 56, 102, 376, 290
+    parts.append(f'<rect x="{lx0}" y="{ly0}" width="{lw}" height="{lh}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>')
+    parts.append(f'<text x="{lx0+lw/2:.1f}" y="{ly0-8}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="{PALETTE["ink"]}">Left: Return Retraining Curves 0 to 2000 Ep</text>')
+
+    rcps = q44["returnCheckpoints"]
+
+    def x_l(idx: int) -> float:
+        return lx0 + 18 + (lw - 36) * (idx / max(1, len(rcps) - 1))
+
+    def y_p(pct: float) -> float:
+        return ly0 + lh * (1.0 - max(0.0, min(100.0, pct)) / 100.0)
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_p(pct)
+        parts.append(f'<line x1="{lx0}" y1="{yp:.1f}" x2="{lx0+lw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{lx0-8}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    for idx, ep in enumerate(rcps):
+        xp = x_l(idx)
+        parts.append(f'<line x1="{xp:.1f}" y1="{ly0}" x2="{xp:.1f}" y2="{ly0+lh}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        parts.append(f'<text x="{xp:.1f}" y="{ly0+lh+18}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["ink"]}">{ep}</text>')
+
+    cand = q44["lockedCandidate"]
+    series_defs = [
+        (q44["byArm"][cand]["receiverReturnCurveSoft"], PALETTE["teal"], "5 3", 2.0),
+        (q44["byArm"][cand]["senderReturnCurveSoft"], PALETTE["plum"], "5 3", 2.0),
+        (q44["byArm"]["E"]["meanReturnCurveSoft"], PALETTE["terracotta"], "", 2.6),
+        (q44["byArm"]["B"]["meanReturnCurveSoft"], PALETTE["ochre"], "", 2.6),
+        (q44["byArm"][cand]["meanReturnCurveSoft"], PALETTE["sage"], "", 2.8),
+    ]
+    for ser, col, dash, sw in series_defs:
+        pts = [f"{x_l(i):.1f},{y_p(pt['mean']*100.0):.1f}" for i, pt in enumerate(ser)]
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="{sw}"{dash_attr}/>')
+        for i, pt in enumerate(ser):
+            parts.append(f'<circle cx="{x_l(i):.1f}" cy="{y_p(pt["mean"]*100.0):.1f}" r="3.2" fill="{col}" stroke="#FFFFFF" stroke-width="1"/>')
+
+    parts.append(f'<text x="{lx0+lw/2:.1f}" y="{ly0+lh+36}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">Return Retraining Episodes Single-Side Update</text>')
+
+    # Right panel: Secondary Switch-Back New Partner Accuracy bars (Pre-5k, Post-Return Switch-Back, +2k Continue Ctrl)
+    rx0, ry0, rw, rh = 472, 102, 280, 290
+    parts.append(f'<rect x="{rx0}" y="{ry0}" width="{rw}" height="{rh}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>')
+    parts.append(f'<text x="{rx0+rw/2:.1f}" y="{ry0-8}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="{PALETTE["ink"]}">Right: Secondary Switch-Back Cost</text>')
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_p(pct)
+        parts.append(f'<line x1="{rx0}" y1="{yp:.1f}" x2="{rx0+rw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{rx0-8}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    bar_arms = [("B", PALETTE["ochre"]), ("E", PALETTE["terracotta"]), (cand, PALETTE["sage"])]
+    bw = 26
+    for ai, (arm, col) in enumerate(bar_arms):
+        cx = rx0 + 50 + ai * 90
+        pre5 = q44["byArm"][arm]["preReturn5k_newSoft"]["mean"] * 100.0
+        swb = q44["byArm"][arm]["switchBackAfterReturn_soft"]["mean"] * 100.0
+        # Pre-return bar (muted outline/fill) & post-return switch-back bar (solid)
+        for bi, (val, opac, bcol) in enumerate(((pre5, 0.35, PALETTE["slate"]), (swb, 0.90, col))):
+            bx = cx + (bi - 1) * (bw + 4) + 2
+            yt = y_p(val)
+            bh = max(1.0, (ry0 + rh) - yt)
+            parts.append(f'<rect x="{bx:.1f}" y="{yt:.1f}" width="{bw}" height="{bh:.1f}" rx="3" fill="{bcol}" fill-opacity="{opac}"/>')
+            inside_top = yt < (ry0 + 16)
+            lbl_y = (yt + 14.0) if inside_top else (yt - 4.0)
+            lbl_fill = PALETTE["ink"]
+            parts.append(f'<text x="{bx+bw/2:.1f}" y="{lbl_y:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="{lbl_fill}">{val:.1f}%</text>')
+        parts.append(f'<text x="{cx+2:.1f}" y="{ry0+rh+18}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.8" font-weight="700" fill="{PALETTE["ink"]}">{arm}</text>')
+
+    parts.append(f'<text x="{rx0+rw/2:.1f}" y="{ry0+rh+36}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" fill="{PALETTE["muted"]}">Grey Pre-5k New · Colored Post-Return Switch-Back</text>')
+    parts.append(f'<text x="{W/2:.1f}" y="{H - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.8" fill="{PALETTE["ink"]}">runs/018 n = {q44["nPairs"]} Pairs · Frozen Original Partners Bit-Exact Zero Drift · No Re-Shrink at 5000 Ep</text>')
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def compact_v060_studies(
+    q40: Optional[Dict[str, Any]],
+    q42: Optional[Dict[str, Any]],
+    q43: Optional[Dict[str, Any]],
+    q44: Optional[Dict[str, Any]],
+    x1: Optional[Dict[str, Any]],
+    x2: Optional[Dict[str, Any]],
+    x3: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    if q40 is not None:
+        compact_q40: Dict[str, Any] = {"invariants": q40.get("invariants")}
+        for rk in ("runs011", "runs013"):
+            if rk in q40:
+                rd = q40[rk]
+                e_stages = {}
+                for st in ("0-", "0+", "25", "50", "200", "1000", "5000"):
+                    if st in rd.get("byArm", {}).get("E", {}):
+                        node = rd["byArm"]["E"][st]
+                        cal_val = node["calOrigMeanSoft"]["mean"] if "calOrigMeanSoft" in node else node["origMeanSoft"]["mean"]
+                        e_stages[st] = {
+                            "newSoft": node["newSoft"]["mean"],
+                            "newGreedy": node["newGreedy"]["mean"],
+                            "origSoft": node["origMeanSoft"]["mean"],
+                            "origGreedy": node["origMeanGreedy"]["mean"],
+                            "origFixedInvCal": cal_val,
+                            "totalPreservedArgmax": node["argmaxCounts40Dirs"]["totalSame"],
+                        }
+                b40_raw = rd.get("armB_40BatchDecomposition_1k_to_2k", {})
+                c40 = b40_raw.get("cumulative40Batches", {})
+                ns_raw = rd.get("perStateNoiseVarianceShare", {}).get("byArmAndEpisode", {})
+                compact_q40[rk] = {
+                    "sourceRun": rd["sourceRun"],
+                    "sourceResultsContentSha256": rd["sourceResultsContentSha256"],
+                    "maxReplayParityError": rd["maxReplayParityError"],
+                    "fixedInverseTempMultiplier": rd["fixedInverseTempMultiplier"],
+                    "armEStages": e_stages,
+                    "armB40Batch1kTo2k": {
+                        "maxSoftReconErr": b40_raw.get("maxSoftEndpointReconstructionError"),
+                        "maxGreedyReconErr": b40_raw.get("maxGreedyEndpointReconstructionError"),
+                        "softTotalDelta": c40.get("dJ_total"),
+                        "softShrinkSum": c40.get("dJ_shrink"),
+                        "softLearnSum": c40.get("dJ_learn"),
+                        "softRewardOnly": c40.get("dJ_rewardOnly"),
+                        "softEntropyOnly": c40.get("dJ_entropyOnly"),
+                        "softInteraction": c40.get("dJ_interactionResidual"),
+                        "greedyTotalDelta": c40.get("dG_total"),
+                        "greedyShrinkSum": c40.get("dG_shrink"),
+                        "greedyLearnSum": c40.get("dG_learn"),
+                    },
+                    "noiseVarianceShareAt1000": {
+                        a: ns_raw[a]["1000"]["mean"] for a in rd.get("arms", []) if a in ns_raw and "1000" in ns_raw[a]
+                    },
+                }
+        out["q40"] = compact_q40
+
+    if q42 is not None:
+        arms_compact = {}
+        for arm in q42["arms"]:
+            a5 = q42["byArm"][arm]["at5000"]
+            a15 = q42["byArm"][arm]["at15000"]
+            arms_compact[arm] = {
+                "at5000": {
+                    k: a5[k]
+                    for k in ("newSoft", "newGreedy", "newSoftMinusE", "meanRetention", "senderBack", "receiverBack", "worstSide", "origMeanMinusE", "worstSideMinusE")
+                    if k in a5 and a5[k] is not None
+                },
+                "at15000": {
+                    k: a15[k]
+                    for k in ("newSoft", "newGreedy", "meanRetention", "senderBack", "receiverBack", "worstSide")
+                    if k in a15 and a15[k] is not None
+                },
+                "updatedParams": q42["byArm"][arm].get("updatedParams"),
+            }
+        out["q42"] = {
+            "sourceRun": q42["sourceRun"],
+            "sourceResultsContentSha256": q42["sourceResultsContentSha256"],
+            "nPairs": q42["nPairs"],
+            "arms": q42["arms"],
+            "selectionRule": q42["selectionRule"],
+            "selectionStatus": q42["selectionStatus"],
+            "selectedCandidate": q42["selectedCandidate"],
+            "decisionLog": q42["decisionLog"],
+            "byArm": arms_compact,
+        }
+
+    if q43 is not None:
+        i5k = q43["checkpoints"].index(5000)
+        i15k = q43["checkpoints"].index(15000)
+        arms_c43 = {}
+        for arm in q43["arms"]:
+            ba = q43["byArm"][arm]
+            arms_c43[arm] = {
+                "at5000": {k: ba[k][i5k] for k in ("newSoft", "newGreedy", "meanRetention", "senderBack", "receiverBack", "worstSide") if k in ba and ba[k] is not None},
+                "at15000": {k: ba[k][i15k] for k in ("newSoft", "newGreedy", "meanRetention", "senderBack", "receiverBack", "worstSide") if k in ba and ba[k] is not None},
+            }
+        out["q43"] = {
+            "sourceRun": q43["sourceRun"],
+            "sourceResultsContentSha256": q43["sourceResultsContentSha256"],
+            "protocolVersion": q43["protocolVersion"],
+            "nPairs": q43["nPairs"],
+            "lockedCandidate": q43["lockedCandidate"],
+            "dualGatesAt5000": q43["dualGatesAt5000"],
+            "bilateralDisclosureAt5000": q43["bilateralDisclosureAt5000"],
+            "byArm": arms_c43,
+            "weightedScenarios": q43["weightedScenarios"],
+            "lopoSummary": {
+                "all20PassBothGates": q43["lopoSensitivity"]["all20PassBothGates"],
+                "minGate1CiLow": q43["lopoSensitivity"]["minGate1CiLow"],
+                "minGate2CiLow": q43["lopoSensitivity"]["minGate2CiLow"],
+            },
+            "worst3ByNew5k": q43["worst3ByNew5k"],
+            "worst3ByOrig5k": q43["worst3ByOrig5k"],
+            "softVsGreedyDivergenceCount": q43["softVsGreedyDivergenceCount"],
+            "screeningVsConfirmation": q43["screeningVsConfirmation"],
+        }
+
+    if q44 is not None:
+        out["q44"] = q44
+
+    exts: Dict[str, Any] = {}
+    if x1 is not None:
+        exts["x1"] = {
+            k: {
+                "sourceRun": x1[k]["sourceRun"],
+                "even2222SenderTablesCount": x1[k]["even2222SenderTablesCount"],
+                "totalDirections": x1[k]["totalDirections"],
+                "senderPartitionHistogram": x1[k]["senderPartitionHistogram"],
+                "armA_ownDecoded": x1[k]["byOwnPartnerCorrectnessAt1k"]["A"],
+                "armA_swappedDecoded": x1[k]["bySwappedPartnerEp0CorrectnessAt1k"]["A"],
+                "eb5k": x1[k]["eb5k"],
+            }
+            for k in ("runs014", "runs019")
+            if k in x1
+        }
+    if x2 is not None:
+        exts["x2"] = {
+            "sourceRun": x2["sourceRun"],
+            "nPairs": x2["nPairs"],
+            "bitExactEquivalenceChecks": x2["bitExactEquivalenceChecks"],
+            "decompositionAt5000": {k: v for k, v in x2["decompositionAt5000"].items() if k != "pairDetails"},
+            "decompositionAt15000": {k: v for k, v in x2["decompositionAt15000"].items() if k != "pairDetails"},
+        }
+    if x3 is not None:
+        exts["x3"] = {
+            "x3a_noise02_K8": {k: v for k, v in x3["x3a_noise02_K8"].items() if k != "pairDetails"},
+            "x3b_capacity_K4": {k: v for k, v in x3["x3b_capacity_K4"].items() if k != "pairDetails"},
+            "x3c_chaos_invariant": x3["x3c_chaos_invariant"],
+        }
+    if exts:
+        out["extensions"] = exts
+    return out
+
+
 def _pearson_r(xs: Sequence[float], ys: Sequence[float]) -> float:
     n = len(xs)
     if n < 2:
@@ -1850,9 +2338,10 @@ def process_forgetting_mechanisms(
                 "cases": cases if len(cases) <= 10 else cases[:10],
             }
 
-    # Per-pair scatter & CSV
+    # Per-pair scatter, CSV, AND full per-checkpoint 20-pair details (all arms incl. F + AB/BA + both sides of original retention)
     pair_scatter = []
     csv_rows = []
+    pair_details_by_cp: Dict[str, List[Dict[str, Any]]] = {str(ep): [] for ep in cps}
     for r, rc in zip(records, recomp_list):
         pre = r.get("pretrainCross")
         pre_own = 0.5 * (float(pre["AA"]) + float(pre["BB"])) if pre else None
@@ -1901,7 +2390,37 @@ def process_forgetting_mechanisms(
         csv_rows.append(row)
         pair_scatter.append(sc_entry)
 
+        for ci, ep in enumerate(cps):
+            cp_row: Dict[str, Any] = {
+                "pairIndex": r["pairIndex"],
+                "seedA": r["seedA"],
+                "seedB": r["seedB"],
+                "arms": {a: round(rc["pairArm"][a][ci], 6) for a in arms},
+                "armsAB": {a: round(rc["rawAcc"][a]["AB"][ci], 6) for a in arms},
+                "armsBA": {a: round(rc["rawAcc"][a]["BA"][ci], 6) for a in arms},
+                "orig": {
+                    a: {
+                        "mean": round(0.5 * (rc["rawRet"][a]["AB"][ci]["meanRetention"] + rc["rawRet"][a]["BA"][ci]["meanRetention"]), 6),
+                        "senderBack": round(0.5 * (rc["rawRet"][a]["AB"][ci]["senderBack"] + rc["rawRet"][a]["BA"][ci]["senderBack"]), 6),
+                        "receiverBack": round(0.5 * (rc["rawRet"][a]["AB"][ci]["receiverBack"] + rc["rawRet"][a]["BA"][ci]["receiverBack"]), 6),
+                    }
+                    for a in sw_present
+                },
+            }
+            if "E" in arms and "B" in arms:
+                cp_row["E_minus_B"] = round(rc["diffs"]["E_minus_B"][ci], 6)
+            pair_details_by_cp[str(ep)].append(cp_row)
+
     csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows) if make_csv else None
+
+    one_shot_mult = None
+    for a_os in ("E", "F"):
+        if a_os in arms:
+            one_shot_mult = float(records[0]["directions"]["AB"]["arms"][a_os]["postShrinkBeforeLearning"]["oneShotMultiplier"])
+            break
+    if one_shot_mult is None and records[0].get("decayFactor") is not None and records[0].get("decayUntilEpisodes") is not None:
+        bsz = int(trainer_spec.get("batchSize", 25))
+        one_shot_mult = float(records[0]["decayFactor"]) ** (int(records[0]["decayUntilEpisodes"]) // bsz)
 
     out: Dict[str, Any] = {
         "sourceRun": source_run,
@@ -1916,7 +2435,7 @@ def process_forgetting_mechanisms(
         "decayFactor": records[0].get("decayFactor"),
         "decayUntilEpisodes": records[0].get("decayUntilEpisodes"),
         "delayEpisodes": records[0].get("delayEpisodes"),
-        "oneShotMultiplier": records[0].get("oneShotMultiplier"),
+        "oneShotMultiplier": one_shot_mult,
         "arms": arms,
         "checkpoints": cps,
         "byArm": by_arm,
@@ -1933,6 +2452,7 @@ def process_forgetting_mechanisms(
         "earlyReuseCorrelation": reuse_corr,
         "nonConvergence15k": non_conv,
         "pairScatter": pair_scatter,
+        "pairDetailsByCheckpoint": pair_details_by_cp,
     }
     return out, csv_text
 
@@ -1955,7 +2475,15 @@ def main() -> int:
     parser.add_argument("--ext-k4", type=str, default="runs/014")
     parser.add_argument("--ext-noise", type=str, default="runs/015")
     parser.add_argument("--grad-015", type=str, default="reports/run015_gradient_diagnostics.json")
+    parser.add_argument("--q40", type=str, default="reports/q40_confidence_and_reversibility.json")
+    parser.add_argument("--q42", type=str, default="reports/q42_screening_selection.json")
+    parser.add_argument("--q43", type=str, default="reports/q43_confirmation_results.json")
+    parser.add_argument("--q44", type=str, default="reports/q44_return_retrain_results.json")
+    parser.add_argument("--x1", type=str, default="reports/x1_k4_who_changes_first.json")
+    parser.add_argument("--x2", type=str, default="reports/x2_schedule_decomposition.json")
+    parser.add_argument("--x3", type=str, default="reports/x3_boundary_generalization.json")
     parser.add_argument("--slim", action="store_true", help="Explicitly omit forgetting/factorial/mechanisms outputs (requires non-default --out-dir and --data-dir)")
+    parser.add_argument("--allow-custom-runs", action="store_true", help="Allow non-archived custom study runs outside configs/archived_runs_registry.json")
     parser.add_argument("--out-dir", type=str, default="reports")
     parser.add_argument("--data-dir", type=str, default="data")
     args = parser.parse_args()
@@ -2052,6 +2580,58 @@ def main() -> int:
             if not p_g15.exists():
                 raise ValueError(f"Missing noisy gradient diagnostic file: '{opt_g15_arg}'")
             g15_doc = json.loads(p_g15.read_text(encoding="utf-8"))
+
+        # Strict study-slot identity binding (N2), cross-study independence, archived canonical-content integrity (N3),
+        # and full gradient diagnostic validation!
+        if not args.slim:
+            # 1. Bind each study slot to its frozen configs/*.json specification (unless --allow-custom-runs)
+            if not args.allow_custom_runs:
+                rv.validate_study_against_config(resolve_path(fg_arg), fg_arg, ROOT / "configs/forgetting.json", mode="forgetting", slot_label="forgetting")
+                rv.validate_study_against_config(resolve_path(ff_arg), ff_arg, ROOT / "configs/forgetting_factorial.json", mode="forgetting_factorial", slot_label="forgettingFactorial")
+                rv.validate_study_against_config(resolve_path(fm_arg), fm_arg, ROOT / "configs/forgetting_mechanisms.json", mode="forgetting_mechanisms", slot_label="forgettingMechanisms")
+                ext_cfg_map = {
+                    "g2Anneal": "configs/ext_g2_anneal.json",
+                    "replication": "configs/ext_replication.json",
+                    "k4Boundary": "configs/ext_k4_boundary.json",
+                    "noiseP02": "configs/ext_noise_p02.json",
+                }
+                for opt_key, (ext_arg, _, _) in loaded_exts.items():
+                    if opt_key in ext_cfg_map:
+                        rv.validate_study_against_config(
+                            resolve_path(ext_arg), ext_arg, ROOT / ext_cfg_map[opt_key], mode="forgetting_mechanisms", slot_label=f"ext_{opt_key}"
+                        )
+
+            # 2. Enforce cross-study seed, RNG-stream, directory & content disjointness + 012/011 Arm-G parity
+            rv.validate_cross_study_independence(
+                (fm_arg, resolve_path(fm_arg), fm_run),
+                {k: (v[0], resolve_path(v[0]), v[1]) for k, v in loaded_exts.items()},
+            )
+
+            # 3. Validate canonical content integrity against frozen configs/archived_runs_registry.json
+            reg_path = ROOT / "configs/archived_runs_registry.json"
+            if not args.allow_custom_runs and reg_path.exists():
+                reg_doc = json.loads(reg_path.read_text(encoding="utf-8"))
+                for slot_n, lbl_n, data_n in [
+                    ("ablationLR", abl_lr_arg, lr_run),
+                    ("ablationAC", abl_ac_arg, ac_run),
+                    ("ablationACExtra", abl_ac_ex_arg, ac_extra),
+                    ("main", main_arg, main_run),
+                    ("population", pop_arg, pop_run),
+                    ("noise", noise_arg, noise_run),
+                    ("forgetting", fg_arg, fg_run),
+                    ("forgettingFactorial", ff_arg, ff_run),
+                    ("forgettingMechanisms", fm_arg, fm_run),
+                ]:
+                    rv.validate_against_archived_registry(slot_n, lbl_n, data_n, reg_doc)
+                for opt_key, (ext_arg, ext_run, _) in loaded_exts.items():
+                    rv.validate_against_archived_registry(f"ext_{opt_key}", ext_arg, ext_run, reg_doc)
+
+            # 4. Validate Q35 gradient diagnostic JSON documents (bounds + content hash binding!)
+            assert g10_doc is not None and g11_doc is not None and ff_run is not None and fm_run is not None
+            rv.validate_gradient_diagnostic_doc(g10_doc, kind="010", run_data=ff_run)
+            rv.validate_gradient_diagnostic_doc(g11_doc, kind="011", run_data=fm_run, expected_arms=("A", "B", "C", "D", "E", "F"))
+            if g15_doc is not None and "noiseP02" in loaded_exts:
+                rv.validate_gradient_diagnostic_doc(g15_doc, kind="015", run_data=loaded_exts["noiseP02"][1], expected_arms=("A", "B", "C", "D", "E"))
 
         # Merge ablation_ac + ablation_ac_extra: detect duplicate keys & duplicate (K, method, pairIndex/seedPair) BEFORE merging!
         overlap_keys = sorted(set(ac_run["records"].keys()) & set(ac_extra["records"].keys()))
@@ -2177,6 +2757,46 @@ def main() -> int:
                 ext_sum, _ = process_forgetting_mechanisms(ext_run, ext_arg, make_csv=False)
                 ext_out[opt_key] = ext_sum
             summary["forgettingExtensions"] = ext_out
+
+        # v0.6.0 Q40-Q44 & exploratory X1-X3 integration (with canonical source-hash verification)
+        if not args.slim:
+            def _load_opt_v060(flag_name: str, val: Optional[str]) -> Optional[Dict[str, Any]]:
+                if val is None:
+                    return None
+                cleaned = require_nonempty_flag(flag_name, val)
+                p = resolve_path(cleaned)
+                if not p.exists():
+                    return None
+                return json.loads(p.read_text(encoding="utf-8"))
+
+            q40_doc = _load_opt_v060("--q40", args.q40)
+            q42_doc = _load_opt_v060("--q42", args.q42)
+            q43_doc = _load_opt_v060("--q43", args.q43)
+            q44_doc = _load_opt_v060("--q44", args.q44)
+            x1_doc = _load_opt_v060("--x1", args.x1)
+            x2_doc = _load_opt_v060("--x2", args.x2)
+            x3_doc = _load_opt_v060("--x3", args.x3)
+
+            # Verify content hashes of Q42/Q43/Q44 against raw runs/016..018 when present
+            for doc_lbl, doc_obj in (("Q42", q42_doc), ("Q43", q43_doc), ("Q44", q44_doc)):
+                if doc_obj is not None and doc_obj.get("sourceRun") and doc_obj.get("sourceResultsContentSha256"):
+                    rp = resolve_path(doc_obj["sourceRun"]) / "results.json"
+                    if rp.exists():
+                        actual_sha = rv.canonical_results_content_sha256(json.loads(rp.read_text(encoding="utf-8")))
+                        if actual_sha != doc_obj["sourceResultsContentSha256"]:
+                            raise ValueError(
+                                f"{doc_lbl} report sourceResultsContentSha256 mismatch against {doc_obj['sourceRun']}/results.json!"
+                            )
+
+            v060_block = compact_v060_studies(q40_doc, q42_doc, q43_doc, q44_doc, x1_doc, x2_doc, x3_doc)
+            if v060_block:
+                summary["v060RetentionStudies"] = v060_block
+            if q42_doc is not None:
+                staged_writes.append((charts_dir / "q42_screening_tradeoff.svg", build_q42_screening_svg(q42_doc)))
+            if q43_doc is not None:
+                staged_writes.append((charts_dir / "q43_confirmation_gates.svg", build_q43_confirmation_svg(q43_doc)))
+            if q44_doc is not None:
+                staged_writes.append((charts_dir / "q44_return_and_switchback.svg", build_q44_return_svg(q44_doc)))
 
         staged_writes.append((reports_dir / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2)))
         exp_js = (

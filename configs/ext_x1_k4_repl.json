@@ -1,0 +1,33 @@
+{
+  "methodName": "x1_k4_who_changes_first_repl_v1",
+  "protocolVersion": "v0.6.0-ext-x1-k4",
+  "description": "Exploratory Extension X1 (runs/019): Independent fresh-seed K=4, noiseP=0.0 replication (27001..27191 / 28001..28191, n=20 pairs, arms A/B/C/D/E) to test whether the runs/014 findings (rare even 2/2/2/2 sender partition and initially-wrong targets changing sender argmax first while initially-correct targets remain stable at ep=1,000) replicate on unseen seeds when properly aggregated by independent seed pair (n=20).",
+  "K": 4,
+  "numSeedPairs": 20,
+  "baseSeedA": 27001,
+  "baseSeedB": 28001,
+  "seedStep": 10,
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "checkpoints": [0, 50, 200, 1000, 2000, 5000, 10000, 15000],
+  "extraControlCheckpoints": [],
+  "decayFactor": 0.96,
+  "decayUntilEpisodes": 2000,
+  "delayEpisodes": 2000,
+  "arms": ["A", "B", "C", "D", "E"],
+  "directions": ["AB", "BA"],
+  "rngTagPrefix": "x1-k4",
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

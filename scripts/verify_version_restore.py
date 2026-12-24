@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -38,6 +39,8 @@ FORBIDDEN_FILENAMES = {
     "06_SignalLab_Review.md",
     "07_SignalLab.md",
     "07_SignalLab_Review.md",
+    "08_SignalLab.md",
+    "08_SignalLab_Review.md",
     "NIGHT.md",
     "STATE.json",
     "QUEUE.md",
@@ -57,6 +60,8 @@ FORBIDDEN_SUBSTRINGS = [x for x in [
     "06_SignalLab_Review" + ".md",
     "07_SignalLab" + ".md",
     "07_SignalLab_Review" + ".md",
+    "08_SignalLab" + ".md",
+    "08_SignalLab_Review" + ".md",
     "review-night-",
 ] if x]
 
@@ -89,6 +94,12 @@ Q34_EXTRA_FILES = [
     "reports/charts/forgetting_mechanisms.svg",
     "reports/charts/partner_retention.svg",
     "reports/charts/gradient_signal_noise.svg",
+]
+
+Q44_EXTRA_FILES = [
+    "reports/charts/q42_screening_tradeoff.svg",
+    "reports/charts/q43_confirmation_gates.svg",
+    "reports/charts/q44_return_and_switchback.svg",
 ]
 
 
@@ -226,7 +237,8 @@ def verify_rebuilt_outputs_against_bundle(
     else:
         assert_json_equal_with_tol(rebuilt_exp_js, bundled_exp_js, float_tol=float_tol, path="rebuilt_vs_bundled_exp_js")
 
-    # 3. Compare EVERY bundled chart SVG & demo_snapshot.js byte-for-byte (LF-normalized) against archive's own baseline
+    # 3. Compare EVERY bundled chart SVG, CSV, & demo_snapshot.js byte-for-byte (LF-normalized) against archive's own baseline;
+    #    AND for legacy archives lacking bundled CSVs, cross-verify CSV row contents numerically against parsed experiment_data.js!
     for rel in expected_outputs:
         ref_file = bundled_snapshot_dir / rel
         if rel in ("reports/summary.json", "data/experiment_data.js"):
@@ -235,6 +247,39 @@ def verify_rebuilt_outputs_against_bundle(
             t_reb = (restore_dir / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
             t_ref = ref_file.read_text(encoding="utf-8").replace("\r\n", "\n")
             assert t_reb == t_ref, f"[{env_label}] Rebuilt artifact '{rel}' differs from archive's bundled baseline!"
+        elif rel.endswith(".csv"):
+            with open(restore_dir / rel, "r", encoding="utf-8", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            assert len(rows) > 0, f"[{env_label}] Legacy CSV '{rel}' has 0 rows!"
+            if rel == "reports/forgetting_pairs.csv" and "forgetting" in bundled_exp_js:
+                assert len(rows) == bundled_exp_js["forgetting"]["nPairs"], f"[{env_label}] forgetting_pairs.csv row count mismatch"
+                csv_mean_diff = sum(float(r["diff_5000"]) for r in rows) / len(rows)
+                exp_mean_diff = float(bundled_exp_js["forgetting"]["primaryDiff5000"]["mean"])
+                assert abs(csv_mean_diff - exp_mean_diff) < 1e-5, (
+                    f"[{env_label}] Legacy CSV '{rel}' diff_5000 mean {csv_mean_diff:.6f} != summary {exp_mean_diff:.6f}"
+                )
+            elif rel == "reports/forgetting_factorial_pairs.csv" and "forgettingFactorial" in bundled_exp_js:
+                assert len(rows) == bundled_exp_js["forgettingFactorial"]["nPairs"]
+                csv_mean = sum(float(r["interaction_5000"]) for r in rows) / len(rows)
+                exp_mean = float(bundled_exp_js["forgettingFactorial"]["primaryInteraction5000"]["mean"])
+                assert abs(csv_mean - exp_mean) < 1e-5, (
+                    f"[{env_label}] Legacy CSV '{rel}' interaction_5000 mean {csv_mean:.6f} != summary {exp_mean:.6f}"
+                )
+            elif rel == "reports/forgetting_mechanisms_pairs.csv" and "forgettingMechanisms" in bundled_exp_js:
+                assert len(rows) == bundled_exp_js["forgettingMechanisms"]["nPairs"]
+                csv_mean = sum(float(r["E_minus_B_5000"]) for r in rows) / len(rows)
+                exp_mean = float(bundled_exp_js["forgettingMechanisms"]["primaryDiffEB5000"]["mean"])
+                assert abs(csv_mean - exp_mean) < 1e-5, (
+                    f"[{env_label}] Legacy CSV '{rel}' E_minus_B_5000 mean {csv_mean:.6f} != summary {exp_mean:.6f}"
+                )
+            elif rel == "reports/main_pairs.csv" and "main" in bundled_exp_js:
+                k8_rows = [r for r in rows if int(r["K"]) == 8]
+                assert len(k8_rows) == bundled_exp_js["main"]["byK"]["8"]["ownMean"]["n"]
+                csv_own = sum(float(r["ownMean"]) for r in k8_rows) / len(k8_rows)
+                exp_own = float(bundled_exp_js["main"]["byK"]["8"]["ownMean"]["mean"])
+                assert abs(csv_own - exp_own) < 1e-5, (
+                    f"[{env_label}] Legacy CSV '{rel}' K=8 ownMean {csv_own:.6f} != summary {exp_own:.6f}"
+                )
 
 
 def verify_mode_output_content(run_dir: Path, expected_mode: str, expected_experiment: str, expected_count: int) -> None:
@@ -290,6 +335,7 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
                     "scripts/qa_browser_v04.py",
                     "scripts/qa_browser_v041.py",
                     "scripts/qa_browser_v050.py",
+                    "scripts/qa_browser_v060.py",
                     "scripts/run_browser_tests.py",
                 }:
                     for bad in FORBIDDEN_SUBSTRINGS:
@@ -309,15 +355,28 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
 
         has_q27 = "runs/010/results.json" in runs_index
         has_q34 = "runs/011/results.json" in runs_index
+        has_q44 = "runs/016/results.json" in runs_index and "runs/017/results.json" in runs_index
         expected_outputs = (
             list(BASELINE_16_FILES)
             + (list(Q27_EXTRA_FILES) if has_q27 else [])
             + (list(Q34_EXTRA_FILES) if has_q34 else [])
+            + (list(Q44_EXTRA_FILES) if has_q44 else [])
         )
         for rel in expected_outputs:
             p = restore_dir / rel
             if p.exists():
                 p.unlink()
+
+        if has_q44 and (restore_dir / "scripts/verify_q43_confirmation_independent.py").exists():
+            for q43_rel in ("reports/q43_confirmation_results.json", "reports/q43_confirmation_pairs.csv"):
+                qp = restore_dir / q43_rel
+                if qp.exists():
+                    qp.unlink()
+            p_q43 = subprocess.run(
+                [sys.executable, "-S", "scripts/verify_q43_confirmation_independent.py"],
+                cwd=str(restore_dir), text=True, capture_output=True, check=False,
+            )
+            assert p_q43.returncode == 0, f"[{env_label}] Q43 independent rebuild failed:\n{p_q43.stdout}\n{p_q43.stderr}"
 
         cmd = [
             sys.executable, "-u", "report.py",
@@ -352,6 +411,15 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
             env_label,
             allow_cross_eol_raw_sha=(env_label != "working_copy"),
         )
+        # Also verify explicit portable derivedOutputsLfSha256 manifest hashes (for archive v006+)
+        derived_lf = meta.get("derivedOutputsLfSha256") or {}
+        for d_rel, d_expected_lf in derived_lf.items():
+            if env_label != "working_copy" and d_rel in ("reports/summary.json", "data/experiment_data.js"):
+                continue  # raw resultsSha256 differs across EOL; already fully JSON-verified above!
+            dp = restore_dir / d_rel
+            assert dp.exists(), f"[{env_label}] Missing derived manifest artifact: {d_rel}"
+            actual_lf = sha256_bytes(dp.read_bytes().replace(b"\r\n", b"\n"))
+            assert actual_lf == d_expected_lf, f"[{env_label}] Derived LF-SHA256 mismatch on '{d_rel}'"
 
         # Open restored index.html in real Headless Chrome & check rendered values match parsed summary!
         rebuilt_summary = json.loads((restore_dir / "reports/summary.json").read_text(encoding="utf-8"))
@@ -374,6 +442,11 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
                 fm_txt = cdp.eval_js("document.getElementById('batch-panel-body').textContent")
                 exp_fm_5k = f"{rebuilt_summary['forgettingMechanisms']['primaryDiffEB5000']['mean']*100:+.2f}"
                 assert exp_fm_5k in fm_txt, f"[{env_label}] Q34 tab missing {exp_fm_5k}"
+            if has_q44:
+                cdp.eval_js("document.querySelector('#batch-tabs [data-tab=\"retention\"]').click();")
+                rt_txt = cdp.eval_js("document.getElementById('batch-panel-body').textContent")
+                exp_g1 = f"{rebuilt_summary['v060RetentionStudies']['q43']['dualGatesAt5000']['gate1_origMeanGainVsE']['mean']*100:+.2f}"
+                assert exp_g1 in rt_txt and "SINGLE_SIDE_PROTECTED_ONLY" in rt_txt, f"[{env_label}] v0.6.0 retention tab missing {exp_g1}"
             assert len(cdp.console_errors) == 0 and len(cdp.exceptions) == 0, f"[{env_label}] Browser errors: {cdp.console_errors} {cdp.exceptions}"
 
         print(
@@ -475,7 +548,35 @@ def run_negative_detection_tests(ver_name: str) -> None:
             caught4 = True
         assert caught4, "Negative 4 FAILED: wrong-mode exit-0 output was not detected!"
 
-        print(f"[RESTORE:negatives] PASS — all 4 negative-detection checks caught (missing file, altered web number, 1-digit input tamper, wrong-mode exit-0)")
+        # Negative 5: Alter 1 single number inside a CSV (reports/forgetting_pairs.csv) -> MUST FAIL (both bundled and legacy paths!)
+        neg5 = tmp_dir / "neg5"
+        shutil.copytree(base_ok, neg5)
+        fg_csv_p = neg5 / "reports/forgetting_pairs.csv"
+        if not fg_csv_p.exists() or fg_csv_p.read_text(encoding="utf-8").strip() == "placeholder":
+            # Build a realistic 20-row CSV with one tampered diff_5000 value (+0.10 higher)
+            n_p = exp_obj["forgetting"]["nPairs"]
+            m_d = float(exp_obj["forgetting"]["primaryDiff5000"]["mean"])
+            lines_csv = ["pairIndex,diff_5000"] + [f"{i},{m_d + (0.20 if i == 0 else 0.0):.6f}" for i in range(n_p)]
+            fg_csv_p.write_text("\n".join(lines_csv) + "\n", encoding="utf-8")
+        else:
+            c_txt = fg_csv_p.read_text(encoding="utf-8")
+            c_lines = c_txt.splitlines()
+            cols = c_lines[1].split(",")
+            cols[-1] = "0.123456"
+            c_lines[1] = ",".join(cols)
+            fg_csv_p.write_text("\n".join(c_lines) + "\n", encoding="utf-8")
+        caught5 = False
+        try:
+            verify_rebuilt_outputs_against_bundle(
+                neg5, ref_ok,
+                ["reports/summary.json", "data/experiment_data.js", "reports/forgetting_pairs.csv"],
+                "neg5", allow_cross_eol_raw_sha=True,
+            )
+        except AssertionError as exc5:
+            caught5 = "forgetting_pairs.csv" in str(exc5)
+        assert caught5, "Negative 5 FAILED: 1-number CSV tamper was not detected!"
+
+        print(f"[RESTORE:negatives] PASS — all 5 negative-detection checks caught (missing file, altered web number, 1-digit input tamper, wrong-mode exit-0, 1-number CSV tamper)")
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 

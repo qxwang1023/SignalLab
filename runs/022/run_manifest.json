@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "signallab.run.v2",
+  "createdAt": "2026-12-24T17:07:16+08:00",
+  "mode": "retention_study",
+  "engine": "python",
+  "algoVersion": "py-ref-v1",
+  "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+  "provenance": {
+    "engine": "python",
+    "algoVersion": "py-ref-v1",
+    "coreFile": "scripts/signallab_py.py",
+    "coreSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "coreKernelLfSha256": "b32464e62db73ed4b5fc05bd4963bd27f2c1fc1a34ad282f0ad1b41e3704facc",
+    "pythonVersion": "3.14.6",
+    "platform": "Windows",
+    "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+    "runnerFile": "experiment.py",
+    "runnerLfSha256": "8f02009ef37a69fde04080fa8de32899a6e2f706574b6d9b4aa53068a29a9afb"
+  },
+  "planHash": "a4a31b5d2b84523fcf63a93c0099f05436315572d68ba58271d292092dbe5ee5",
+  "expectedRecordCount": 20,
+  "effectiveSpec": {
+    "methodName": "ext_x3b_locked_uls_k4_v1",
+    "protocolVersion": "v0.6.0-x3b-k4",
+    "K": 4,
+    "numSeedPairs": 20,
+    "baseSeedA": 33001,
+    "baseSeedB": 34001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000,
+      10000,
+      15000
+    ],
+    "decayFactor": 0.96,
+    "decayUntilEpisodes": 2000,
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "UL_S"
+    ],
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "rngTagPrefix": "x3b-k4",
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  }
+}

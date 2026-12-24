@@ -23,12 +23,49 @@ import signallab_py as slp
 
 RUN_MANIFEST_SCHEMA = "signallab.run.v2"
 CONSISTENCY_TOL = 1e-9
-ALLOWED_MODES = ("smoke", "ablation", "main", "population", "noise", "forgetting", "forgetting_factorial", "forgetting_mechanisms")
+ALLOWED_MODES = (
+    "smoke",
+    "ablation",
+    "main",
+    "population",
+    "noise",
+    "forgetting",
+    "forgetting_factorial",
+    "forgetting_mechanisms",
+    "retention_study",
+)
 ALLOWED_DIRECTIONS = ("AB", "BA")
 FACTORIAL_CONDITIONS = ("swapped_standard", "swapped_decay", "scratch_standard", "scratch_decay")
 MECHANISM_ALL_ARMS = ("A", "B", "C", "D", "E", "F", "G", "G2")
 MECHANISM_SWAPPED_ARMS = ("A", "B", "E")
 MECHANISM_SCRATCH_ARMS = ("C", "D", "F", "G", "G2")
+
+RETENTION_ALL_ARMS = ("A", "B", "C", "E", "P10", "P20", "P35", "P50", "P70", "SH_S", "SH_R", "UL_S", "UL_R")
+RETENTION_NEW_CANDIDATE_ARMS = ("P10", "P20", "P35", "P50", "P70", "SH_S", "SH_R", "UL_S", "UL_R")
+RETENTION_SWAPPED_ARMS = ("A", "B", "E", "P10", "P20", "P35", "P50", "P70", "SH_S", "SH_R", "UL_S", "UL_R")
+RETENTION_SCRATCH_ARMS = ("C",)
+
+
+def get_retention_arm_spec(arm: str, decay_factor: float, decay_until: int, batch_size: int) -> Dict[str, Any]:
+    one_shot = decay_factor ** (decay_until // batch_size)
+    table: Dict[str, Dict[str, Any]] = {
+        "A":    {"init": "swapped", "alphaS": 1.0,      "alphaR": 1.0,      "contDecay": False, "updS": True,  "updR": True},
+        "B":    {"init": "swapped", "alphaS": 1.0,      "alphaR": 1.0,      "contDecay": True,  "updS": True,  "updR": True},
+        "C":    {"init": "scratch", "alphaS": 1.0,      "alphaR": 1.0,      "contDecay": False, "updS": True,  "updR": True},
+        "E":    {"init": "swapped", "alphaS": one_shot, "alphaR": one_shot, "contDecay": False, "updS": True,  "updR": True},
+        "P10":  {"init": "swapped", "alphaS": 0.10,     "alphaR": 0.10,     "contDecay": False, "updS": True,  "updR": True},
+        "P20":  {"init": "swapped", "alphaS": 0.20,     "alphaR": 0.20,     "contDecay": False, "updS": True,  "updR": True},
+        "P35":  {"init": "swapped", "alphaS": 0.35,     "alphaR": 0.35,     "contDecay": False, "updS": True,  "updR": True},
+        "P50":  {"init": "swapped", "alphaS": 0.50,     "alphaR": 0.50,     "contDecay": False, "updS": True,  "updR": True},
+        "P70":  {"init": "swapped", "alphaS": 0.70,     "alphaR": 0.70,     "contDecay": False, "updS": True,  "updR": True},
+        "SH_S": {"init": "swapped", "alphaS": one_shot, "alphaR": 1.0,      "contDecay": False, "updS": True,  "updR": True},
+        "SH_R": {"init": "swapped", "alphaS": 1.0,      "alphaR": one_shot, "contDecay": False, "updS": True,  "updR": True},
+        "UL_S": {"init": "swapped", "alphaS": one_shot, "alphaR": 1.0,      "contDecay": False, "updS": True,  "updR": False},
+        "UL_R": {"init": "swapped", "alphaS": 1.0,      "alphaR": one_shot, "contDecay": False, "updS": False, "updR": True},
+    }
+    if arm not in table:
+        raise RunValidationError(f"Unknown retention_study arm {arm!r}; allowed {RETENTION_ALL_ARMS}")
+    return table[arm]
 
 
 class RunValidationError(ValueError):
@@ -71,12 +108,75 @@ def mode_to_experiment_type(mode: str) -> str:
         return "forgetting_factorial"
     if mode == "forgetting_mechanisms":
         return "forgetting_mechanisms"
+    if mode == "retention_study":
+        return "retention_study"
     raise RunValidationError(f"Unsupported mode: {mode!r}")
+
+
+VOLATILE_RESULT_KEYS = frozenset({"elapsedSeconds", "createdAt", "updatedAt", "startedAt", "finishedAt"})
+
+
+def _strip_volatile_keys(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {k: _strip_volatile_keys(v) for k, v in obj.items() if k not in VOLATILE_RESULT_KEYS}
+    if isinstance(obj, list):
+        return [_strip_volatile_keys(x) for x in obj]
+    return obj
+
+
+def canonical_results_content_sha256(data: Dict[str, Any]) -> str:
+    """Timing- and line-ending-invariant canonical SHA-256 of results.json content (strips only elapsedSeconds/timestamps)."""
+    return canonical_hash(_strip_volatile_keys(data))
+
+
+def _require_int(val: Any, label: str, *, min_val: Optional[int] = None, max_val: Optional[int] = None) -> int:
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise RunValidationError(
+            f"{label} must be an exact integer (no bool/float/str), got {val!r} ({type(val).__name__})"
+        )
+    if min_val is not None and val < min_val:
+        raise RunValidationError(f"{label}={val} must be >= {min_val}")
+    if max_val is not None and val > max_val:
+        raise RunValidationError(f"{label}={val} must be <= {max_val}")
+    return val
+
+
+def _require_finite_num(val: Any, label: str, *, min_val: Optional[float] = None, max_val: Optional[float] = None) -> float:
+    if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(float(val)):
+        raise RunValidationError(
+            f"{label} must be a finite real number (no bool/str/NaN), got {val!r} ({type(val).__name__})"
+        )
+    f = float(val)
+    if min_val is not None and f < min_val:
+        raise RunValidationError(f"{label}={f} must be >= {min_val}")
+    if max_val is not None and f > max_val:
+        raise RunValidationError(f"{label}={f} must be <= {max_val}")
+    return f
 
 
 def normalize_trainer_spec(raw: Dict[str, Any], algo_version: str) -> Dict[str, Any]:
     if not isinstance(raw, dict):
         raise RunValidationError(f"trainer spec must be a JSON object; got {type(raw).__name__}")
+    for int_k, lo in (
+        ("K", 1),
+        ("batchSize", 1),
+        ("baselineWindow", 1),
+        ("entropyDecayEpisodes", 0),
+        ("marginalEntropyDecayEpisodes", 0),
+    ):
+        if int_k in raw and raw[int_k] is not None:
+            _require_int(raw[int_k], f"trainer.{int_k}", min_val=lo)
+    for flt_k, lo, hi in (
+        ("lr", 0.0, None),
+        ("entropyStart", 0.0, None),
+        ("entropyEnd", 0.0, None),
+        ("marginalEntropyStart", 0.0, None),
+        ("marginalEntropyEnd", 0.0, None),
+        ("noiseP", 0.0, 1.0),
+        ("initScale", 0.0, None),
+    ):
+        if flt_k in raw and raw[flt_k] is not None:
+            _require_finite_num(raw[flt_k], f"trainer.{flt_k}", min_val=lo, max_val=hi)
     merged = slp.merge_config({**raw, "K": raw.get("K", 8), "algoVersion": algo_version})
     out = dict(merged)
     out.pop("K", None)
@@ -158,15 +258,15 @@ def validate_batch_divisibility(
         )
 
 
-def validate_checkpoints_list(cps: Sequence[int], target_ep: int, label: str, allow_empty: bool = False) -> List[int]:
-    arr = [int(x) for x in cps]
+def validate_checkpoints_list(cps: Sequence[Any], target_ep: int, label: str, allow_empty: bool = False) -> List[int]:
+    if not isinstance(cps, (list, tuple)):
+        raise RunValidationError(f"{label} must be a list of integers; got {type(cps).__name__}")
+    arr = [_require_int(x, f"{label}[{i}]", min_val=0, max_val=target_ep) for i, x in enumerate(cps)]
     if not arr:
         if allow_empty:
             return []
         raise RunValidationError(f"{label} must not be empty.")
     for i, v in enumerate(arr):
-        if v < 0 or v > target_ep:
-            raise RunValidationError(f"{label}[{i}]={v} out of range [0, {target_ep}].")
         if i > 0 and v <= arr[i - 1]:
             raise RunValidationError(f"{label} must be strictly ascending: {arr}")
     return arr
@@ -196,23 +296,26 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
         raise RunValidationError(f"Unsupported algoVersion: {algo_version!r}")
 
     if mode in ("smoke", "main"):
-        k_list = [int(k) for k in cfg_doc["KList"]]
+        if not isinstance(cfg_doc.get("KList"), list) or not cfg_doc["KList"]:
+            raise RunValidationError("KList must be a non-empty list of integers")
+        k_list = [_require_int(k, f"KList[{i}]") for i, k in enumerate(cfg_doc["KList"])]
         for k in k_list:
             if k not in (2, 4, 8):
                 raise RunValidationError(f"Unsupported K={k} in KList")
         if len(set(k_list)) != len(k_list):
             raise RunValidationError(f"Duplicate K values in KList: {k_list}")
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        if n_pairs <= 0:
-            raise RunValidationError(f"numSeedPairs must be > 0; got {n_pairs}")
-        seed_step = int(cfg_doc.get("seedStep", 10))
+        n_pairs = _require_int(cfg_doc["numSeedPairs"], "numSeedPairs", min_val=1)
+        seed_step = _require_int(cfg_doc.get("seedStep", 10), "seedStep")
         if n_pairs > 1 and seed_step == 0:
             raise RunValidationError(
                 f"Invalid seedStep=0 with numSeedPairs={n_pairs}: would duplicate identical seed pairs "
                 f"within the same condition and inflate independent sample count n."
             )
-        ep_team = int(cfg_doc["episodesPerTeam"])
-        ra_ep = int(cfg_doc.get("readaptEpisodes", 0))
+        ep_team = _require_int(cfg_doc["episodesPerTeam"], "episodesPerTeam", min_val=0)
+        ra_ep = _require_int(cfg_doc.get("readaptEpisodes", 0), "readaptEpisodes", min_val=0)
+        base_a = _require_int(cfg_doc.get("baseSeedA", 1001), "baseSeedA")
+        base_b = _require_int(cfg_doc.get("baseSeedB", 2001), "baseSeedB")
+        mc_eval = _require_int(cfg_doc.get("mcEvalEpisodes", 2000), "mcEvalEpisodes", min_val=1)
         train_cps = validate_checkpoints_list(cfg_doc.get("trainCheckpoints", []), ep_team, "trainCheckpoints", allow_empty=True)
         ra_cps = validate_checkpoints_list(cfg_doc.get("readaptCheckpoints", []), ra_ep, "readaptCheckpoints", allow_empty=(ra_ep == 0))
         norm_trainer = normalize_trainer_spec(cfg_doc["trainer"], algo_version)
@@ -226,28 +329,31 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
             "methodName": str(cfg_doc["methodName"]),
             "KList": k_list,
             "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc.get("baseSeedA", 1001)),
-            "baseSeedB": int(cfg_doc.get("baseSeedB", 2001)),
+            "baseSeedA": base_a,
+            "baseSeedB": base_b,
             "seedStep": seed_step,
             "episodesPerTeam": ep_team,
             "trainCheckpoints": train_cps,
             "readaptEpisodes": ra_ep,
             "readaptCheckpoints": ra_cps,
-            "mcEvalEpisodes": int(cfg_doc.get("mcEvalEpisodes", 2000)),
+            "mcEvalEpisodes": mc_eval,
             "trainer": norm_trainer,
         }
         expected_count = len(k_list) * n_pairs
     elif mode == "ablation":
-        k_list = [int(k) for k in cfg_doc["KList"]]
+        if not isinstance(cfg_doc.get("KList"), list) or not cfg_doc["KList"]:
+            raise RunValidationError("KList must be a non-empty list of integers")
+        k_list = [_require_int(k, f"KList[{i}]") for i, k in enumerate(cfg_doc["KList"])]
         if len(set(k_list)) != len(k_list):
             raise RunValidationError(f"Duplicate K values in KList: {k_list}")
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        if n_pairs <= 0:
-            raise RunValidationError(f"numSeedPairs must be > 0; got {n_pairs}")
-        seed_step = int(cfg_doc.get("seedStep", 10))
+        n_pairs = _require_int(cfg_doc["numSeedPairs"], "numSeedPairs", min_val=1)
+        seed_step = _require_int(cfg_doc.get("seedStep", 10), "seedStep")
         if n_pairs > 1 and seed_step == 0:
             raise RunValidationError(f"Invalid seedStep=0 with numSeedPairs={n_pairs}: duplicate seeds within condition.")
-        ep_team = int(cfg_doc["episodesPerTeam"])
+        ep_team = _require_int(cfg_doc["episodesPerTeam"], "episodesPerTeam", min_val=0)
+        base_a = _require_int(cfg_doc.get("baseSeedA", 3001), "baseSeedA")
+        base_b = _require_int(cfg_doc.get("baseSeedB", 4001), "baseSeedB")
+        mc_eval = _require_int(cfg_doc.get("mcEvalEpisodes", 1000), "mcEvalEpisodes", min_val=1)
         train_cps = validate_checkpoints_list(cfg_doc.get("trainCheckpoints", []), ep_team, "trainCheckpoints", allow_empty=True)
         variants = [
             {
@@ -269,26 +375,28 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
         effective_spec = {
             "KList": k_list,
             "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc.get("baseSeedA", 3001)),
-            "baseSeedB": int(cfg_doc.get("baseSeedB", 4001)),
+            "baseSeedA": base_a,
+            "baseSeedB": base_b,
             "seedStep": seed_step,
             "episodesPerTeam": ep_team,
             "trainCheckpoints": train_cps,
-            "mcEvalEpisodes": int(cfg_doc.get("mcEvalEpisodes", 1000)),
+            "mcEvalEpisodes": mc_eval,
             "variants": variants,
         }
         expected_count = len(variants) * len(k_list) * n_pairs
     elif mode == "population":
-        k_list = [int(k) for k in cfg_doc["KList"]]
+        if not isinstance(cfg_doc.get("KList"), list) or not cfg_doc["KList"]:
+            raise RunValidationError("KList must be a non-empty list of integers")
+        k_list = [_require_int(k, f"KList[{i}]") for i, k in enumerate(cfg_doc["KList"])]
         modes = [str(m) for m in cfg_doc.get("modes", ["fixed", "rotating"])]
         if len(set(modes)) != len(modes):
             raise RunValidationError(f"Duplicate population modes: {modes}")
-        n_groups = int(cfg_doc["numGroups"])
-        if n_groups <= 0:
-            raise RunValidationError(f"numGroups must be > 0; got {n_groups}")
+        n_groups = _require_int(cfg_doc["numGroups"], "numGroups", min_val=1)
         norm_trainer = normalize_trainer_spec(cfg_doc["trainer"], algo_version)
-        ep_agent = int(cfg_doc["episodesPerAgent"])
-        deg_cfg = int(cfg_doc.get("degree", 2))
+        ep_agent = _require_int(cfg_doc["episodesPerAgent"], "episodesPerAgent", min_val=0)
+        deg_cfg = _require_int(cfg_doc.get("degree", 2), "degree", min_val=1)
+        n_val = _require_int(cfg_doc.get("N", 3), "N", min_val=1)
+        base_seed = _require_int(cfg_doc.get("baseSeed", 5001), "baseSeed")
         bsz = int(norm_trainer["batchSize"])
         for pm in modes:
             step_ep = (deg_cfg if pm == "rotating" else 1) * bsz
@@ -301,24 +409,26 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
             "methodName": str(cfg_doc.get("methodName", "population")),
             "KList": k_list,
             "modes": modes,
-            "N": int(cfg_doc.get("N", 3)),
+            "N": n_val,
             "degree": deg_cfg,
             "episodesPerAgent": ep_agent,
             "numGroups": n_groups,
-            "baseSeed": int(cfg_doc.get("baseSeed", 5001)),
+            "baseSeed": base_seed,
             "trainer": norm_trainer,
         }
         expected_count = len(k_list) * len(modes) * n_groups
     elif mode == "noise":
-        k_list = [int(k) for k in cfg_doc["KList"]]
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        if n_pairs <= 0:
-            raise RunValidationError(f"numSeedPairs must be > 0; got {n_pairs}")
-        seed_step = int(cfg_doc.get("seedStep", 10))
+        if not isinstance(cfg_doc.get("KList"), list) or not cfg_doc["KList"]:
+            raise RunValidationError("KList must be a non-empty list of integers")
+        k_list = [_require_int(k, f"KList[{i}]") for i, k in enumerate(cfg_doc["KList"])]
+        n_pairs = _require_int(cfg_doc["numSeedPairs"], "numSeedPairs", min_val=1)
+        seed_step = _require_int(cfg_doc.get("seedStep", 10), "seedStep")
         if n_pairs > 1 and seed_step == 0:
             raise RunValidationError(f"Invalid seedStep=0 with numSeedPairs={n_pairs}: duplicate seeds within condition.")
         norm_trainer = normalize_trainer_spec(cfg_doc["trainer"], algo_version)
-        ep_team = int(cfg_doc["episodesPerTeam"])
+        ep_team = _require_int(cfg_doc["episodesPerTeam"], "episodesPerTeam", min_val=0)
+        base_a = _require_int(cfg_doc.get("baseSeedA", 7001), "baseSeedA")
+        base_b = _require_int(cfg_doc.get("baseSeedB", 8001), "baseSeedB")
         validate_batch_divisibility(
             int(norm_trainer["batchSize"]),
             label_prefix="mode=noise",
@@ -327,25 +437,29 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
         effective_spec = {
             "methodName": str(cfg_doc.get("methodName", "noise")),
             "KList": k_list,
-            "noiseLevels": [float(x) for x in cfg_doc["noiseLevels"]],
+            "noiseLevels": [_require_finite_num(x, f"noiseLevels[{i}]", min_val=0.0, max_val=1.0) for i, x in enumerate(cfg_doc["noiseLevels"])],
             "episodesPerTeam": ep_team,
             "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc.get("baseSeedA", 7001)),
-            "baseSeedB": int(cfg_doc.get("baseSeedB", 8001)),
+            "baseSeedA": base_a,
+            "baseSeedB": base_b,
             "seedStep": seed_step,
             "trainer": norm_trainer,
         }
         expected_count = len(k_list) * n_pairs
     elif mode in ("forgetting", "forgetting_factorial"):
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        if n_pairs <= 0:
-            raise RunValidationError(f"numSeedPairs must be > 0; got {n_pairs}")
-        seed_step = int(cfg_doc.get("seedStep", 10))
+        n_pairs = _require_int(cfg_doc["numSeedPairs"], "numSeedPairs", min_val=1)
+        seed_step = _require_int(cfg_doc.get("seedStep", 10), "seedStep")
         if n_pairs > 1 and seed_step == 0:
             raise RunValidationError(f"Invalid seedStep=0 with numSeedPairs={n_pairs}: duplicate seeds within condition.")
-        pre_ep = int(cfg_doc["pretrainEpisodes"])
-        ra_ep = int(cfg_doc["readaptEpisodes"])
-        dec_until = int(cfg_doc["decayUntilEpisodes"])
+        K_val = _require_int(cfg_doc.get("K", 8), "K")
+        if K_val not in (2, 4, 8):
+            raise RunValidationError(f"Unsupported K={K_val}")
+        base_a = _require_int(cfg_doc["baseSeedA"], "baseSeedA")
+        base_b = _require_int(cfg_doc["baseSeedB"], "baseSeedB")
+        pre_ep = _require_int(cfg_doc["pretrainEpisodes"], "pretrainEpisodes", min_val=0)
+        ra_ep = _require_int(cfg_doc["readaptEpisodes"], "readaptEpisodes", min_val=0)
+        dec_until = _require_int(cfg_doc["decayUntilEpisodes"], "decayUntilEpisodes", min_val=0)
+        dec_factor = _require_finite_num(cfg_doc["decayFactor"], "decayFactor", min_val=0.0, max_val=1.0)
         cps = validate_checkpoints_list(cfg_doc["checkpoints"], ra_ep, "checkpoints", allow_empty=False)
         dirs = validate_directions_list(cfg_doc.get("directions", ["AB", "BA"]), require_both=True)
         norm_trainer = normalize_trainer_spec(cfg_doc["trainer"], algo_version)
@@ -361,34 +475,35 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
         )
         effective_spec = {
             "methodName": str(cfg_doc.get("methodName", mode)),
-            "K": int(cfg_doc.get("K", 8)),
+            "K": K_val,
             "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc["baseSeedA"]),
-            "baseSeedB": int(cfg_doc["baseSeedB"]),
+            "baseSeedA": base_a,
+            "baseSeedB": base_b,
             "seedStep": seed_step,
             "pretrainEpisodes": pre_ep,
             "readaptEpisodes": ra_ep,
             "checkpoints": cps,
-            "decayFactor": float(cfg_doc["decayFactor"]),
+            "decayFactor": dec_factor,
             "decayUntilEpisodes": dec_until,
             "directions": dirs,
             "trainer": norm_trainer,
         }
         expected_count = n_pairs
     elif mode == "forgetting_mechanisms":
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        if n_pairs <= 0:
-            raise RunValidationError(f"numSeedPairs must be > 0; got {n_pairs}")
-        seed_step = int(cfg_doc.get("seedStep", 10))
+        n_pairs = _require_int(cfg_doc["numSeedPairs"], "numSeedPairs", min_val=1)
+        seed_step = _require_int(cfg_doc.get("seedStep", 10), "seedStep")
         if n_pairs > 1 and seed_step == 0:
             raise RunValidationError(f"Invalid seedStep=0 with numSeedPairs={n_pairs}: duplicate seeds within condition.")
-        K_val = int(cfg_doc.get("K", 8))
+        K_val = _require_int(cfg_doc.get("K", 8), "K")
         if K_val not in (2, 4, 8):
             raise RunValidationError(f"Unsupported K={K_val}")
-        pre_ep = int(cfg_doc["pretrainEpisodes"])
-        ra_ep = int(cfg_doc["readaptEpisodes"])
-        dec_until = int(cfg_doc["decayUntilEpisodes"])
-        delay_ep = int(cfg_doc.get("delayEpisodes", dec_until))
+        base_a = _require_int(cfg_doc["baseSeedA"], "baseSeedA")
+        base_b = _require_int(cfg_doc["baseSeedB"], "baseSeedB")
+        pre_ep = _require_int(cfg_doc["pretrainEpisodes"], "pretrainEpisodes", min_val=0)
+        ra_ep = _require_int(cfg_doc["readaptEpisodes"], "readaptEpisodes", min_val=0)
+        dec_until = _require_int(cfg_doc["decayUntilEpisodes"], "decayUntilEpisodes", min_val=0)
+        delay_ep = _require_int(cfg_doc.get("delayEpisodes", dec_until), "delayEpisodes", min_val=0)
+        dec_factor = _require_finite_num(cfg_doc["decayFactor"], "decayFactor", min_val=0.0, max_val=1.0)
         cps = validate_checkpoints_list(cfg_doc["checkpoints"], ra_ep, "checkpoints", allow_empty=False)
         extra_c_cps = validate_checkpoints_list(cfg_doc.get("extraControlCheckpoints", []), ra_ep, "extraControlCheckpoints", allow_empty=True)
         dirs = validate_directions_list(cfg_doc.get("directions", ["AB", "BA"]), require_both=True)
@@ -399,6 +514,11 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
         if len(set(arms)) != len(arms) or any(a not in MECHANISM_ALL_ARMS for a in arms):
             raise RunValidationError(f"Invalid or duplicate arms {arms!r}; allowed {MECHANISM_ALL_ARMS}")
         norm_trainer = normalize_trainer_spec(cfg_doc["trainer"], algo_version)
+        if any(a in ("G", "G2") for a in arms) and float(norm_trainer["noiseP"]) > 0.0:
+            raise RunValidationError(
+                f"Delayed arms G/G2 assume noiseP=0.0 (3*batchSize RNG draws per delayed batch); "
+                f"refusing delayed arms {arms} with noiseP={norm_trainer['noiseP']}."
+            )
         validate_batch_divisibility(
             int(norm_trainer["batchSize"]),
             label_prefix="mode=forgetting_mechanisms",
@@ -415,19 +535,71 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
             "protocolVersion": str(cfg_doc.get("protocolVersion", "v0.5.0-q34")),
             "K": K_val,
             "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc["baseSeedA"]),
-            "baseSeedB": int(cfg_doc["baseSeedB"]),
+            "baseSeedA": base_a,
+            "baseSeedB": base_b,
             "seedStep": seed_step,
             "pretrainEpisodes": pre_ep,
             "readaptEpisodes": ra_ep,
             "checkpoints": cps,
             "extraControlCheckpoints": extra_c_cps,
-            "decayFactor": float(cfg_doc["decayFactor"]),
+            "decayFactor": dec_factor,
             "decayUntilEpisodes": dec_until,
             "delayEpisodes": delay_ep,
             "arms": arms,
             "directions": dirs,
             "rngTagPrefix": str(cfg_doc.get("rngTagPrefix", "mech")),
+            "trainer": norm_trainer,
+        }
+        expected_count = n_pairs
+    elif mode == "retention_study":
+        n_pairs = _require_int(cfg_doc["numSeedPairs"], "numSeedPairs", min_val=1)
+        seed_step = _require_int(cfg_doc.get("seedStep", 10), "seedStep")
+        if n_pairs > 1 and seed_step == 0:
+            raise RunValidationError(f"Invalid seedStep=0 with numSeedPairs={n_pairs}: duplicate seeds within condition.")
+        K_val = _require_int(cfg_doc.get("K", 8), "K")
+        if K_val not in (2, 4, 8):
+            raise RunValidationError(f"Unsupported K={K_val}")
+        base_a = _require_int(cfg_doc["baseSeedA"], "baseSeedA")
+        base_b = _require_int(cfg_doc["baseSeedB"], "baseSeedB")
+        pre_ep = _require_int(cfg_doc["pretrainEpisodes"], "pretrainEpisodes", min_val=0)
+        ra_ep = _require_int(cfg_doc["readaptEpisodes"], "readaptEpisodes", min_val=0)
+        dec_until = _require_int(cfg_doc["decayUntilEpisodes"], "decayUntilEpisodes", min_val=0)
+        dec_factor = _require_finite_num(cfg_doc["decayFactor"], "decayFactor", min_val=0.0, max_val=1.0)
+        cps = validate_checkpoints_list(cfg_doc["checkpoints"], ra_ep, "checkpoints", allow_empty=False)
+        dirs = validate_directions_list(cfg_doc.get("directions", ["AB", "BA"]), require_both=True)
+        arms_raw = cfg_doc.get("arms", list(RETENTION_ALL_ARMS))
+        if not isinstance(arms_raw, list) or len(arms_raw) == 0:
+            raise RunValidationError("retention_study requires non-empty arms list")
+        arms = [str(a) for a in arms_raw]
+        if len(set(arms)) != len(arms) or any(a not in RETENTION_ALL_ARMS for a in arms):
+            raise RunValidationError(f"Invalid or duplicate retention_study arms {arms!r}; allowed {RETENTION_ALL_ARMS}")
+        norm_trainer = normalize_trainer_spec(cfg_doc["trainer"], algo_version)
+        validate_batch_divisibility(
+            int(norm_trainer["batchSize"]),
+            label_prefix="mode=retention_study",
+            episodes_targets=[
+                ("pretrainEpisodes", pre_ep),
+                ("readaptEpisodes", ra_ep),
+                ("decayUntilEpisodes", dec_until),
+            ],
+            checkpoint_lists=[("checkpoints", cps)],
+        )
+        effective_spec = {
+            "methodName": str(cfg_doc.get("methodName", mode)),
+            "protocolVersion": str(cfg_doc.get("protocolVersion", "v0.6.0-q42")),
+            "K": K_val,
+            "numSeedPairs": n_pairs,
+            "baseSeedA": base_a,
+            "baseSeedB": base_b,
+            "seedStep": seed_step,
+            "pretrainEpisodes": pre_ep,
+            "readaptEpisodes": ra_ep,
+            "checkpoints": cps,
+            "decayFactor": dec_factor,
+            "decayUntilEpisodes": dec_until,
+            "arms": arms,
+            "directions": dirs,
+            "rngTagPrefix": str(cfg_doc.get("rngTagPrefix", "ret")),
             "trainer": norm_trainer,
         }
         expected_count = n_pairs
@@ -445,6 +617,10 @@ def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) ->
     prov = slp.get_engine_provenance(algo_version)
     core_path = Path(slp.__file__).resolve()
     prov["coreLfSha256"] = lf_sha256_file(core_path)
+    runner_path = (Path(__file__).resolve().parent.parent / "experiment.py").resolve()
+    if runner_path.exists():
+        prov["runnerFile"] = "experiment.py"
+        prov["runnerLfSha256"] = lf_sha256_file(runner_path)
     return {
         "schemaVersion": RUN_MANIFEST_SCHEMA,
         "createdAt": now_iso(),
@@ -662,6 +838,35 @@ def generate_expected_plan(manifest: Dict[str, Any]) -> Dict[str, Dict[str, Any]
                     "decayFactor": spec["decayFactor"],
                     "decayUntilEpisodes": spec["decayUntilEpisodes"],
                     "delayEpisodes": spec["delayEpisodes"],
+                    "arms": spec["arms"],
+                    "directions": spec["directions"],
+                    "rngTagPrefix": spec["rngTagPrefix"],
+                    "trainer": spec["trainer"],
+                },
+            )
+    elif mode == "retention_study":
+        K = spec["K"]
+        m_name = spec["methodName"]
+        for idx in range(spec["numSeedPairs"]):
+            sA = spec["baseSeedA"] + idx * spec["seedStep"]
+            sB = spec["baseSeedB"] + idx * spec["seedStep"]
+            key = f"retention_study|{m_name}|{algo}|{ph}|K{K}|pair{idx}|s{sA}_{sB}"
+            register(
+                key,
+                (K, m_name),
+                (sA, sB),
+                {
+                    "experiment": "retention_study",
+                    "K": K,
+                    "method": m_name,
+                    "pairIndex": idx,
+                    "seedA": sA,
+                    "seedB": sB,
+                    "pretrainEpisodes": spec["pretrainEpisodes"],
+                    "readaptEpisodes": spec["readaptEpisodes"],
+                    "checkpoints": spec["checkpoints"],
+                    "decayFactor": spec["decayFactor"],
+                    "decayUntilEpisodes": spec["decayUntilEpisodes"],
                     "arms": spec["arms"],
                     "directions": spec["directions"],
                     "rngTagPrefix": spec["rngTagPrefix"],
@@ -1129,6 +1334,146 @@ def validate_factorial_record_and_recompute(
     }
 
 
+def _advance_mulberry32_steps(raw_state: int, n_steps: int) -> int:
+    s = raw_state & 0xFFFFFFFF
+    for _ in range(n_steps):
+        s = (s + 0x6D2B79F5) & 0xFFFFFFFF
+    return s
+
+
+def _validate_mechanism_node(
+    rec_id: str,
+    pfx: str,
+    pt: Any,
+    *,
+    K_val: int,
+    noise_p: float,
+    noise_T: Optional[List[List[float]]],
+    batch_size: int,
+    baseline_window: int,
+    max_s_ent: float,
+    max_r_ent: float,
+    expected_ep: int,
+    expected_eff_ep: int,
+    expected_anneal_ep: int,
+    expected_batches: Optional[int],
+    is_cont_decay_active: bool,
+    is_swapped: bool,
+    start_rto: Optional[Dict[str, float]] = None,
+    pre_cross_s0: Optional[float] = None,
+    pre_cross_r0: Optional[float] = None,
+) -> Tuple[float, Optional[Dict[str, float]]]:
+    if not isinstance(pt, dict):
+        raise RunValidationError(f"Record {rec_id}: {pfx} must be an object")
+    _check_field(rec_id, f"{pfx}.episodes", pt.get("episodes"), expected_ep)
+    _check_field(rec_id, f"{pfx}.effectiveEpisodes", pt.get("effectiveEpisodes"), expected_eff_ep)
+    _check_field(rec_id, f"{pfx}.annealEpisodes", pt.get("annealEpisodes"), expected_anneal_ep)
+    exp_bl = min(baseline_window, expected_eff_ep // batch_size)
+    _check_field(rec_id, f"{pfx}.baselineLen", pt.get("baselineLen"), exp_bl)
+    _require_int(pt.get("rngState"), f"Record {rec_id}: {pfx}.rngState", min_val=0, max_val=0xFFFFFFFF)
+
+    a_val = _check_prob(rec_id, f"{pfx}.analytical", pt.get("analytical"))
+    g_val = _check_greedy(rec_id, f"{pfx}.greedy", pt.get("greedy"), K_val, noise_p)
+    _check_entropy_nats(rec_id, f"{pfx}.senderEntropyNats", pt.get("senderEntropyNats"), max_s_ent)
+    _check_entropy_nats(rec_id, f"{pfx}.receiverEntropyNats", pt.get("receiverEntropyNats"), max_r_ent)
+    if "weightedReceiverEntropyNats" in pt:
+        _check_entropy_nats(rec_id, f"{pfx}.weightedReceiverEntropyNats", pt.get("weightedReceiverEntropyNats"), max_r_ent)
+    _check_nonneg_float(rec_id, f"{pfx}.logitL2Norm", pt.get("logitL2Norm"))
+    rew_g = _check_nonneg_float(rec_id, f"{pfx}.rewardGradNorm", pt.get("rewardGradNorm"))
+    ent_g = _check_nonneg_float(rec_id, f"{pfx}.entropyGradNorm", pt.get("entropyGradNorm"))
+    dec_d = _check_nonneg_float(rec_id, f"{pfx}.decayDeltaNorm", pt.get("decayDeltaNorm"))
+    step_n = _check_nonneg_float(rec_id, f"{pfx}.policyStepNorm", pt.get("policyStepNorm"))
+
+    # Per-element symbolUsage bounds [0, 1], sum == 1, activeSymbols consistency, effectiveSymbols bounds
+    usage = pt.get("symbolUsage")
+    if not isinstance(usage, list) or len(usage) != K_val:
+        raise RunValidationError(f"Record {rec_id}: {pfx}.symbolUsage must be list of len {K_val}")
+    u_floats = [_check_prob(rec_id, f"{pfx}.symbolUsage[{ui}]", u) for ui, u in enumerate(usage)]
+    if abs(sum(u_floats) - 1.0) > 1e-4:
+        raise RunValidationError(f"Record {rec_id}: {pfx}.symbolUsage sum={sum(u_floats):.6f} != 1.0")
+    act_s = _require_int(pt.get("activeSymbols"), f"Record {rec_id}: {pfx}.activeSymbols", min_val=0, max_val=K_val)
+    lo_act = sum(1 for u in u_floats if u > 0.02 + 1e-6)
+    hi_act = sum(1 for u in u_floats if u >= 0.02 - 1e-6)
+    if not (lo_act <= act_s <= hi_act):
+        raise RunValidationError(
+            f"Record {rec_id}: {pfx}.activeSymbols={act_s} inconsistent with symbolUsage >0.02 count range [{lo_act}, {hi_act}]"
+        )
+    if "effectiveSymbols" in pt:
+        eff_s = _require_finite_num(pt.get("effectiveSymbols"), f"Record {rec_id}: {pfx}.effectiveSymbols", min_val=1.0 - 1e-4, max_val=float(K_val) + 1e-4)
+        exp_eff_s = math.exp(-sum(u * math.log(u) for u in u_floats if u > 0.0))
+        if abs(eff_s - exp_eff_s) > 1e-3:
+            raise RunValidationError(
+                f"Record {rec_id}: {pfx}.effectiveSymbols={eff_s} inconsistent with symbolUsage ({exp_eff_s:.6f})"
+            )
+
+    # greedySenderMap / greedyReceiverMap range & exact recomputed greedy consistency!
+    gs = pt.get("greedySenderMap")
+    gr = pt.get("greedyReceiverMap")
+    if not isinstance(gs, list) or len(gs) != slp.NUM_OBJECTS:
+        raise RunValidationError(f"Record {rec_id}: {pfx}.greedySenderMap must be list of len {slp.NUM_OBJECTS}")
+    if not isinstance(gr, list) or len(gr) != K_val:
+        raise RunValidationError(f"Record {rec_id}: {pfx}.greedyReceiverMap must be list of len {K_val}")
+    gs_int = [_require_int(v, f"Record {rec_id}: {pfx}.greedySenderMap[{ti}]", min_val=0, max_val=K_val - 1) for ti, v in enumerate(gs)]
+    gr_int = [_require_int(v, f"Record {rec_id}: {pfx}.greedyReceiverMap[{mi}]", min_val=0, max_val=slp.NUM_OBJECTS - 1) for mi, v in enumerate(gr)]
+    if noise_T is None:
+        recomp_g = sum(1 for t in range(slp.NUM_OBJECTS) if gr_int[gs_int[t]] == t) / float(slp.NUM_OBJECTS)
+    else:
+        recomp_g = sum(
+            noise_T[gs_int[t]][m2]
+            for t in range(slp.NUM_OBJECTS)
+            for m2 in range(K_val)
+            if gr_int[m2] == t
+        ) / float(slp.NUM_OBJECTS)
+    _assert_close(rec_id, f"{pfx}.greedy(recomputed_from_maps)", g_val, recomp_g, tol=1e-6)
+
+    if expected_batches is not None:
+        _check_field(rec_id, f"{pfx}.batchesInInterval", pt.get("batchesInInterval"), expected_batches)
+        if expected_batches == 0:
+            for zn, zv in (("rewardGradNorm", rew_g), ("entropyGradNorm", ent_g), ("decayDeltaNorm", dec_d), ("policyStepNorm", step_n)):
+                if zv != 0.0:
+                    raise RunValidationError(f"Record {rec_id}: {pfx}.{zn} must be 0.0 when batchesInInterval=0")
+        else:
+            if not is_cont_decay_active and dec_d != 0.0:
+                raise RunValidationError(f"Record {rec_id}: {pfx}.decayDeltaNorm must be 0.0 when continuous decay inactive")
+            if is_cont_decay_active and dec_d <= 0.0:
+                raise RunValidationError(f"Record {rec_id}: {pfx}.decayDeltaNorm must be > 0 when continuous decay active")
+    else:
+        _require_int(pt.get("batchesInInterval"), f"Record {rec_id}: {pfx}.batchesInInterval", min_val=0)
+
+    ret_out: Optional[Dict[str, float]] = None
+    if is_swapped:
+        ret = pt.get("returnToOriginal")
+        if not isinstance(ret, dict):
+            raise RunValidationError(f"Record {rec_id}: {pfx} missing required returnToOriginal")
+        sb = _check_prob(rec_id, f"{pfx}.returnToOriginal.senderBack", ret.get("senderBack"))
+        rb = _check_prob(rec_id, f"{pfx}.returnToOriginal.receiverBack", ret.get("receiverBack"))
+        mr = _check_prob(rec_id, f"{pfx}.returnToOriginal.meanRetention", ret.get("meanRetention"))
+        _assert_close(rec_id, f"{pfx}.returnToOriginal.meanRetention", mr, 0.5 * (sb + rb), tol=1e-6)
+        s_loss = _require_finite_num(ret.get("senderLoss"), f"Record {rec_id}: {pfx}.returnToOriginal.senderLoss", min_val=-1.0 - 1e-5, max_val=1.0 + 1e-5)
+        r_loss = _require_finite_num(ret.get("receiverLoss"), f"Record {rec_id}: {pfx}.returnToOriginal.receiverLoss", min_val=-1.0 - 1e-5, max_val=1.0 + 1e-5)
+        l_start = _require_finite_num(ret.get("lossFromStart"), f"Record {rec_id}: {pfx}.returnToOriginal.lossFromStart", min_val=-1.0 - 1e-5, max_val=1.0 + 1e-5)
+        if pre_cross_s0 is not None and pre_cross_r0 is not None:
+            _assert_close(rec_id, f"{pfx}.returnToOriginal.senderBack(ep=0)", sb, pre_cross_s0, tol=1e-6)
+            _assert_close(rec_id, f"{pfx}.returnToOriginal.receiverBack(ep=0)", rb, pre_cross_r0, tol=1e-6)
+        ref_s0 = start_rto["senderBack"] if start_rto is not None else sb
+        ref_r0 = start_rto["receiverBack"] if start_rto is not None else rb
+        ref_m0 = start_rto["meanRetention"] if start_rto is not None else mr
+        # Signed loss = start - current (negative loss is genuinely allowed when retention improves over start!)
+        _assert_close(rec_id, f"{pfx}.returnToOriginal.senderLoss", s_loss, ref_s0 - sb, tol=2e-6)
+        _assert_close(rec_id, f"{pfx}.returnToOriginal.receiverLoss", r_loss, ref_r0 - rb, tol=2e-6)
+        _assert_close(rec_id, f"{pfx}.returnToOriginal.lossFromStart", l_start, ref_m0 - mr, tol=2e-6)
+        ret_out = {
+            "senderBack": sb,
+            "receiverBack": rb,
+            "meanRetention": mr,
+            "senderLoss": s_loss,
+            "receiverLoss": r_loss,
+            "lossFromStart": l_start,
+        }
+
+    return a_val, ret_out
+
+
 def validate_mechanisms_record_and_recompute(
     rec_id: str,
     rec: Dict[str, Any],
@@ -1142,16 +1487,20 @@ def validate_mechanisms_record_and_recompute(
 ) -> Dict[str, Any]:
     """
     Validate a Q34 forgetting_mechanisms record node-by-node across all directions x arms x checkpoints:
-    - Bounds on analytical/greedy/entropy/norms/symbolUsage/activeSymbols/batchesInInterval
+    - Full per-node bounds & exact structural/math consistency on analytical, greedy vs greedySender/ReceiverMap,
+      symbolUsage elements & activeSymbols & effectiveSymbols, baselineLen, annealEpisodes, effectiveEpisodes,
+      rngState uint32 & cross-arm alignment (& exact Mulberry32 advancement check), entropy/norms/batchesInInterval.
     - Provenance: dirSeed, sharedRngTag, recomputed sharedInitialRngState, scratchInitSeed,
-      64-hex fingerprints, exact recomputed scratchInitFingerprint, ep=0 same-origin clone equality
-    - Post-shrink pre-learning snapshots for E/F, returnToOriginal bounds & ep=0 baseline consistency for A/B/E
+      64-hex fingerprints, exact recomputed scratchInitFingerprint, ep=0 same-origin clone equality.
+    - Post-shrink pre-learning snapshots for E/F (incl. required E.returnToOriginal & exact oneShotMultiplier),
+      signed returnToOriginal loss consistency (without clamping genuine negative losses) for A/B/E,
+      and full node checks on C.extraCheckpoints.
     - Recompute all per-direction & pair-averaged arm trajectories, diffs, and retention from raw AB/BA.
     """
     cps = rec.get("checkpoints")
     if not isinstance(cps, list) or len(cps) == 0:
         raise RunValidationError(f"Record {rec_id}: missing checkpoints")
-    cps_int = validate_checkpoints_list(cps, int(rec.get("readaptEpisodes", cps[-1])), f"Record {rec_id}.checkpoints")
+    cps_int = validate_checkpoints_list(cps, _require_int(rec.get("readaptEpisodes", cps[-1]), f"Record {rec_id}.readaptEpisodes", min_val=0), f"Record {rec_id}.checkpoints")
     if expected_cps is not None and cps_int != expected_cps:
         raise RunValidationError(f"Record {rec_id}: checkpoints expected {expected_cps}, got {cps_int}")
 
@@ -1167,15 +1516,21 @@ def validate_mechanisms_record_and_recompute(
     if rec.get("arms") != arms:
         raise RunValidationError(f"Record {rec_id}: field 'arms' expected {arms}, got {rec.get('arms')!r}")
 
-    K_val = int(rec.get("K", 8))
+    K_val = _require_int(rec.get("K", 8), f"Record {rec_id}.K")
     eff_trainer = trainer_spec if trainer_spec is not None else (rec.get("config") or {})
     t_cfg = slp.merge_config({**eff_trainer, "K": K_val, "algoVersion": rec.get("algoVersion", slp.DEFAULT_ALGO_VERSION)})
     batch_size = int(t_cfg["batchSize"])
+    baseline_window = int(t_cfg["baselineWindow"])
     noise_p = float(t_cfg["noiseP"])
+    noise_T = slp.build_noise_matrix(K_val, noise_p) if noise_p > 0.0 else None
+    if any(a in ("G", "G2") for a in arms) and noise_p > 0.0:
+        raise RunValidationError(f"Record {rec_id}: delayed arms G/G2 not permitted when noiseP={noise_p} > 0")
     max_s_ent = math.log(K_val)
     max_r_ent = math.log(slp.NUM_OBJECTS)
-    decay_until = int(rec.get("decayUntilEpisodes", 2000))
-    delay_ep = int(rec.get("delayEpisodes", 2000))
+    decay_factor = float(rec.get("decayFactor", 0.96))
+    decay_until = _require_int(rec.get("decayUntilEpisodes", 2000), f"Record {rec_id}.decayUntilEpisodes", min_val=0)
+    delay_ep = _require_int(rec.get("delayEpisodes", 2000), f"Record {rec_id}.delayEpisodes", min_val=0)
+    exp_one_shot_mult = decay_factor ** (decay_until // batch_size)
     tag_pfx = expected_tag_prefix if expected_tag_prefix is not None else str(rec.get("rngTagPrefix", "mech"))
 
     pre_cross = rec.get("pretrainCross")
@@ -1221,6 +1576,13 @@ def validate_mechanisms_record_and_recompute(
         if not isinstance(arms_map, dict) or set(arms_map.keys()) != set(arms):
             raise RunValidationError(f"Record {rec_id}: directions.{d}.arms expected {sorted(arms)}")
 
+        # Exact mathematical Mulberry32 state check for noiseP == 0 (fast O(1) modular linear progression: state += 0x6D2B79F5 per draw!)
+        exp_rng_by_ep: Dict[int, int] = {}
+        if noise_p == 0.0:
+            for ep in set(cps_int) | set(expected_extra_c_cps or []):
+                n_draws = 3 * ep  # 3 uint32 draws per episode (target, sent, choice)
+                exp_rng_by_ep[ep] = (exp_rng_state + n_draws * 0x6D2B79F5) & 0xFFFFFFFF
+
         for arm in arms:
             arm_obj = arms_map[arm]
             if not isinstance(arm_obj, dict):
@@ -1229,85 +1591,130 @@ def validate_mechanisms_record_and_recompute(
             if not isinstance(traj, list) or len(traj) != len(cps_int):
                 raise RunValidationError(f"Record {rec_id}: directions.{d}.arms.{arm}.checkpoints length mismatch")
 
-            if arm in ("E", "F"):
-                ps = arm_obj.get("postShrinkBeforeLearning")
-                if not isinstance(ps, dict):
-                    raise RunValidationError(f"Record {rec_id}: directions.{d}.arms.{arm} missing postShrinkBeforeLearning")
-                _check_prob(rec_id, f"{d}.{arm}.postShrink.analytical", ps.get("analytical"))
-                _check_nonneg_float(rec_id, f"{d}.{arm}.postShrink.logitL2Norm", ps.get("logitL2Norm"))
-                _check_nonneg_float(rec_id, f"{d}.{arm}.postShrink.oneShotShrinkDeltaNorm", ps.get("oneShotShrinkDeltaNorm"))
-                _check_sha256_hex(rec_id, f"{d}.{arm}.postShrink.postShrinkFingerprint", ps.get("postShrinkFingerprint"))
+            is_sw = arm in MECHANISM_SWAPPED_ARMS
+            exp_s0 = float(pre_cross["AA"] if d == "AB" else pre_cross["BB"]) if is_sw else None
+            exp_r0 = float(pre_cross["BB"] if d == "AB" else pre_cross["AA"]) if is_sw else None
 
             vals = []
             ret_vals = []
+            start_rto: Optional[Dict[str, float]] = None
             for ci, ep in enumerate(cps_int):
                 pt = traj[ci]
                 pfx = f"{d}.{arm}[{ci}](ep={ep})"
-                if not isinstance(pt, dict) or pt.get("episodes") != ep:
-                    raise RunValidationError(f"Record {rec_id}: {pfx}.episodes expected {ep}")
-                a_val = _check_prob(rec_id, f"{pfx}.analytical", pt.get("analytical"))
-                _check_greedy(rec_id, f"{pfx}.greedy", pt.get("greedy"), K_val, noise_p)
-                _check_entropy_nats(rec_id, f"{pfx}.senderEntropyNats", pt.get("senderEntropyNats"), max_s_ent)
-                _check_entropy_nats(rec_id, f"{pfx}.receiverEntropyNats", pt.get("receiverEntropyNats"), max_r_ent)
-                _check_nonneg_float(rec_id, f"{pfx}.logitL2Norm", pt.get("logitL2Norm"))
-                rew_g = _check_nonneg_float(rec_id, f"{pfx}.rewardGradNorm", pt.get("rewardGradNorm"))
-                ent_g = _check_nonneg_float(rec_id, f"{pfx}.entropyGradNorm", pt.get("entropyGradNorm"))
-                dec_d = _check_nonneg_float(rec_id, f"{pfx}.decayDeltaNorm", pt.get("decayDeltaNorm"))
-                step_n = _check_nonneg_float(rec_id, f"{pfx}.policyStepNorm", pt.get("policyStepNorm"))
-
-                usage = pt.get("symbolUsage")
-                if not isinstance(usage, list) or len(usage) != K_val or abs(sum(float(x) for x in usage) - 1.0) > 1e-4:
-                    raise RunValidationError(f"Record {rec_id}: {pfx}.symbolUsage invalid (len={len(usage) if isinstance(usage, list) else None})")
-                act_s = pt.get("activeSymbols")
-                if not isinstance(act_s, int) or isinstance(act_s, bool) or act_s < 0 or act_s > K_val:
-                    raise RunValidationError(f"Record {rec_id}: {pfx}.activeSymbols invalid: {act_s!r}")
-
                 prev_ep = 0 if ci == 0 else cps_int[ci - 1]
                 if arm in ("G", "G2"):
                     exp_eff_ep = max(0, ep - delay_ep)
                     exp_prev_eff = max(0, prev_ep - delay_ep)
                     exp_batches = (exp_eff_ep - exp_prev_eff) // batch_size
-                    _check_field(rec_id, f"{pfx}.effectiveEpisodes", pt.get("effectiveEpisodes"), exp_eff_ep)
+                    exp_anneal_ep = exp_eff_ep if arm == "G" else ep
                 else:
+                    exp_eff_ep = ep
                     exp_batches = 0 if ci == 0 else (ep - prev_ep) // batch_size
-                _check_field(rec_id, f"{pfx}.batchesInInterval", pt.get("batchesInInterval"), exp_batches)
+                    exp_anneal_ep = ep
+                is_cont_decay = arm in ("B", "D") and decay_factor < 1.0
+                dec_active = is_cont_decay and (prev_ep < decay_until)
 
-                if exp_batches == 0:
-                    for zn, zv in (("rewardGradNorm", rew_g), ("entropyGradNorm", ent_g), ("decayDeltaNorm", dec_d), ("policyStepNorm", step_n)):
-                        if zv != 0.0:
-                            raise RunValidationError(f"Record {rec_id}: {pfx}.{zn} must be 0.0 when batchesInInterval=0")
-                else:
-                    is_cont_decay = arm in ("B", "D") and float(rec.get("decayFactor", 0.96)) < 1.0
-                    dec_active = is_cont_decay and (prev_ep < decay_until)
-                    if not dec_active and dec_d != 0.0:
-                        raise RunValidationError(f"Record {rec_id}: {pfx}.decayDeltaNorm must be 0.0 when continuous decay inactive")
-
-                if arm in MECHANISM_SWAPPED_ARMS:
-                    ret = pt.get("returnToOriginal")
-                    if not isinstance(ret, dict):
-                        raise RunValidationError(f"Record {rec_id}: {pfx} missing returnToOriginal")
-                    sb = _check_prob(rec_id, f"{pfx}.returnToOriginal.senderBack", ret.get("senderBack"))
-                    rb = _check_prob(rec_id, f"{pfx}.returnToOriginal.receiverBack", ret.get("receiverBack"))
-                    mr = _check_prob(rec_id, f"{pfx}.returnToOriginal.meanRetention", ret.get("meanRetention"))
-                    _assert_close(rec_id, f"{pfx}.returnToOriginal.meanRetention", mr, 0.5 * (sb + rb), tol=1e-6)
-                    if ep == 0:
-                        exp_s0 = float(pre_cross["AA"] if d == "AB" else pre_cross["BB"])
-                        exp_r0 = float(pre_cross["BB"] if d == "AB" else pre_cross["AA"])
-                        _assert_close(rec_id, f"{pfx}.returnToOriginal.senderBack(ep=0)", sb, exp_s0, tol=1e-6)
-                        _assert_close(rec_id, f"{pfx}.returnToOriginal.receiverBack(ep=0)", rb, exp_r0, tol=1e-6)
-                    ret_vals.append({"senderBack": sb, "receiverBack": rb, "meanRetention": mr, "lossFromStart": float(ret.get("lossFromStart", 0.0))})
+                a_val, ret_pt = _validate_mechanism_node(
+                    rec_id,
+                    pfx,
+                    pt,
+                    K_val=K_val,
+                    noise_p=noise_p,
+                    noise_T=noise_T,
+                    batch_size=batch_size,
+                    baseline_window=baseline_window,
+                    max_s_ent=max_s_ent,
+                    max_r_ent=max_r_ent,
+                    expected_ep=ep,
+                    expected_eff_ep=exp_eff_ep,
+                    expected_anneal_ep=exp_anneal_ep,
+                    expected_batches=exp_batches,
+                    is_cont_decay_active=dec_active,
+                    is_swapped=is_sw,
+                    start_rto=start_rto,
+                    pre_cross_s0=(exp_s0 if ep == 0 else None),
+                    pre_cross_r0=(exp_r0 if ep == 0 else None),
+                )
+                if ep == 0:
+                    _check_field(rec_id, f"{pfx}.rngState(ep=0)", pt.get("rngState"), exp_rng_state)
+                    if ret_pt is not None:
+                        start_rto = ret_pt
+                if noise_p == 0.0:
+                    _check_field(rec_id, f"{pfx}.rngState", pt.get("rngState"), exp_rng_by_ep[ep])
 
                 vals.append(a_val)
+                if ret_pt is not None:
+                    ret_vals.append(ret_pt)
+
+            if arm in ("E", "F"):
+                ps = arm_obj.get("postShrinkBeforeLearning")
+                if not isinstance(ps, dict):
+                    raise RunValidationError(f"Record {rec_id}: directions.{d}.arms.{arm} missing postShrinkBeforeLearning")
+                _validate_mechanism_node(
+                    rec_id,
+                    f"{d}.{arm}.postShrink",
+                    ps,
+                    K_val=K_val,
+                    noise_p=noise_p,
+                    noise_T=noise_T,
+                    batch_size=batch_size,
+                    baseline_window=baseline_window,
+                    max_s_ent=max_s_ent,
+                    max_r_ent=max_r_ent,
+                    expected_ep=0,
+                    expected_eff_ep=0,
+                    expected_anneal_ep=0,
+                    expected_batches=0,
+                    is_cont_decay_active=False,
+                    is_swapped=(arm == "E"),
+                    start_rto=start_rto,
+                )
+                _check_field(rec_id, f"{d}.{arm}.postShrink.rngState", ps.get("rngState"), exp_rng_state)
+                _assert_close(rec_id, f"{d}.{arm}.postShrink.oneShotMultiplier", ps.get("oneShotMultiplier"), exp_one_shot_mult, tol=1e-12)
+                _check_nonneg_float(rec_id, f"{d}.{arm}.postShrink.oneShotShrinkDeltaNorm", ps.get("oneShotShrinkDeltaNorm"))
+                _check_sha256_hex(rec_id, f"{d}.{arm}.postShrink.postShrinkFingerprint", ps.get("postShrinkFingerprint"))
+
             raw_acc[arm][d] = vals
-            if arm in MECHANISM_SWAPPED_ARMS:
+            if is_sw:
                 raw_ret[arm][d] = ret_vals
 
             # Extra control diagnostic checkpoints (e.g. ep=3000 on arm C)
             if arm == "C" and expected_extra_c_cps:
                 ex_list = arm_obj.get("extraCheckpoints")
-                if not isinstance(ex_list, list) or [x.get("episodes") for x in ex_list] != list(expected_extra_c_cps):
+                if not isinstance(ex_list, list) or [x.get("episodes") if isinstance(x, dict) else None for x in ex_list] != list(expected_extra_c_cps):
                     raise RunValidationError(f"Record {rec_id}: {d}.C.extraCheckpoints expected {expected_extra_c_cps}")
-                c_extra_vals[d] = {int(x["episodes"]): _check_prob(rec_id, f"{d}.C.extra({x['episodes']})", x.get("analytical")) for x in ex_list}
+                c_extra_vals[d] = {}
+                for x in ex_list:
+                    ex_ep = int(x["episodes"])
+                    ex_a, _ = _validate_mechanism_node(
+                        rec_id,
+                        f"{d}.C.extra({ex_ep})",
+                        x,
+                        K_val=K_val,
+                        noise_p=noise_p,
+                        noise_T=noise_T,
+                        batch_size=batch_size,
+                        baseline_window=baseline_window,
+                        max_s_ent=max_s_ent,
+                        max_r_ent=max_r_ent,
+                        expected_ep=ex_ep,
+                        expected_eff_ep=ex_ep,
+                        expected_anneal_ep=ex_ep,
+                        expected_batches=None,
+                        is_cont_decay_active=False,
+                        is_swapped=False,
+                    )
+                    if noise_p == 0.0:
+                        _check_field(rec_id, f"{d}.C.extra({ex_ep}).rngState", x.get("rngState"), exp_rng_by_ep[ex_ep])
+                    c_extra_vals[d][ex_ep] = ex_a
+
+        # Cross-arm RNG alignment across ALL arms at every checkpoint (works for noiseP=0 AND noiseP>0!)
+        for ci, ep in enumerate(cps_int):
+            rng_vals = {a: arms_map[a]["checkpoints"][ci]["rngState"] for a in arms}
+            if len(set(rng_vals.values())) != 1:
+                raise RunValidationError(
+                    f"Record {rec_id}: {d} ep={ep} cross-arm rngState mismatch: {rng_vals}"
+                )
 
         # Same-origin ep=0 equality across swapped arms & across scratch arms
         sw_present = [a for a in MECHANISM_SWAPPED_ARMS if a in arms]
@@ -1365,6 +1772,231 @@ def validate_mechanisms_record_and_recompute(
         "pairArm": pair_arm,
         "diffs": diffs,
         "cExtra": {ep: sum(c_extra_vals[d][ep] for d in req_dirs) / len(req_dirs) for ep in (expected_extra_c_cps or [])} if c_extra_vals else {},
+    }
+
+
+def validate_retention_record_and_recompute(
+    rec_id: str,
+    rec: Dict[str, Any],
+    *,
+    expected_cps: Optional[List[int]] = None,
+    expected_dirs: Optional[List[str]] = None,
+    expected_arms: Optional[List[str]] = None,
+    expected_tag_prefix: Optional[str] = None,
+    trainer_spec: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Validate a Q42/Q43 retention_study record node-by-node across all directions x arms x checkpoints:
+    - Enforces all _validate_mechanism_node checks PLUS soft & greedy returnToOriginal (both sides, mean, worstSide),
+      exact sender/receiver parameter update counts, and bit-exact 0-drift fingerprint checks on frozen sides (UL_S/UL_R)!
+    - Recomputes all per-direction & pair-averaged soft/greedy trajectories and return retention strictly from raw AB/BA.
+    """
+    cps = rec.get("checkpoints")
+    if not isinstance(cps, list) or len(cps) == 0:
+        raise RunValidationError(f"Record {rec_id}: missing checkpoints")
+    cps_int = validate_checkpoints_list(
+        cps, _require_int(rec.get("readaptEpisodes", cps[-1]), f"Record {rec_id}.readaptEpisodes", min_val=0), f"Record {rec_id}.checkpoints"
+    )
+    if expected_cps is not None and cps_int != expected_cps:
+        raise RunValidationError(f"Record {rec_id}: checkpoints expected {expected_cps}, got {cps_int}")
+
+    req_dirs = expected_dirs if expected_dirs is not None else ["AB", "BA"]
+    validate_directions_list(req_dirs, require_both=True)
+    directions = rec.get("directions")
+    if not isinstance(directions, dict) or set(directions.keys()) != set(req_dirs):
+        raise RunValidationError(f"Record {rec_id}: directions expected {sorted(req_dirs)}")
+
+    arms = expected_arms if expected_arms is not None else list(rec.get("arms", []))
+    if not arms or any(a not in RETENTION_ALL_ARMS for a in arms):
+        raise RunValidationError(f"Record {rec_id}: invalid retention arms {arms!r}")
+    if rec.get("arms") != arms:
+        raise RunValidationError(f"Record {rec_id}: field 'arms' expected {arms}, got {rec.get('arms')!r}")
+
+    K_val = _require_int(rec.get("K", 8), f"Record {rec_id}.K")
+    eff_trainer = trainer_spec if trainer_spec is not None else (rec.get("config") or {})
+    t_cfg = slp.merge_config({**eff_trainer, "K": K_val, "algoVersion": rec.get("algoVersion", slp.DEFAULT_ALGO_VERSION)})
+    batch_size = int(t_cfg["batchSize"])
+    baseline_window = int(t_cfg["baselineWindow"])
+    noise_p = float(t_cfg["noiseP"])
+    noise_T = slp.build_noise_matrix(K_val, noise_p) if noise_p > 0.0 else None
+    max_s_ent = math.log(K_val)
+    max_r_ent = math.log(slp.NUM_OBJECTS)
+    decay_factor = float(rec.get("decayFactor", 0.96))
+    decay_until = _require_int(rec.get("decayUntilEpisodes", 2000), f"Record {rec_id}.decayUntilEpisodes", min_val=0)
+    tag_pfx = expected_tag_prefix if expected_tag_prefix is not None else str(rec.get("rngTagPrefix", "ret"))
+
+    pre_cross = rec.get("pretrainCross")
+    if any(a in RETENTION_SWAPPED_ARMS for a in arms):
+        validate_pair_swap_math(f"{rec_id}.pretrainCross", {"cross": pre_cross})
+
+    raw_acc: Dict[str, Dict[str, List[float]]] = {a: {} for a in arms}
+    raw_greedy: Dict[str, Dict[str, List[float]]] = {a: {} for a in arms}
+    raw_ret: Dict[str, Dict[str, List[Dict[str, float]]]] = {a: {} for a in arms if a in RETENTION_SWAPPED_ARMS}
+
+    for d in req_dirs:
+        d_obj = directions[d]
+        if not isinstance(d_obj, dict):
+            raise RunValidationError(f"Record {rec_id}: directions.{d} must be an object")
+        exp_dir_seed = (rec["seedA"] * 31 + rec["seedB"]) if d == "AB" else (rec["seedB"] * 31 + rec["seedA"])
+        _check_field(rec_id, f"directions.{d}.dirSeed", d_obj.get("dirSeed"), exp_dir_seed)
+        exp_shared_tag = f"{tag_pfx}-{d}-train"
+        _check_field(rec_id, f"directions.{d}.sharedRngTag", d_obj.get("sharedRngTag"), exp_shared_tag)
+        exp_rng_state = slp.PRNG(slp.derive_seed(exp_dir_seed, exp_shared_tag)).get_state()
+        _check_field(rec_id, f"directions.{d}.sharedInitialRngState", d_obj.get("sharedInitialRngState"), exp_rng_state)
+
+        has_sw = any(a in RETENTION_SWAPPED_ARMS for a in arms)
+        has_sc = any(a in RETENTION_SCRATCH_ARMS for a in arms)
+        sw_s_fp = _check_sha256_hex(rec_id, f"directions.{d}.swappedInitSenderFingerprint", d_obj.get("swappedInitSenderFingerprint")) if has_sw else None
+        sw_r_fp = _check_sha256_hex(rec_id, f"directions.{d}.swappedInitReceiverFingerprint", d_obj.get("swappedInitReceiverFingerprint")) if has_sw else None
+        if has_sw:
+            _check_sha256_hex(rec_id, f"directions.{d}.swappedInitFingerprint", d_obj.get("swappedInitFingerprint"))
+        if has_sc:
+            exp_sc_tag = f"{tag_pfx}-{d}-scratch-init"
+            _check_field(rec_id, f"directions.{d}.scratchInitTag", d_obj.get("scratchInitTag"), exp_sc_tag)
+            exp_sc_seed = slp.derive_seed(exp_dir_seed, exp_sc_tag)
+            _check_field(rec_id, f"directions.{d}.scratchInitSeed", d_obj.get("scratchInitSeed"), exp_sc_seed)
+            sc_fp = _check_sha256_hex(rec_id, f"directions.{d}.scratchInitFingerprint", d_obj.get("scratchInitFingerprint"))
+            sc_rebuilt = slp.create_pair_state(exp_sc_seed, f"Scratch_{d}", t_cfg)
+            if sc_fp != slp.policy_fingerprint(sc_rebuilt["sender"], sc_rebuilt["receiver"]):
+                raise RunValidationError(f"Record {rec_id}: directions.{d}.scratchInitFingerprint mismatch")
+
+        arms_map = d_obj.get("arms")
+        if not isinstance(arms_map, dict) or set(arms_map.keys()) != set(arms):
+            raise RunValidationError(f"Record {rec_id}: directions.{d}.arms expected {sorted(arms)}")
+
+        exp_rng_by_ep = {ep: (exp_rng_state + 3 * ep * 0x6D2B79F5) & 0xFFFFFFFF for ep in cps_int} if noise_p == 0.0 else {}
+
+        for arm in arms:
+            arm_spec = get_retention_arm_spec(arm, decay_factor, decay_until, batch_size)
+            arm_obj = arms_map[arm]
+            traj = arm_obj.get("checkpoints")
+            if not isinstance(traj, list) or len(traj) != len(cps_int):
+                raise RunValidationError(f"Record {rec_id}: {d}.{arm}.checkpoints length mismatch")
+            is_sw = arm_spec["init"] == "swapped"
+            exp_s0 = float(pre_cross["AA"] if d == "AB" else pre_cross["BB"]) if is_sw else None
+            exp_r0 = float(pre_cross["BB"] if d == "AB" else pre_cross["AA"]) if is_sw else None
+
+            # Verify frozen-side fingerprint bit-exactness for UL_S / UL_R!
+            if not arm_spec["updR"]:
+                _check_field(rec_id, f"{d}.{arm}.finalReceiverFingerprint(frozen)", arm_obj.get("finalReceiverFingerprint"), sw_r_fp)
+            if not arm_spec["updS"]:
+                _check_field(rec_id, f"{d}.{arm}.finalSenderFingerprint(frozen)", arm_obj.get("finalSenderFingerprint"), sw_s_fp)
+
+            vals: List[float] = []
+            g_vals: List[float] = []
+            ret_vals: List[Dict[str, float]] = []
+            start_rto: Optional[Dict[str, float]] = None
+
+            for ci, ep in enumerate(cps_int):
+                pt = traj[ci]
+                pfx = f"{d}.{arm}[{ci}](ep={ep})"
+                prev_ep = 0 if ci == 0 else cps_int[ci - 1]
+                exp_batches = 0 if ci == 0 else (ep - prev_ep) // batch_size
+                dec_active = arm_spec["contDecay"] and decay_factor < 1.0 and (prev_ep < decay_until)
+                a_val, ret_pt = _validate_mechanism_node(
+                    rec_id,
+                    pfx,
+                    pt,
+                    K_val=K_val,
+                    noise_p=noise_p,
+                    noise_T=noise_T,
+                    batch_size=batch_size,
+                    baseline_window=baseline_window,
+                    max_s_ent=max_s_ent,
+                    max_r_ent=max_r_ent,
+                    expected_ep=ep,
+                    expected_eff_ep=ep,
+                    expected_anneal_ep=ep,
+                    expected_batches=exp_batches,
+                    is_cont_decay_active=dec_active,
+                    is_swapped=is_sw,
+                    start_rto=start_rto,
+                    pre_cross_s0=(exp_s0 if ep == 0 else None),
+                    pre_cross_r0=(exp_r0 if ep == 0 else None),
+                )
+                if ep == 0:
+                    _check_field(rec_id, f"{pfx}.rngState(ep=0)", pt.get("rngState"), exp_rng_state)
+                    if ret_pt is not None:
+                        start_rto = ret_pt
+                if noise_p == 0.0:
+                    _check_field(rec_id, f"{pfx}.rngState", pt.get("rngState"), exp_rng_by_ep[ep])
+
+                # Verify cumulative parameter update counts!
+                tot_batches = ep // batch_size
+                exp_s_upd = (tot_batches * slp.NUM_OBJECTS * K_val) if arm_spec["updS"] else 0
+                exp_r_upd = (tot_batches * K_val * slp.NUM_OBJECTS) if arm_spec["updR"] else 0
+                _check_field(rec_id, f"{pfx}.senderParamUpdatesCum", pt.get("senderParamUpdatesCum"), exp_s_upd)
+                _check_field(rec_id, f"{pfx}.receiverParamUpdatesCum", pt.get("receiverParamUpdatesCum"), exp_r_upd)
+
+                if is_sw and ret_pt is not None:
+                    rto_raw = pt["returnToOriginal"]
+                    ws = _check_prob(rec_id, f"{pfx}.rto.worstSide", rto_raw.get("worstSide"))
+                    _assert_close(rec_id, f"{pfx}.rto.worstSide", ws, min(ret_pt["senderBack"], ret_pt["receiverBack"]), tol=1e-6)
+                    sbg = _check_greedy(rec_id, f"{pfx}.rto.senderBackGreedy", rto_raw.get("senderBackGreedy"), K_val, noise_p)
+                    rbg = _check_greedy(rec_id, f"{pfx}.rto.receiverBackGreedy", rto_raw.get("receiverBackGreedy"), K_val, noise_p)
+                    mrg = _check_prob(rec_id, f"{pfx}.rto.meanRetentionGreedy", rto_raw.get("meanRetentionGreedy"))
+                    _assert_close(rec_id, f"{pfx}.rto.meanRetentionGreedy", mrg, 0.5 * (sbg + rbg), tol=1e-6)
+                    ret_pt["worstSide"] = ws
+                    ret_pt["senderBackGreedy"] = sbg
+                    ret_pt["receiverBackGreedy"] = rbg
+                    ret_pt["meanRetentionGreedy"] = mrg
+                    ret_pt["worstSideGreedy"] = min(sbg, rbg)
+                    if not arm_spec["updR"]:
+                        _assert_close(rec_id, f"{pfx}.rto.receiverBack(frozen)", ret_pt["receiverBack"], exp_r0, tol=1e-6)
+                    if not arm_spec["updS"]:
+                        _assert_close(rec_id, f"{pfx}.rto.senderBack(frozen)", ret_pt["senderBack"], exp_s0, tol=1e-6)
+                    ret_vals.append(ret_pt)
+
+                vals.append(a_val)
+                g_vals.append(float(pt["greedy"]))
+
+            if arm_spec["alphaS"] < 1.0 or arm_spec["alphaR"] < 1.0:
+                ps = arm_obj.get("postShrinkBeforeLearning")
+                if not isinstance(ps, dict):
+                    raise RunValidationError(f"Record {rec_id}: {d}.{arm} missing postShrinkBeforeLearning")
+                _validate_mechanism_node(
+                    rec_id,
+                    f"{d}.{arm}.postShrink",
+                    ps,
+                    K_val=K_val,
+                    noise_p=noise_p,
+                    noise_T=noise_T,
+                    batch_size=batch_size,
+                    baseline_window=baseline_window,
+                    max_s_ent=max_s_ent,
+                    max_r_ent=max_r_ent,
+                    expected_ep=0,
+                    expected_eff_ep=0,
+                    expected_anneal_ep=0,
+                    expected_batches=0,
+                    is_cont_decay_active=False,
+                    is_swapped=is_sw,
+                    start_rto=start_rto,
+                )
+                _assert_close(rec_id, f"{d}.{arm}.postShrink.alphaS", ps.get("alphaS"), arm_spec["alphaS"], tol=1e-12)
+                _assert_close(rec_id, f"{d}.{arm}.postShrink.alphaR", ps.get("alphaR"), arm_spec["alphaR"], tol=1e-12)
+
+            raw_acc[arm][d] = vals
+            raw_greedy[arm][d] = g_vals
+            if is_sw:
+                raw_ret[arm][d] = ret_vals
+
+        for ci, ep in enumerate(cps_int):
+            rng_vals = {a: arms_map[a]["checkpoints"][ci]["rngState"] for a in arms}
+            if len(set(rng_vals.values())) != 1:
+                raise RunValidationError(f"Record {rec_id}: {d} ep={ep} cross-arm rngState mismatch: {rng_vals}")
+
+    pair_arm = {
+        a: [sum(raw_acc[a][d][ci] for d in req_dirs) / len(req_dirs) for ci in range(len(cps_int))]
+        for a in arms
+    }
+    return {
+        "checkpoints": cps_int,
+        "arms": arms,
+        "rawAcc": raw_acc,
+        "rawGreedy": raw_greedy,
+        "rawRet": raw_ret,
+        "pairArm": pair_arm,
     }
 
 
@@ -1465,19 +2097,19 @@ def validate_manifested_run(
     if require_complete and len(records) == 0:
         raise RunValidationError(f"Run '{run_dir}': results.json has 0 records")
 
-    # 5b. Core provenance compatibility guard when resuming an INCOMPLETE run (refuse silently mixing unverified core changes!)
+    # 5b. Full-source provenance compatibility guard when resuming an INCOMPLETE run (N1 closure: NO kernel-allowlist bypass!)
     if expected_manifest is not None and len(records) < len(expected_slots):
         old_prov = manifest.get("provenance") or {}
         new_prov = expected_manifest.get("provenance") or {}
-        same_lf = old_prov.get("coreLfSha256") and old_prov.get("coreLfSha256") == new_prov.get("coreLfSha256")
-        same_kernel = old_prov.get("coreKernelLfSha256") and old_prov.get("coreKernelLfSha256") == new_prov.get("coreKernelLfSha256")
-        same_raw = old_prov.get("coreSha256") and old_prov.get("coreSha256") == new_prov.get("coreSha256")
-        if not (same_lf or same_kernel or same_raw):
+        same_core = bool(old_prov.get("coreLfSha256") and old_prov.get("coreLfSha256") == new_prov.get("coreLfSha256"))
+        same_runner = bool(old_prov.get("runnerLfSha256") and old_prov.get("runnerLfSha256") == new_prov.get("runnerLfSha256"))
+        if not (same_core and same_runner):
             raise RunValidationError(
-                f"Run '{run_dir}': incomplete run cannot be silently resumed because core provenance changed "
-                f"and compatibility cannot be proven (old coreLfSha256={old_prov.get('coreLfSha256')!r}, "
-                f"old coreKernelLfSha256={old_prov.get('coreKernelLfSha256')!r}, "
-                f"current coreKernelLfSha256={new_prov.get('coreKernelLfSha256')!r}). Start a fresh --run-dir."
+                f"Run '{run_dir}': incomplete run cannot be resumed because core/runner training source provenance changed "
+                f"or is unprovable (coreLfSha256 match={same_core}, runnerLfSha256 match={same_runner}; "
+                f"old core={str(old_prov.get('coreLfSha256'))[:12]!r} vs new={str(new_prov.get('coreLfSha256'))[:12]!r}, "
+                f"old runner={str(old_prov.get('runnerLfSha256'))[:12]!r} vs new={str(new_prov.get('runnerLfSha256'))[:12]!r}). "
+                f"Start a fresh --run-dir to preserve reproducibility."
             )
 
     # 6. Validate EVERY single stored record against expected_slots and check mathematical consistency
@@ -1599,6 +2231,25 @@ def validate_manifested_run(
             )
             seed_tuple = (rec["seedA"], rec["seedB"])
             cond_key = (rec["K"], rec["method"])
+        elif exp_type == "retention_study":
+            _check_field(key, "pairIndex", rec.get("pairIndex"), slot["pairIndex"])
+            _check_field(key, "seedA", rec.get("seedA"), slot["seedA"])
+            _check_field(key, "seedB", rec.get("seedB"), slot["seedB"])
+            _check_field(key, "pretrainEpisodes", rec.get("pretrainEpisodes"), slot["pretrainEpisodes"])
+            _check_field(key, "readaptEpisodes", rec.get("readaptEpisodes"), slot["readaptEpisodes"])
+            _assert_close(key, "decayFactor", rec.get("decayFactor"), slot["decayFactor"])
+            _check_field(key, "decayUntilEpisodes", rec.get("decayUntilEpisodes"), slot["decayUntilEpisodes"])
+            validate_retention_record_and_recompute(
+                key,
+                rec,
+                expected_cps=slot["checkpoints"],
+                expected_dirs=slot["directions"],
+                expected_arms=slot["arms"],
+                expected_tag_prefix=slot["rngTagPrefix"],
+                trainer_spec=slot["trainer"],
+            )
+            seed_tuple = (rec["seedA"], rec["seedB"])
+            cond_key = (rec["K"], rec["method"])
         else:
             raise RunValidationError(f"Unhandled experiment type: {exp_type!r}")
 
@@ -1640,7 +2291,7 @@ def is_v2_run_data(data: Dict[str, Any]) -> bool:
     records = data.get("records")
     if isinstance(records, dict):
         for r in records.values():
-            if isinstance(r, dict) and r.get("experiment") in ("forgetting", "forgetting_factorial", "forgetting_mechanisms"):
+            if isinstance(r, dict) and r.get("experiment") in ("forgetting", "forgetting_factorial", "forgetting_mechanisms", "retention_study"):
                 return True
     return False
 
@@ -1906,3 +2557,242 @@ def validate_run_for_report(
         expected_experiment=expected_experiment,
         allow_multiple_methods=allow_multiple_methods,
     )
+
+
+def validate_study_against_config(
+    run_dir: Path,
+    run_label: str,
+    config_path: Path,
+    *,
+    mode: str,
+    slot_label: str,
+) -> Dict[str, Any]:
+    """Bind a manifested study run to its pre-registered frozen configs/*.json planHash & effectiveSpec."""
+    if not config_path.exists():
+        raise RunValidationError(f"Slot '{slot_label}': frozen config spec missing: {config_path}")
+    man_path = run_dir / "run_manifest.json"
+    if not man_path.exists():
+        raise RunValidationError(f"Slot '{slot_label}' ('{run_label}'): missing run_manifest.json")
+    manifest = json.loads(man_path.read_text(encoding="utf-8"))
+    cfg_doc = json.loads(config_path.read_text(encoding="utf-8"))
+    expected = build_run_manifest(mode, cfg_doc, manifest.get("algoVersion", slp.DEFAULT_ALGO_VERSION))
+    if manifest.get("planHash") != expected["planHash"]:
+        diffs = diff_dicts(expected["effectiveSpec"], manifest.get("effectiveSpec", {}), "effectiveSpec")
+        raise RunValidationError(
+            f"Study identity mismatch for slot '{slot_label}' ('{run_label}' vs frozen '{config_path.name}'):\n  - "
+            + "\n  - ".join(diffs[:10])
+        )
+    return manifest
+
+
+def validate_cross_study_independence(
+    main_mech: Tuple[str, Path, Dict[str, Any]],
+    ext_runs: Dict[str, Tuple[str, Path, Dict[str, Any]]],
+) -> None:
+    """
+    Enforce N2 cross-study independence across mechanism studies:
+      - Independent studies {forgettingMechanisms (011), replication (013), k4Boundary (014), noiseP02 (015)}
+        MUST have disjoint physical directories, disjoint canonical content hashes, disjoint raw (seedA, seedB) pairs,
+        and disjoint derived (dirSeed, sharedRngTag) / sharedInitialRngState streams.
+      - Companion annealing control g2Anneal (012) MUST share the exact (seedA, seedB) set with forgettingMechanisms (011)
+        AND match Arm G bit-for-bit across all 20 pairs x AB/BA x all checkpoints!
+    """
+    independent_slots: List[Tuple[str, str, Path, Dict[str, Any]]] = [
+        ("forgettingMechanisms", main_mech[0], main_mech[1], main_mech[2])
+    ]
+    for k in ("replication", "k4Boundary", "noiseP02"):
+        if k in ext_runs:
+            independent_slots.append((k, ext_runs[k][0], ext_runs[k][1], ext_runs[k][2]))
+
+    seen_dirs: Dict[Path, str] = {}
+    seen_content: Dict[str, str] = {}
+    seen_seed_pairs: Dict[Tuple[int, int], str] = {}
+    seen_rng_streams: Dict[Tuple[int, str], str] = {}
+    seen_init_rng: Dict[int, str] = {}
+
+    for slot, lbl, rdir, rdata in independent_slots:
+        rp = rdir.resolve()
+        if rp in seen_dirs:
+            raise RunValidationError(
+                f"Cross-study aliasing: slot '{slot}' ('{lbl}') resolves to the same directory as '{seen_dirs[rp]}'."
+            )
+        seen_dirs[rp] = slot
+
+        ch = canonical_results_content_sha256(rdata)
+        if ch in seen_content:
+            raise RunValidationError(
+                f"Cross-study content duplication: slot '{slot}' ('{lbl}') has identical results content to '{seen_content[ch]}'."
+            )
+        seen_content[ch] = slot
+
+        for rec in rdata["records"].values():
+            sp = (int(rec["seedA"]), int(rec["seedB"]))
+            if sp in seen_seed_pairs:
+                raise RunValidationError(
+                    f"Cross-study seed collision: slot '{slot}' ('{lbl}') reuses seed pair {sp} from '{seen_seed_pairs[sp]}'."
+                )
+            seen_seed_pairs[sp] = slot
+            for d_obj in rec["directions"].values():
+                stream_k = (int(d_obj["dirSeed"]), str(d_obj["sharedRngTag"]))
+                if stream_k in seen_rng_streams:
+                    raise RunValidationError(
+                        f"Cross-study RNG stream collision: slot '{slot}' reuses {stream_k} from '{seen_rng_streams[stream_k]}'."
+                    )
+                seen_rng_streams[stream_k] = slot
+                init_s = int(d_obj["sharedInitialRngState"])
+                if init_s in seen_init_rng:
+                    raise RunValidationError(
+                        f"Cross-study initial RNG state collision: slot '{slot}' shares state {init_s} with '{seen_init_rng[init_s]}'."
+                    )
+                seen_init_rng[init_s] = slot
+
+    if "g2Anneal" in ext_runs:
+        g2_lbl, _, g2_data = ext_runs["g2Anneal"]
+        m_by_idx = {int(r["pairIndex"]): r for r in main_mech[2]["records"].values()}
+        g_by_idx = {int(r["pairIndex"]): r for r in g2_data["records"].values()}
+        if set(m_by_idx.keys()) != set(g_by_idx.keys()):
+            raise RunValidationError(f"g2Anneal ('{g2_lbl}') pairIndex set does not match forgettingMechanisms.")
+        for pi in sorted(m_by_idx.keys()):
+            mr = m_by_idx[pi]
+            gr = g_by_idx[pi]
+            if (mr["seedA"], mr["seedB"]) != (gr["seedA"], gr["seedB"]):
+                raise RunValidationError(f"g2Anneal pair {pi} seeds {(gr['seedA'], gr['seedB'])} != 011 {(mr['seedA'], mr['seedB'])}")
+            for d in ("AB", "BA"):
+                mg = mr["directions"][d]["arms"]["G"]["checkpoints"]
+                gg = gr["directions"][d]["arms"]["G"]["checkpoints"]
+                if len(mg) != len(gg):
+                    raise RunValidationError(f"g2Anneal pair {pi} {d} Arm G length mismatch vs 011")
+                for ci, (mp, gp) in enumerate(zip(mg, gg)):
+                    if abs(float(mp["analytical"]) - float(gp["analytical"])) > 1e-12 or mp["rngState"] != gp["rngState"]:
+                        raise RunValidationError(
+                            f"g2Anneal pair {pi} {d} Arm G checkpoint {ci} diverged from 011 Arm G!"
+                        )
+
+
+def validate_against_archived_registry(
+    slot_name: str,
+    run_label: str,
+    run_data: Dict[str, Any],
+    registry_doc: Dict[str, Any],
+) -> None:
+    """Verify canonical frozen archived runs against timing-invariant canonicalContentSha256 (catches plausible numeric tampers)."""
+    slot_info = (registry_doc.get("slots") or {}).get(slot_name)
+    if not slot_info:
+        return
+    exp_hash = slot_info.get("canonicalContentSha256")
+    if not exp_hash:
+        return
+    act_hash = canonical_results_content_sha256(run_data)
+    if act_hash != exp_hash:
+        raise RunValidationError(
+            f"Canonical content integrity mismatch for slot '{slot_name}' ('{run_label}'): "
+            f"actual={act_hash[:16]} != frozen registry={exp_hash[:16]} (expected '{slot_info.get('canonicalRun')}'). "
+            f"Any in-place numeric tamper is rejected; pass --allow-custom-runs only for non-archived exploratory studies."
+        )
+
+
+def _validate_diag_entry(label: str, entry: Any) -> None:
+    if not isinstance(entry, dict):
+        raise RunValidationError(f"Diagnostic {label}: expected object, got {type(entry).__name__}")
+    _require_int(entry.get("nPairs"), f"Diagnostic {label}.nPairs", min_val=1)
+    for nonneg_f in (
+        "exactRewardGradNorm",
+        "sampledRewardGradNorm",
+        "condNoiseRms",
+        "shrinkDeltaNorm",
+        "entropyGradNorm",
+    ):
+        v = entry.get(nonneg_f)
+        if not _is_real_number(v) or float(v) < 0.0:
+            raise RunValidationError(f"Diagnostic {label}.{nonneg_f} must be finite >= 0, got {v!r}")
+    snr = entry.get("snr")
+    if snr is not None and (not _is_real_number(snr) or float(snr) < 0.0):
+        raise RunValidationError(f"Diagnostic {label}.snr must be None or finite >= 0, got {snr!r}")
+    cos = entry.get("cosineSignalSampled")
+    if cos is not None and (not _is_real_number(cos) or float(cos) < -1.0 - 1e-5 or float(cos) > 1.0 + 1e-5):
+        raise RunValidationError(f"Diagnostic {label}.cosineSignalSampled out of [-1, 1]: {cos!r}")
+    for signed_f in (
+        "dotSignalSampled",
+        "effectiveProjection",
+        "deltaJ_shrinkOnly",
+        "deltaJ_rewardOnly",
+        "deltaJ_entropyOnly",
+        "deltaJ_gradCombined",
+        "deltaJ_fullStep",
+    ):
+        v = entry.get(signed_f)
+        if v is not None and not _is_real_number(v):
+            raise RunValidationError(f"Diagnostic {label}.{signed_f} must be finite number or None, got {v!r}")
+        if signed_f.startswith("deltaJ_") and v is not None and abs(float(v)) > 1.0 + 1e-5:
+            raise RunValidationError(f"Diagnostic {label}.{signed_f}={v} out of [-1, 1]")
+
+
+def validate_gradient_diagnostic_doc(
+    doc: Dict[str, Any],
+    *,
+    kind: str,
+    run_data: Dict[str, Any],
+    expected_arms: Optional[Sequence[str]] = None,
+) -> None:
+    """Strictly validate Q35 gradient diagnostic JSON documents before embedding in reports/summary.json."""
+    if not isinstance(doc, dict):
+        raise RunValidationError(f"Gradient diagnostic ({kind}) must be a JSON object")
+    exp_content_sha = canonical_results_content_sha256(run_data)
+    stored_sha = doc.get("sourceResultsContentSha256")
+    if stored_sha != exp_content_sha:
+        raise RunValidationError(
+            f"Gradient diagnostic ({kind}) sourceResultsContentSha256 mismatch "
+            f"(stored={str(stored_sha)[:16]!r} != run={exp_content_sha[:16]!r}); rebuild with scripts/rebuild_diagnostics.py."
+        )
+    probe_eps = doc.get("probeEpisodes")
+    if not isinstance(probe_eps, list) or not probe_eps:
+        raise RunValidationError(f"Gradient diagnostic ({kind}) missing probeEpisodes")
+
+    if kind == "010":
+        init_sc = doc.get("initialScratch40Dirs")
+        if not isinstance(init_sc, dict):
+            raise RunValidationError("Gradient diagnostic (010) missing initialScratch40Dirs")
+        _require_int(init_sc.get("count"), "diag010.initialScratch40Dirs.count", min_val=1)
+        ex_g = _require_finite_num(init_sc.get("meanExactRewardGradNorm"), "diag010.meanExactRewardGradNorm", min_val=0.0)
+        rms_g = _require_finite_num(init_sc.get("meanCondNoiseRms"), "diag010.meanCondNoiseRms", min_val=0.0)
+        if ex_g <= 0.0 or rms_g <= 0.0:
+            raise RunValidationError("diag010 initialScratch40Dirs norms must be > 0")
+        by_c = doc.get("byConditionAndEpisode")
+        if not isinstance(by_c, dict) or set(by_c.keys()) != set(FACTORIAL_CONDITIONS):
+            raise RunValidationError("diag010 byConditionAndEpisode missing required 4 conditions")
+        for cond in FACTORIAL_CONDITIONS:
+            for ep in probe_eps:
+                _validate_diag_entry(f"010.{cond}.ep{ep}", by_c[cond].get(str(ep)))
+        # Cross-check tailCases7of8 against raw runs/010 records
+        recs_by_pi = {int(r["pairIndex"]): r for r in run_data["records"].values()}
+        tails = doc.get("tailCases7of8")
+        if not isinstance(tails, list):
+            raise RunValidationError("diag010 missing tailCases7of8 list")
+        for tc in tails:
+            pi = _require_int(tc.get("pairIndex"), "diag010.tail.pairIndex", min_val=0)
+            d_k = tc.get("direction")
+            c_k = tc.get("condition")
+            raw_pt = recs_by_pi[pi]["directions"][d_k][c_k][-1]
+            _assert_close(f"diag010.tail({pi},{d_k},{c_k})", "analyticalAccuracy", tc.get("analyticalAccuracy"), float(raw_pt["analytical"]), tol=2e-6)
+            _assert_close(f"diag010.tail({pi},{d_k},{c_k})", "greedyAccuracy", tc.get("greedyAccuracy"), float(raw_pt["greedy"]), tol=1e-6)
+    else:
+        n_pairs = _require_int(doc.get("nPairs"), f"diag({kind}).nPairs", min_val=1)
+        if n_pairs != len(run_data["records"]):
+            raise RunValidationError(f"diag({kind}).nPairs={n_pairs} != run record count {len(run_data['records'])}")
+        by_arm = doc.get("byArmAndEpisode")
+        if not isinstance(by_arm, dict) or not by_arm:
+            raise RunValidationError(f"diag({kind}) missing byArmAndEpisode")
+        if expected_arms is not None:
+            for a in expected_arms:
+                if a not in by_arm:
+                    raise RunValidationError(f"diag({kind}) missing arm {a!r} in byArmAndEpisode")
+        for arm, ep_map in by_arm.items():
+            if not isinstance(ep_map, dict):
+                raise RunValidationError(f"diag({kind}).byArmAndEpisode.{arm} invalid")
+            for ep in probe_eps:
+                _validate_diag_entry(f"{kind}.{arm}.ep{ep}", ep_map.get(str(ep)))
+        ps = doc.get("postShrinkPreLearning")
+        if not isinstance(ps, dict) or "E" not in ps:
+            raise RunValidationError(f"diag({kind}) missing postShrinkPreLearning.E")
+        for arm, entry in ps.items():
+            _validate_diag_entry(f"{kind}.postShrink.{arm}", entry)

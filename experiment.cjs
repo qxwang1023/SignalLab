@@ -16,7 +16,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = __dirname;
-const ALLOWED_MODES = new Set(['smoke', 'ablation', 'main', 'population', 'noise', 'forgetting', 'forgetting_factorial', 'forgetting_mechanisms']);
+const ALLOWED_MODES = new Set(['smoke', 'ablation', 'main', 'population', 'noise', 'forgetting', 'forgetting_factorial', 'forgetting_mechanisms', 'retention_study']);
 const VALUE_FLAGS = new Set(['--mode', '--config', '--run-dir', '--minutes', '--algo-version']);
 const BOOL_FLAGS = new Set(['--resume', '--help', '-h']);
 

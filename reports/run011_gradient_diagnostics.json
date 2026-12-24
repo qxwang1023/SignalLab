@@ -1,5 +1,7 @@
 {
   "sourceRun": "runs/011",
+  "sourceResultsContentSha256": "24a1a44233f9e54e5bd5fd724012bcbb49c5bf16aef6edf6833c1af9a714064e",
+  "sourceResultsLfSha256": "9692b2cdf6303a14b3225dd5e446c3cc569deefc00e63b6a8d7c53266b388e23",
   "K": 8,
   "noiseP": 0.0,
   "nPairs": 20,

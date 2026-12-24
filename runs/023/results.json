@@ -1,0 +1,848 @@
+{
+  "schemaVersion": "signallab.x5.v1",
+  "sourceSeedSpec": "configs/retention_confirm.json (25001/26001, n=20 pairs)",
+  "exploratoryNote": "Exploratory follow-up X5; does not modify runs/017 or runs/018.",
+  "maxParityErrVsRuns017": 0.0,
+  "records": {
+    "x5|pair0|s25001_26001": {
+      "pairIndex": 0,
+      "seedA": 25001,
+      "seedB": 26001,
+      "P50_5k": {
+        "newSoft": 0.967829,
+        "newGreedy": 1.0,
+        "origMean": 0.463769,
+        "senderBack": 0.372739,
+        "receiverBack": 0.554799,
+        "worstSide": 0.065542
+      },
+      "P70_5k": {
+        "newSoft": 0.910287,
+        "newGreedy": 0.9375,
+        "origMean": 0.410626,
+        "senderBack": 0.500998,
+        "receiverBack": 0.320253,
+        "worstSide": 0.259676
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.59965,
+        "receiverReturn2k": 0.800702,
+        "meanReturn2k": 0.700176,
+        "switchBackSoft": 0.447258,
+        "switchBackLoss": 0.520572
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.88591,
+        "receiverReturn2k": 0.776953,
+        "meanReturn2k": 0.831432,
+        "switchBackSoft": 0.225526,
+        "switchBackLoss": 0.684761
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.970626,
+        "receiverReturn2k": 0.995953,
+        "meanReturn2k": 0.983289,
+        "switchBackSoft": 0.004842,
+        "switchBackLoss": 0.980921
+      }
+    },
+    "x5|pair1|s25011_26011": {
+      "pairIndex": 1,
+      "seedA": 25011,
+      "seedB": 26011,
+      "P50_5k": {
+        "newSoft": 0.973758,
+        "newGreedy": 1.0,
+        "origMean": 0.40121,
+        "senderBack": 0.370875,
+        "receiverBack": 0.431546,
+        "worstSide": 0.308005
+      },
+      "P70_5k": {
+        "newSoft": 0.960558,
+        "newGreedy": 1.0,
+        "origMean": 0.373204,
+        "senderBack": 0.557282,
+        "receiverBack": 0.189125,
+        "worstSide": 0.189125
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.502255,
+        "receiverReturn2k": 0.591173,
+        "meanReturn2k": 0.546714,
+        "switchBackSoft": 0.687877,
+        "switchBackLoss": 0.285881
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.92458,
+        "receiverReturn2k": 0.610644,
+        "meanReturn2k": 0.767612,
+        "switchBackSoft": 0.293527,
+        "switchBackLoss": 0.667031
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.966748,
+        "receiverReturn2k": 0.995882,
+        "meanReturn2k": 0.981315,
+        "switchBackSoft": 0.005116,
+        "switchBackLoss": 0.98159
+      }
+    },
+    "x5|pair2|s25021_26021": {
+      "pairIndex": 2,
+      "seedA": 25021,
+      "seedB": 26021,
+      "P50_5k": {
+        "newSoft": 0.97581,
+        "newGreedy": 1.0,
+        "origMean": 0.771603,
+        "senderBack": 0.863547,
+        "receiverBack": 0.679658,
+        "worstSide": 0.679658
+      },
+      "P70_5k": {
+        "newSoft": 0.97545,
+        "newGreedy": 1.0,
+        "origMean": 0.802677,
+        "senderBack": 0.801553,
+        "receiverBack": 0.803801,
+        "worstSide": 0.619926
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.977195,
+        "receiverReturn2k": 0.870827,
+        "meanReturn2k": 0.924011,
+        "switchBackSoft": 0.639329,
+        "switchBackLoss": 0.336481
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.910508,
+        "receiverReturn2k": 0.977049,
+        "meanReturn2k": 0.943778,
+        "switchBackSoft": 0.683679,
+        "switchBackLoss": 0.291771
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.964345,
+        "receiverReturn2k": 0.995476,
+        "meanReturn2k": 0.979911,
+        "switchBackSoft": 0.604552,
+        "switchBackLoss": 0.381168
+      }
+    },
+    "x5|pair3|s25031_26031": {
+      "pairIndex": 3,
+      "seedA": 25031,
+      "seedB": 26031,
+      "P50_5k": {
+        "newSoft": 0.969056,
+        "newGreedy": 1.0,
+        "origMean": 0.402673,
+        "senderBack": 0.432858,
+        "receiverBack": 0.372488,
+        "worstSide": 0.249016
+      },
+      "P70_5k": {
+        "newSoft": 0.967419,
+        "newGreedy": 1.0,
+        "origMean": 0.431899,
+        "senderBack": 0.371461,
+        "receiverBack": 0.492337,
+        "worstSide": 0.311399
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.825884,
+        "receiverReturn2k": 0.648864,
+        "meanReturn2k": 0.737374,
+        "switchBackSoft": 0.35963,
+        "switchBackLoss": 0.609426
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.85712,
+        "receiverReturn2k": 0.808304,
+        "meanReturn2k": 0.832712,
+        "switchBackSoft": 0.197391,
+        "switchBackLoss": 0.770028
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.961698,
+        "receiverReturn2k": 0.995996,
+        "meanReturn2k": 0.978847,
+        "switchBackSoft": 0.005915,
+        "switchBackLoss": 0.980491
+      }
+    },
+    "x5|pair4|s25041_26041": {
+      "pairIndex": 4,
+      "seedA": 25041,
+      "seedB": 26041,
+      "P50_5k": {
+        "newSoft": 0.976544,
+        "newGreedy": 1.0,
+        "origMean": 0.678832,
+        "senderBack": 0.986317,
+        "receiverBack": 0.371347,
+        "worstSide": 0.371347
+      },
+      "P70_5k": {
+        "newSoft": 0.974012,
+        "newGreedy": 1.0,
+        "origMean": 0.649316,
+        "senderBack": 0.802634,
+        "receiverBack": 0.495999,
+        "worstSide": 0.495225
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.988484,
+        "receiverReturn2k": 0.562905,
+        "meanReturn2k": 0.775694,
+        "switchBackSoft": 0.770988,
+        "switchBackLoss": 0.205557
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.921231,
+        "receiverReturn2k": 0.625454,
+        "meanReturn2k": 0.773342,
+        "switchBackSoft": 0.755401,
+        "switchBackLoss": 0.218611
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.966717,
+        "receiverReturn2k": 0.996252,
+        "meanReturn2k": 0.981484,
+        "switchBackSoft": 0.36846,
+        "switchBackLoss": 0.617709
+      }
+    },
+    "x5|pair5|s25051_26051": {
+      "pairIndex": 5,
+      "seedA": 25051,
+      "seedB": 26051,
+      "P50_5k": {
+        "newSoft": 0.970662,
+        "newGreedy": 1.0,
+        "origMean": 0.462474,
+        "senderBack": 0.554272,
+        "receiverBack": 0.370676,
+        "worstSide": 0.370578
+      },
+      "P70_5k": {
+        "newSoft": 0.97381,
+        "newGreedy": 1.0,
+        "origMean": 0.493585,
+        "senderBack": 0.554914,
+        "receiverBack": 0.432256,
+        "worstSide": 0.309268
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.819264,
+        "receiverReturn2k": 0.605108,
+        "meanReturn2k": 0.712186,
+        "switchBackSoft": 0.497469,
+        "switchBackLoss": 0.473193
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.872561,
+        "receiverReturn2k": 0.644149,
+        "meanReturn2k": 0.758355,
+        "switchBackSoft": 0.506522,
+        "switchBackLoss": 0.467288
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.965902,
+        "receiverReturn2k": 0.995522,
+        "meanReturn2k": 0.980712,
+        "switchBackSoft": 0.125674,
+        "switchBackLoss": 0.860155
+      }
+    },
+    "x5|pair6|s25061_26061": {
+      "pairIndex": 6,
+      "seedA": 25061,
+      "seedB": 26061,
+      "P50_5k": {
+        "newSoft": 0.976403,
+        "newGreedy": 1.0,
+        "origMean": 0.563053,
+        "senderBack": 0.447128,
+        "receiverBack": 0.678979,
+        "worstSide": 0.433011
+      },
+      "P70_5k": {
+        "newSoft": 0.917204,
+        "newGreedy": 0.9375,
+        "origMean": 0.539262,
+        "senderBack": 0.575329,
+        "receiverBack": 0.503194,
+        "worstSide": 0.452147
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.559412,
+        "receiverReturn2k": 0.79684,
+        "meanReturn2k": 0.678126,
+        "switchBackSoft": 0.705488,
+        "switchBackLoss": 0.270915
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.74863,
+        "receiverReturn2k": 0.707087,
+        "meanReturn2k": 0.727858,
+        "switchBackSoft": 0.635504,
+        "switchBackLoss": 0.281699
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.903054,
+        "receiverReturn2k": 0.933337,
+        "meanReturn2k": 0.918196,
+        "switchBackSoft": 0.269395,
+        "switchBackLoss": 0.657288
+      }
+    },
+    "x5|pair7|s25071_26071": {
+      "pairIndex": 7,
+      "seedA": 25071,
+      "seedB": 26071,
+      "P50_5k": {
+        "newSoft": 0.970191,
+        "newGreedy": 1.0,
+        "origMean": 0.370878,
+        "senderBack": 0.124498,
+        "receiverBack": 0.617258,
+        "worstSide": 0.124498
+      },
+      "P70_5k": {
+        "newSoft": 0.904056,
+        "newGreedy": 0.9375,
+        "origMean": 0.414116,
+        "senderBack": 0.563208,
+        "receiverBack": 0.265025,
+        "worstSide": 0.257469
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.491354,
+        "receiverReturn2k": 0.803355,
+        "meanReturn2k": 0.647355,
+        "switchBackSoft": 0.406045,
+        "switchBackLoss": 0.564146
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.898924,
+        "receiverReturn2k": 0.631111,
+        "meanReturn2k": 0.765018,
+        "switchBackSoft": 0.395437,
+        "switchBackLoss": 0.508619
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.96546,
+        "receiverReturn2k": 0.996218,
+        "meanReturn2k": 0.980839,
+        "switchBackSoft": 0.005429,
+        "switchBackLoss": 0.980796
+      }
+    },
+    "x5|pair8|s25081_26081": {
+      "pairIndex": 8,
+      "seedA": 25081,
+      "seedB": 26081,
+      "P50_5k": {
+        "newSoft": 0.970738,
+        "newGreedy": 1.0,
+        "origMean": 0.523721,
+        "senderBack": 0.859814,
+        "receiverBack": 0.187628,
+        "worstSide": 0.187628
+      },
+      "P70_5k": {
+        "newSoft": 0.955115,
+        "newGreedy": 1.0,
+        "origMean": 0.524081,
+        "senderBack": 0.733852,
+        "receiverBack": 0.314311,
+        "worstSide": 0.314311
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.973719,
+        "receiverReturn2k": 0.683679,
+        "meanReturn2k": 0.828699,
+        "switchBackSoft": 0.389466,
+        "switchBackLoss": 0.581272
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.85895,
+        "receiverReturn2k": 0.882966,
+        "meanReturn2k": 0.870958,
+        "switchBackSoft": 0.327284,
+        "switchBackLoss": 0.627831
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.964058,
+        "receiverReturn2k": 0.996545,
+        "meanReturn2k": 0.980301,
+        "switchBackSoft": 0.124611,
+        "switchBackLoss": 0.862129
+      }
+    },
+    "x5|pair9|s25091_26091": {
+      "pairIndex": 9,
+      "seedA": 25091,
+      "seedB": 26091,
+      "P50_5k": {
+        "newSoft": 0.97698,
+        "newGreedy": 1.0,
+        "origMean": 0.462822,
+        "senderBack": 0.309693,
+        "receiverBack": 0.61595,
+        "worstSide": 0.124614
+      },
+      "P70_5k": {
+        "newSoft": 0.953523,
+        "newGreedy": 1.0,
+        "origMean": 0.464046,
+        "senderBack": 0.737719,
+        "receiverBack": 0.190372,
+        "worstSide": 0.190372
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.460633,
+        "receiverReturn2k": 0.729073,
+        "meanReturn2k": 0.594853,
+        "switchBackSoft": 0.676709,
+        "switchBackLoss": 0.300271
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.843186,
+        "receiverReturn2k": 0.761976,
+        "meanReturn2k": 0.802581,
+        "switchBackSoft": 0.290088,
+        "switchBackLoss": 0.663435
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.96005,
+        "receiverReturn2k": 0.995454,
+        "meanReturn2k": 0.977752,
+        "switchBackSoft": 0.006298,
+        "switchBackLoss": 0.981409
+      }
+    },
+    "x5|pair10|s25101_26101": {
+      "pairIndex": 10,
+      "seedA": 25101,
+      "seedB": 26101,
+      "P50_5k": {
+        "newSoft": 0.979739,
+        "newGreedy": 1.0,
+        "origMean": 0.617036,
+        "senderBack": 0.24797,
+        "receiverBack": 0.986102,
+        "worstSide": 0.24797
+      },
+      "P70_5k": {
+        "newSoft": 0.97626,
+        "newGreedy": 1.0,
+        "origMean": 0.587522,
+        "senderBack": 0.43418,
+        "receiverBack": 0.740864,
+        "worstSide": 0.37241
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.307997,
+        "receiverReturn2k": 0.986528,
+        "meanReturn2k": 0.647262,
+        "switchBackSoft": 0.903056,
+        "switchBackLoss": 0.076682
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.592538,
+        "receiverReturn2k": 0.909575,
+        "meanReturn2k": 0.751056,
+        "switchBackSoft": 0.62665,
+        "switchBackLoss": 0.34961
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.962855,
+        "receiverReturn2k": 0.995566,
+        "meanReturn2k": 0.979211,
+        "switchBackSoft": 0.245895,
+        "switchBackLoss": 0.743244
+      }
+    },
+    "x5|pair11|s25111_26111": {
+      "pairIndex": 11,
+      "seedA": 25111,
+      "seedB": 26111,
+      "P50_5k": {
+        "newSoft": 0.973231,
+        "newGreedy": 1.0,
+        "origMean": 0.615671,
+        "senderBack": 0.861887,
+        "receiverBack": 0.369454,
+        "worstSide": 0.369454
+      },
+      "P70_5k": {
+        "newSoft": 0.970556,
+        "newGreedy": 1.0,
+        "origMean": 0.616231,
+        "senderBack": 0.862553,
+        "receiverBack": 0.36991,
+        "worstSide": 0.36991
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.864085,
+        "receiverReturn2k": 0.541371,
+        "meanReturn2k": 0.702728,
+        "switchBackSoft": 0.750396,
+        "switchBackLoss": 0.222835
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.956304,
+        "receiverReturn2k": 0.7269,
+        "meanReturn2k": 0.841602,
+        "switchBackSoft": 0.470479,
+        "switchBackLoss": 0.500077
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.964347,
+        "receiverReturn2k": 0.995206,
+        "meanReturn2k": 0.979777,
+        "switchBackSoft": 0.248729,
+        "switchBackLoss": 0.738098
+      }
+    },
+    "x5|pair12|s25121_26121": {
+      "pairIndex": 12,
+      "seedA": 25121,
+      "seedB": 26121,
+      "P50_5k": {
+        "newSoft": 0.976963,
+        "newGreedy": 1.0,
+        "origMean": 0.680756,
+        "senderBack": 0.681583,
+        "receiverBack": 0.679929,
+        "worstSide": 0.373189
+      },
+      "P70_5k": {
+        "newSoft": 0.978072,
+        "newGreedy": 1.0,
+        "origMean": 0.681376,
+        "senderBack": 0.681692,
+        "receiverBack": 0.681061,
+        "worstSide": 0.374357
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.909945,
+        "receiverReturn2k": 0.773458,
+        "meanReturn2k": 0.841702,
+        "switchBackSoft": 0.610614,
+        "switchBackLoss": 0.36635
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.893881,
+        "receiverReturn2k": 0.849208,
+        "meanReturn2k": 0.871544,
+        "switchBackSoft": 0.563374,
+        "switchBackLoss": 0.414697
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.962145,
+        "receiverReturn2k": 0.99446,
+        "meanReturn2k": 0.978303,
+        "switchBackSoft": 0.361508,
+        "switchBackLoss": 0.625153
+      }
+    },
+    "x5|pair13|s25131_26131": {
+      "pairIndex": 13,
+      "seedA": 25131,
+      "seedB": 26131,
+      "P50_5k": {
+        "newSoft": 0.979521,
+        "newGreedy": 1.0,
+        "origMean": 0.587731,
+        "senderBack": 0.68073,
+        "receiverBack": 0.494731,
+        "worstSide": 0.310223
+      },
+      "P70_5k": {
+        "newSoft": 0.933794,
+        "newGreedy": 1.0,
+        "origMean": 0.596141,
+        "senderBack": 0.876731,
+        "receiverBack": 0.315552,
+        "worstSide": 0.315552
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.73657,
+        "receiverReturn2k": 0.698784,
+        "meanReturn2k": 0.717677,
+        "switchBackSoft": 0.692067,
+        "switchBackLoss": 0.287454
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.984118,
+        "receiverReturn2k": 0.559277,
+        "meanReturn2k": 0.771698,
+        "switchBackSoft": 0.641389,
+        "switchBackLoss": 0.292406
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.966243,
+        "receiverReturn2k": 0.995975,
+        "meanReturn2k": 0.981109,
+        "switchBackSoft": 0.246631,
+        "switchBackLoss": 0.743264
+      }
+    },
+    "x5|pair14|s25141_26141": {
+      "pairIndex": 14,
+      "seedA": 25141,
+      "seedB": 26141,
+      "P50_5k": {
+        "newSoft": 0.971646,
+        "newGreedy": 1.0,
+        "origMean": 0.432602,
+        "senderBack": 0.555614,
+        "receiverBack": 0.309589,
+        "worstSide": 0.248935
+      },
+      "P70_5k": {
+        "newSoft": 0.892322,
+        "newGreedy": 0.9375,
+        "origMean": 0.434181,
+        "senderBack": 0.499978,
+        "receiverBack": 0.368384,
+        "worstSide": 0.194263
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.825658,
+        "receiverReturn2k": 0.410043,
+        "meanReturn2k": 0.61785,
+        "switchBackSoft": 0.527767,
+        "switchBackLoss": 0.443879
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.92315,
+        "receiverReturn2k": 0.644928,
+        "meanReturn2k": 0.784039,
+        "switchBackSoft": 0.343191,
+        "switchBackLoss": 0.549131
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.960078,
+        "receiverReturn2k": 0.996192,
+        "meanReturn2k": 0.978135,
+        "switchBackSoft": 0.006935,
+        "switchBackLoss": 0.977029
+      }
+    },
+    "x5|pair15|s25151_26151": {
+      "pairIndex": 15,
+      "seedA": 25151,
+      "seedB": 26151,
+      "P50_5k": {
+        "newSoft": 0.96716,
+        "newGreedy": 1.0,
+        "origMean": 0.432383,
+        "senderBack": 0.554048,
+        "receiverBack": 0.310717,
+        "worstSide": 0.310717
+      },
+      "P70_5k": {
+        "newSoft": 0.883867,
+        "newGreedy": 0.9375,
+        "origMean": 0.438415,
+        "senderBack": 0.130606,
+        "receiverBack": 0.746225,
+        "worstSide": 0.130606
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.765465,
+        "receiverReturn2k": 0.68614,
+        "meanReturn2k": 0.725803,
+        "switchBackSoft": 0.374927,
+        "switchBackLoss": 0.592233
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.853511,
+        "receiverReturn2k": 0.973862,
+        "meanReturn2k": 0.913686,
+        "switchBackSoft": 0.106799,
+        "switchBackLoss": 0.777068
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.970249,
+        "receiverReturn2k": 0.99537,
+        "meanReturn2k": 0.98281,
+        "switchBackSoft": 0.004901,
+        "switchBackLoss": 0.982624
+      }
+    },
+    "x5|pair16|s25161_26161": {
+      "pairIndex": 16,
+      "seedA": 25161,
+      "seedB": 26161,
+      "P50_5k": {
+        "newSoft": 0.970488,
+        "newGreedy": 1.0,
+        "origMean": 0.464199,
+        "senderBack": 0.310876,
+        "receiverBack": 0.617523,
+        "worstSide": 0.310876
+      },
+      "P70_5k": {
+        "newSoft": 0.958418,
+        "newGreedy": 1.0,
+        "origMean": 0.341281,
+        "senderBack": 0.494463,
+        "receiverBack": 0.1881,
+        "worstSide": 0.1881
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.763106,
+        "receiverReturn2k": 0.786618,
+        "meanReturn2k": 0.774862,
+        "switchBackSoft": 0.323869,
+        "switchBackLoss": 0.646619
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.962212,
+        "receiverReturn2k": 0.657921,
+        "meanReturn2k": 0.810067,
+        "switchBackSoft": 0.219455,
+        "switchBackLoss": 0.738963
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.969065,
+        "receiverReturn2k": 0.995883,
+        "meanReturn2k": 0.982474,
+        "switchBackSoft": 0.005304,
+        "switchBackLoss": 0.980201
+      }
+    },
+    "x5|pair17|s25171_26171": {
+      "pairIndex": 17,
+      "seedA": 25171,
+      "seedB": 26171,
+      "P50_5k": {
+        "newSoft": 0.974646,
+        "newGreedy": 1.0,
+        "origMean": 0.524047,
+        "senderBack": 0.310509,
+        "receiverBack": 0.737585,
+        "worstSide": 0.310509
+      },
+      "P70_5k": {
+        "newSoft": 0.967968,
+        "newGreedy": 1.0,
+        "origMean": 0.555234,
+        "senderBack": 0.494173,
+        "receiverBack": 0.616295,
+        "worstSide": 0.433061
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.540242,
+        "receiverReturn2k": 0.80688,
+        "meanReturn2k": 0.673561,
+        "switchBackSoft": 0.628473,
+        "switchBackLoss": 0.346173
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.808473,
+        "receiverReturn2k": 0.889532,
+        "meanReturn2k": 0.849002,
+        "switchBackSoft": 0.354609,
+        "switchBackLoss": 0.613358
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.963867,
+        "receiverReturn2k": 0.995394,
+        "meanReturn2k": 0.979631,
+        "switchBackSoft": 0.125111,
+        "switchBackLoss": 0.864124
+      }
+    },
+    "x5|pair18|s25181_26181": {
+      "pairIndex": 18,
+      "seedA": 25181,
+      "seedB": 26181,
+      "P50_5k": {
+        "newSoft": 0.977196,
+        "newGreedy": 1.0,
+        "origMean": 0.525921,
+        "senderBack": 0.433655,
+        "receiverBack": 0.618188,
+        "worstSide": 0.433387
+      },
+      "P70_5k": {
+        "newSoft": 0.967969,
+        "newGreedy": 1.0,
+        "origMean": 0.494305,
+        "senderBack": 0.369507,
+        "receiverBack": 0.619103,
+        "worstSide": 0.369507
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.540722,
+        "receiverReturn2k": 0.792429,
+        "meanReturn2k": 0.666575,
+        "switchBackSoft": 0.681631,
+        "switchBackLoss": 0.295565
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.577746,
+        "receiverReturn2k": 0.912094,
+        "meanReturn2k": 0.74492,
+        "switchBackSoft": 0.456653,
+        "switchBackLoss": 0.511316
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.962422,
+        "receiverReturn2k": 0.996018,
+        "meanReturn2k": 0.97922,
+        "switchBackSoft": 0.126232,
+        "switchBackLoss": 0.862939
+      }
+    },
+    "x5|pair19|s25191_26191": {
+      "pairIndex": 19,
+      "seedA": 25191,
+      "seedB": 26191,
+      "P50_5k": {
+        "newSoft": 0.971898,
+        "newGreedy": 1.0,
+        "origMean": 0.524812,
+        "senderBack": 0.864255,
+        "receiverBack": 0.185369,
+        "worstSide": 0.185369
+      },
+      "P70_5k": {
+        "newSoft": 0.963465,
+        "newGreedy": 1.0,
+        "origMean": 0.465318,
+        "senderBack": 0.680474,
+        "receiverBack": 0.250162,
+        "worstSide": 0.250162
+      },
+      "P50_return2k": {
+        "senderReturn2k": 0.979041,
+        "receiverReturn2k": 0.643844,
+        "meanReturn2k": 0.811443,
+        "switchBackSoft": 0.41225,
+        "switchBackLoss": 0.559648
+      },
+      "P70_return2k": {
+        "senderReturn2k": 0.855579,
+        "receiverReturn2k": 0.670354,
+        "meanReturn2k": 0.762967,
+        "switchBackSoft": 0.462354,
+        "switchBackLoss": 0.501111
+      },
+      "UL_S_senderReshrink_return2k": {
+        "senderReturn2k": 0.959525,
+        "receiverReturn2k": 0.995585,
+        "meanReturn2k": 0.977555,
+        "switchBackSoft": 0.125623,
+        "switchBackLoss": 0.861475
+      }
+    }
+  }
+}

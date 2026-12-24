@@ -242,6 +242,30 @@
     return SL.sampleAccuracy(S, R, 400, makeEvalRng(tag), state.config.noiseP).sampledAccuracy;
   }
 
+  function policyMatricesSig(teamA, teamB) {
+    const parts = [
+      teamA.sender.logits,
+      teamA.receiver.logits,
+      teamB.sender.logits,
+      teamB.receiver.logits
+    ];
+    let h = 2166136261 >>> 0;
+    for (let p = 0; p < parts.length; p++) {
+      const mat = parts[p];
+      for (let i = 0; i < mat.length; i++) {
+        const row = mat[i];
+        for (let j = 0; j < row.length; j++) {
+          const s = row[j].toFixed(9);
+          for (let c = 0; c < s.length; c++) {
+            h = Math.imul(h ^ s.charCodeAt(c), 16777619) >>> 0;
+          }
+          h = Math.imul(h ^ 44, 16777619) >>> 0;
+        }
+      }
+    }
+    return h.toString(16);
+  }
+
   function refreshSampledMatrixCache() {
     const viewed = getViewedTeams();
     const SA = SL.softmaxMatrix(viewed.teamA.sender.logits);
@@ -250,7 +274,10 @@
     const RB = SL.softmaxMatrix(viewed.teamB.receiver.logits);
     const N = 400;
     const p = state.config.noiseP;
-    const scope = viewed.isHistorical ? ('cp' + viewed.episodes) : ('live' + viewed.episodes);
+    // Q39 R8 closure: key strictly by actual policy state + episodes + noise (independent of live vs historical display mode!)
+    const scope = root.__SIGNALLAB_QA_FAULT_EVAL_MODE_SPLIT__
+      ? (viewed.isHistorical ? ('cp' + viewed.episodes) : ('live' + viewed.episodes))
+      : ('ep' + viewed.episodes + '|sig' + policyMatricesSig(viewed.teamA, viewed.teamB));
     const rng = makeEvalRng('mat|' + state.seedA + '|' + state.seedB + '|K' + state.config.K + '|' + scope + '|p' + p);
     state.sampledMatrixCache = {
       AA: SL.sampleAccuracy(SA, RA, N, rng, p).sampledAccuracy,
@@ -516,11 +543,16 @@
       });
       if (root.__SIGNALLAB_QA_FAULT_STOP_FIRST_STEP__) {
         state.isReadapting = false;
-        sampleLiveBenchEpisode();
+        if (!state.viewCheckpointPinned || root.__SIGNALLAB_QA_FAULT_READAPT_PINNED_JUMP__) {
+          sampleLiveBenchEpisode();
+        }
         renderAll();
         return;
       }
-      sampleLiveBenchEpisode();
+      // Q39 R6 closure: never jump the pinned single-episode display during background AB/BA readaptation!
+      if (!state.viewCheckpointPinned || root.__SIGNALLAB_QA_FAULT_READAPT_PINNED_JUMP__) {
+        sampleLiveBenchEpisode();
+      }
       renderAll();
       if (state.isReadapting && state.readaptPair.episodes < READAPT_TARGET_EPISODES) {
         state.loopTimer = setTimeout(scheduleReadaptTick, cadence.delayMs);
@@ -716,6 +748,7 @@
     if ($('tab-forgetting')) $('tab-forgetting').textContent = tr('tabForgetting');
     if ($('tab-factorial')) $('tab-factorial').textContent = tr('tabFactorial');
     if ($('tab-mechanisms')) $('tab-mechanisms').textContent = tr('tabMechanisms');
+    if ($('tab-retention')) $('tab-retention').textContent = tr('tabRetention');
     $('tab-pop').textContent = tr('tabPop');
     $('tab-noise').textContent = tr('tabNoise');
     $('tab-browser-batch').textContent = tr('tabBrowserBatch');
@@ -1520,16 +1553,39 @@
     }
 
     if (tab === 'mechanisms') {
-      const fm = exp.forgettingMechanisms;
-      if (!fm || !fm.byArm) {
+      const fmMain = exp.forgettingMechanisms;
+      if (!fmMain || !fmMain.byArm) {
         body.innerHTML = '<p class="muted">7-arm mechanisms study not loaded yet. Run report.py --forgetting-mechanisms runs/011.</p>';
         return;
       }
+      const isEn = state.lang === 'en';
+      const dsOptions = [
+        { key: 'main011', label: isEn ? 'Discovery 7-Arm (runs/011, K=8 p=0)' : '发现集 7 组主实验 (runs/011, K=8 p=0)', data: fmMain }
+      ];
+      if (exp.forgettingExtensions) {
+        if (exp.forgettingExtensions.replication) {
+          dsOptions.push({ key: 'replication', label: isEn ? 'Replication (runs/013, K=8 p=0)' : '独立重复集 (runs/013, K=8 p=0)', data: exp.forgettingExtensions.replication });
+        }
+        if (exp.forgettingExtensions.g2Anneal) {
+          dsOptions.push({ key: 'g2Anneal', label: isEn ? 'Delayed Clock (runs/012, G2/G)' : '延迟退火对照 (runs/012, G2/G)', data: exp.forgettingExtensions.g2Anneal });
+        }
+        if (exp.forgettingExtensions.k4Boundary) {
+          dsOptions.push({ key: 'k4Boundary', label: isEn ? 'Low Capacity (runs/014, K=4 p=0)' : '低容量边界 (runs/014, K=4 p=0)', data: exp.forgettingExtensions.k4Boundary });
+        }
+        if (exp.forgettingExtensions.noiseP02) {
+          dsOptions.push({ key: 'noiseP02', label: isEn ? 'Noisy Channel (runs/015, K=8 p=0.2)' : '带噪信道 (runs/015, K=8 p=0.2)', data: exp.forgettingExtensions.noiseP02 });
+        }
+      }
+      if (!state.mechSelectedDataset || !dsOptions.some(function (o) { return o.key === state.mechSelectedDataset; })) {
+        state.mechSelectedDataset = 'main011';
+      }
+      const activeDsObj = dsOptions.find(function (o) { return o.key === state.mechSelectedDataset; }) || dsOptions[0];
+      const fm = activeDsObj.data;
+
       if (state.mechSelectedEp === undefined || fm.checkpoints.indexOf(state.mechSelectedEp) < 0) {
         state.mechSelectedEp = fm.checkpoints.indexOf(5000) >= 0 ? 5000 : fm.checkpoints[fm.checkpoints.length - 1];
       }
       const selIdx = fm.checkpoints.indexOf(state.mechSelectedEp);
-      const isEn = state.lang === 'en';
       const fmtPp = function (stat) {
         return (stat.mean * 100 >= 0 ? '+' : '') + (stat.mean * 100).toFixed(2) + ' ± ' + (stat.halfCi95 * 100).toFixed(2) + ' pp';
       };
@@ -1551,8 +1607,14 @@
         D: isEn ? 'D · From-Scratch Continuous Decay' : 'D · 从零持续衰减',
         E: isEn ? 'E · Swapped One-Shot Shrink (0.96^80)' : 'E · 旧策略一次收缩 (0.96^80)',
         F: isEn ? 'F · From-Scratch One-Shot Shrink' : 'F · 从零一次收缩 (0.96^80)',
-        G: isEn ? 'G · From-Scratch Delayed 2000 Ep' : 'G · 从零显式延迟 2000 回合'
+        G: isEn ? 'G · From-Scratch Delayed 2000 Ep' : 'G · 从零显式延迟 2000 回合',
+        G2: isEn ? 'G2 · Delayed 2000 Ep (Display Anneal)' : 'G2 · 延迟 2000 回合（按展示回合退火）'
       };
+
+      const dsButtons = dsOptions.map(function (o) {
+        const act = o.key === state.mechSelectedDataset ? ' btn-primary' : '';
+        return '<button type="button" class="btn btn-sm mech-ds-btn' + act + '" data-ds="' + o.key + '">' + o.label + '</button>';
+      }).join(' ');
 
       const epButtons = fm.checkpoints.map(function (ep) {
         const act = ep === state.mechSelectedEp ? ' btn-primary' : '';
@@ -1563,12 +1625,14 @@
         const st = fm.byArm[a][selIdx];
         const ret = fm.returnToOriginal && fm.returnToOriginal[a] ? fm.returnToOriginal[a] : null;
         const nc = fm.nonConvergence15k && fm.nonConvergence15k[a] ? fm.nonConvergence15k[a] : null;
+        const lossVal = ret ? ret.lossFromStart[selIdx].mean : null;
+        const lossTxt = lossVal === null ? '—' : ((lossVal >= 0 ? '-' : '+') + fmtPct(Math.abs(lossVal)));
         return '<tr>' +
           '<td><strong>' + (armLabels[a] || a) + '</strong></td>' +
           '<td class="tabular">' + fmtPct(st.mean) + ' ± ' + fmtPct(st.halfCi95) + '</td>' +
           '<td class="tabular">[' + fmtPct(st.ci95Low) + ', ' + fmtPct(st.ci95High) + ']</td>' +
           '<td class="tabular">' + (ret ? fmtPct(ret.meanRetention[selIdx].mean) + ' (±' + fmtPct(ret.meanRetention[selIdx].halfCi95) + ')' : (isEn ? 'N/A (scratch)' : '不适用（从零）')) + '</td>' +
-          '<td class="tabular">' + (ret ? '-' + fmtPct(ret.lossFromStart[selIdx].mean) : '—') + '</td>' +
+          '<td class="tabular">' + lossTxt + '</td>' +
           '<td class="tabular">' + (nc ? (nc.belowThresholdCount + '/' + nc.totalDirections) : '—') + '</td>' +
           '</tr>';
       }).join('');
@@ -1583,7 +1647,8 @@
         ['B_minus_C', isEn ? 'B − C (Swapped Continuous vs Scratch Std)' : 'B − C（旧策略持续衰减 − 从零标准）'],
         ['E_minus_C', isEn ? 'E − C (Swapped One-Shot vs Scratch Std)' : 'E − C（旧策略一次收缩 − 从零标准）'],
         ['D_minus_G', isEn ? 'D − G (Scratch Decay vs Explicit 2k Delay)' : 'D − G（从零衰减 − 显式延迟 2k）'],
-        ['B_minus_D', isEn ? 'B − D (Old-Policy Reuse Under Equal Decay)' : 'B − D（同等衰减下旧策略优势）']
+        ['B_minus_D', isEn ? 'B − D (Old-Policy Reuse Under Equal Decay)' : 'B − D（同等衰减下旧策略优势）'],
+        ['G2_minus_G', isEn ? 'G2 − G (Display-Clock vs Effective-Clock Anneal)' : 'G2 − G（展示回合退火 − 有效学习退火）']
       ];
       const contrastRows = keyContrasts.map(function (item) {
         const ser = fm.contrasts[item[0]];
@@ -1597,29 +1662,36 @@
           '</tr>';
       }).join('');
 
-      // Return-to-original-partner breakdown (sender vs receiver side + E vs B retention diff)
+      // Return-to-original-partner breakdown (100% dynamically derived from data — zero hardcoded 99.27% / 16.4%!)
       let retHtml = '';
       if (fm.returnToOriginal && fm.returnToOriginal.A && fm.returnToOriginal.B && fm.returnToOriginal.E) {
         const retRows = ['A', 'B', 'E'].map(function (a) {
           const r = fm.returnToOriginal[a];
+          const lv = r.lossFromStart[selIdx].mean;
           return '<tr>' +
             '<td><strong>' + (armLabels[a] || a) + '</strong></td>' +
             '<td class="tabular">' + fmtPct(r.senderBack[selIdx].mean) + '</td>' +
             '<td class="tabular">' + fmtPct(r.receiverBack[selIdx].mean) + '</td>' +
             '<td class="tabular"><strong>' + fmtPct(r.meanRetention[selIdx].mean) + ' ± ' + fmtPct(r.meanRetention[selIdx].halfCi95) + '</strong></td>' +
-            '<td class="tabular">-' + fmtPct(r.lossFromStart[selIdx].mean) + '</td>' +
+            '<td class="tabular">' + (lv >= 0 ? '-' : '+') + fmtPct(Math.abs(lv)) + '</td>' +
             '</tr>';
         }).join('');
         const ebRet = fm.returnToOriginalContrasts && fm.returnToOriginalContrasts.E_minus_B ? fm.returnToOriginalContrasts.E_minus_B[selIdx] : null;
         const psE = fm.postShrinkBeforeLearning && fm.postShrinkBeforeLearning.E ? fm.postShrinkBeforeLearning.E : null;
+        const startE0 = fm.returnToOriginal.E.meanRetention && fm.returnToOriginal.E.meanRetention[0]
+          ? fmtPct(fm.returnToOriginal.E.meanRetention[0].mean, 2)
+          : '—';
+        const postShrinkE = psE && psE.returnToOriginalMean
+          ? fmtPct(psE.returnToOriginalMean.mean, 2)
+          : (isEn ? 'N/A' : '未测');
         retHtml =
           '<h4 style="margin:0.9rem 0 0.35rem;font-size:0.92rem;">' +
           (isEn ? 'Return-to-Original-Partner Retention (Read-Only Cross-Check Against Frozen Originals at Ep ' + state.mechSelectedEp + ')' : '换回原搭档只读保留率测试（相对冻结原策略，回合 ' + state.mechSelectedEp + '）') +
           '</h4>' +
           '<p class="muted" style="margin:0 0 0.4rem;font-size:0.82rem;">' +
           (isEn
-            ? ('Right after one-shot shrink before step 1, Arm E original-partner accuracy drops immediately from 99.27% to ' + (psE && psE.returnToOriginalMean ? fmtPct(psE.returnToOriginalMean.mean) : '16.4%') + '. At ep ' + state.mechSelectedEp + ', E − B original-partner retention is ' + (ebRet ? fmtPp(ebRet) + ' (' + ebRet.posCount + '+/' + ebRet.negCount + '-)' : '—') + '.')
-            : ('一次收缩后、首次学习前，E 组换回原搭档正确率即从 99.27% 降至 ' + (psE && psE.returnToOriginalMean ? fmtPct(psE.returnToOriginalMean.mean) : '16.4%') + '。在回合 ' + state.mechSelectedEp + '，E − B 原搭档保留率差为 ' + (ebRet ? fmtPp(ebRet) + '（+' + ebRet.posCount + '/−' + ebRet.negCount + '）' : '—') + '。')) +
+            ? ('Right after one-shot shrink (×' + (fm.oneShotMultiplier !== null && fm.oneShotMultiplier !== undefined ? fm.oneShotMultiplier.toFixed(6) : '—') + ') before step 1, Arm E soft original-partner accuracy drops from ' + startE0 + ' to ' + postShrinkE + ' (confidence attenuation; positive scaling preserves all argmax rankings until gradient updates begin). At ep ' + state.mechSelectedEp + ', E − B original-partner retention is ' + (ebRet ? fmtPp(ebRet) + ' (' + ebRet.posCount + '+/' + ebRet.negCount + '-)' : '—') + '.')
+            : ('一次收缩（×' + (fm.oneShotMultiplier !== null && fm.oneShotMultiplier !== undefined ? fm.oneShotMultiplier.toFixed(6) : '—') + '）后、首次学习前，E 组按概率执行的原搭档正确率即从 ' + startE0 + ' 降至 ' + postShrinkE + '（正数缩放先降低置信度、不改首选排名，后续梯度更新才改码）。在回合 ' + state.mechSelectedEp + '，E − B 原搭档保留率差为 ' + (ebRet ? fmtPp(ebRet) + '（+' + ebRet.posCount + '/−' + ebRet.negCount + '）' : '—') + '。')) +
           '</p>' +
           '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
           '<th>Arm</th>' +
@@ -1631,50 +1703,81 @@
       }
 
       // Q35 Exact expected reward gradient signal vs conditional noise RMS & split-branch deltaJ
+      // Q39 N5 closure: NEVER silently fall back to ep=1000 when ep=15000 has no pre-update probe!
       let gradHtml = '';
-      const g11 = exp.gradientDiagnostics && exp.gradientDiagnostics.run011 ? exp.gradientDiagnostics.run011 : null;
-      if (g11 && g11.byArmAndEpisode) {
-        const probeEp = g11.byArmAndEpisode.A[String(state.mechSelectedEp)] ? String(state.mechSelectedEp) : '1000';
-        const gRows = ['A', 'B', 'C', 'D', 'E', 'F'].map(function (a) {
-          const st = g11.byArmAndEpisode[a] && g11.byArmAndEpisode[a][probeEp];
-          if (!st) return '';
-          return '<tr>' +
-            '<td><strong>' + a + '</strong> <span class="muted" style="font-size:0.75rem;">(' + st.timing + ')</span></td>' +
-            '<td class="tabular">' + st.exactRewardGradNorm.toFixed(5) + '</td>' +
-            '<td class="tabular">' + st.sampledRewardGradNorm.toFixed(5) + '</td>' +
-            '<td class="tabular">' + st.condNoiseRms.toFixed(5) + '</td>' +
-            '<td class="tabular">' + (st.snr !== null ? st.snr.toFixed(3) : 'N/A') + '</td>' +
-            '<td class="tabular">' + (st.cosineSignalSampled !== null ? (st.cosineSignalSampled >= 0 ? '+' : '') + st.cosineSignalSampled.toFixed(3) : 'N/A') + '</td>' +
-            '<td class="tabular">' + (st.deltaJ_shrinkOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_shrinkOnly * 100).toFixed(3) + ' pp</td>' +
-            '<td class="tabular">' + (st.deltaJ_rewardOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_rewardOnly * 100).toFixed(3) + ' pp</td>' +
-            '<td class="tabular">' + (st.deltaJ_entropyOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_entropyOnly * 100).toFixed(3) + ' pp</td>' +
-            '<td class="tabular"><strong>' + (st.deltaJ_fullStep * 100 >= 0 ? '+' : '') + (st.deltaJ_fullStep * 100).toFixed(3) + ' pp</strong></td>' +
-            '</tr>';
-        }).join('');
-        gradHtml =
-          '<h4 style="margin:0.9rem 0 0.35rem;font-size:0.92rem;">' +
-          (isEn ? 'Q35 Read-Only Exact Reward Gradient Signal vs Conditional Batch Noise RMS & Single-Step ΔJ (Pre-Update Probe Ep ' + probeEp + ')' : 'Q35 独立只读诊断：精确期望梯度信号、条件批噪声 RMS 与单步分支 ΔJ（更新前探针回合 ' + probeEp + '）') +
-          '</h4>' +
-          '<div class="chart-img-frame"><img src="reports/charts/gradient_signal_noise.svg" alt="Exact Expected Reward Gradient Signal and Batch Sampling Noise RMS" /></div>' +
-          '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
-          '<th>Arm & Timing</th><th>||E[g_rew]||</th><th>||g_samp||</th><th>Cond Noise RMS</th><th>SNR</th><th>Cosine</th><th>ΔJ Shrink</th><th>ΔJ Reward</th><th>ΔJ Entropy</th><th>ΔJ Full Step</th>' +
-          '</tr></thead><tbody>' + gRows + '</tbody></table></div>';
+      const activeGrad = state.mechSelectedDataset === 'main011'
+        ? (exp.gradientDiagnostics && exp.gradientDiagnostics.run011)
+        : (state.mechSelectedDataset === 'noiseP02' ? (exp.gradientDiagnostics && exp.gradientDiagnostics.run015) : null);
+      if (activeGrad && activeGrad.byArmAndEpisode) {
+        const firstArmKey = Object.keys(activeGrad.byArmAndEpisode)[0];
+        const hasProbeForEp = Boolean(firstArmKey && activeGrad.byArmAndEpisode[firstArmKey][String(state.mechSelectedEp)]);
+        if (!hasProbeForEp && !root.__SIGNALLAB_QA_FAULT_15K_FALLBACK__) {
+          gradHtml =
+            '<h4 style="margin:0.9rem 0 0.35rem;font-size:0.92rem;">' +
+            (isEn ? 'Q35 Pre-Update Gradient Diagnostics (Ep ' + state.mechSelectedEp + ')' : 'Q35 更新前梯度与噪声诊断（回合 ' + state.mechSelectedEp + '）') +
+            '</h4>' +
+            '<p class="muted" id="mech-grad-not-probed" style="margin:0 0 0.5rem;font-size:0.84rem;">' +
+            (isEn
+              ? ('Not probed at final checkpoint ' + state.mechSelectedEp + ' (no next-step training update occurs after the terminal episode; select 0–10,000 to inspect pre-update gradient signal, noise RMS, and split-branch ΔJ).')
+              : ('终点回合 ' + state.mechSelectedEp + ' 未测更新前梯度探针（训练在此终止，不存在下一步更新；请切换至 0–10,000 回合查看精确期望梯度信号、条件批噪声 RMS 与分支 ΔJ）。')) +
+            '</p>';
+        } else {
+          const probeEp = hasProbeForEp ? String(state.mechSelectedEp) : '1000';
+          const gradArms = Object.keys(activeGrad.byArmAndEpisode);
+          const gRows = gradArms.map(function (a) {
+            const st = activeGrad.byArmAndEpisode[a] && activeGrad.byArmAndEpisode[a][probeEp];
+            if (!st) return '';
+            const extraNote = (probeEp === '0' && (a === 'E' || a === 'F'))
+              ? (isEn ? ' · grad at 0+ post-shrink' : ' · 梯度取自 0+ 收缩后采样点')
+              : '';
+            return '<tr>' +
+              '<td><strong>' + a + '</strong> <span class="muted" style="font-size:0.75rem;">(' + st.timing + extraNote + ')</span></td>' +
+              '<td class="tabular">' + st.exactRewardGradNorm.toFixed(5) + '</td>' +
+              '<td class="tabular">' + st.sampledRewardGradNorm.toFixed(5) + '</td>' +
+              '<td class="tabular">' + st.condNoiseRms.toFixed(5) + '</td>' +
+              '<td class="tabular">' + (st.snr !== null ? st.snr.toFixed(3) : 'N/A') + '</td>' +
+              '<td class="tabular">' + (st.cosineSignalSampled !== null ? (st.cosineSignalSampled >= 0 ? '+' : '') + st.cosineSignalSampled.toFixed(3) : 'N/A') + '</td>' +
+              '<td class="tabular">' + (st.deltaJ_shrinkOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_shrinkOnly * 100).toFixed(3) + ' pp</td>' +
+              '<td class="tabular">' + (st.deltaJ_rewardOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_rewardOnly * 100).toFixed(3) + ' pp</td>' +
+              '<td class="tabular">' + (st.deltaJ_entropyOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_entropyOnly * 100).toFixed(3) + ' pp</td>' +
+              '<td class="tabular"><strong>' + (st.deltaJ_fullStep * 100 >= 0 ? '+' : '') + (st.deltaJ_fullStep * 100).toFixed(3) + ' pp</strong></td>' +
+              '</tr>';
+          }).join('');
+          gradHtml =
+            '<h4 style="margin:0.9rem 0 0.35rem;font-size:0.92rem;">' +
+            (isEn ? 'Q35 Read-Only Exact Reward Gradient Signal vs Conditional Batch Noise RMS & Single-Step ΔJ (Pre-Update Probe Ep ' + probeEp + ')' : 'Q35 独立只读诊断：精确期望梯度信号、条件批噪声 RMS 与单步分支 ΔJ（更新前探针回合 ' + probeEp + '）') +
+            '</h4>' +
+            (state.mechSelectedDataset === 'main011' ? '<div class="chart-img-frame"><img src="reports/charts/gradient_signal_noise.svg" alt="Exact Expected Reward Gradient Signal and Batch Sampling Noise RMS" /></div>' : '') +
+            '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+            '<th>Arm & Timing</th><th>||E[g_rew]||</th><th>||g_samp||</th><th>Cond Noise RMS</th><th>SNR</th><th>Cosine</th><th>ΔJ Shrink</th><th>ΔJ Reward</th><th>ΔJ Entropy</th><th>ΔJ Full Step</th>' +
+            '</tr></thead><tbody>' + gRows + '</tbody></table></div>';
+        }
       }
 
-      // 20-pair traceable raw table
-      const pairRows = (fm.pairScatter || []).map(function (ps) {
-        return '<tr>' +
-          '<td class="tabular">' + ps.pairIndex + ' (' + ps.seedA + '/' + ps.seedB + ')</td>' +
-          '<td class="tabular">' + (ps.preCrossMean !== null ? fmtPct(ps.preCrossMean) : '—') + '</td>' +
-          '<td class="tabular">' + fmtPct(ps.arms5000.A) + '</td>' +
-          '<td class="tabular">' + fmtPct(ps.arms5000.B) + '</td>' +
-          '<td class="tabular">' + fmtPct(ps.arms5000.C) + '</td>' +
-          '<td class="tabular">' + fmtPct(ps.arms5000.D) + '</td>' +
-          '<td class="tabular">' + fmtPct(ps.arms5000.E) + '</td>' +
-          '<td class="tabular">' + fmtPct(ps.arms5000.G) + '</td>' +
-          '<td class="tabular"><strong>' + (ps.E_minus_B_5000 >= 0 ? '+' : '') + (ps.E_minus_B_5000 * 100).toFixed(2) + ' pp</strong></td>' +
-          '<td class="tabular">' + fmtPct(ps.orig5000.B) + ' / ' + fmtPct(ps.orig5000.E) + '</td>' +
-          '</tr>';
+      // Q39 N5 closure: dynamic per-checkpoint 20-pair details table across ALL present arms INCLUDING F!
+      const tableEp = root.__SIGNALLAB_QA_FAULT_FIXED_5K_TABLE__ ? 5000 : state.mechSelectedEp;
+      const shownArms = root.__SIGNALLAB_QA_FAULT_OMIT_F__
+        ? fm.arms.filter(function (a) { return a !== 'F'; })
+        : fm.arms.slice();
+      const detailsList = (fm.pairDetailsByCheckpoint && fm.pairDetailsByCheckpoint[String(tableEp)]) || [];
+      const hasEB = shownArms.indexOf('E') >= 0 && shownArms.indexOf('B') >= 0;
+      const hasOrigBE = fm.returnToOriginal && fm.returnToOriginal.B && fm.returnToOriginal.E;
+      const pairHeaders =
+        '<th>Pair (Seeds)</th>' +
+        shownArms.map(function (a) { return '<th>' + a + '@' + tableEp + '</th>'; }).join('') +
+        (hasEB ? '<th>E−B@' + tableEp + '</th>' : '') +
+        (hasOrigBE ? '<th>' + (isEn ? 'Orig B / E (S→R0 | S0→R)' : '原搭档 B / E (均值)') + '</th>' : '');
+      const pairRows = detailsList.map(function (pd) {
+        const armTds = shownArms.map(function (a) {
+          return '<td class="tabular">' + fmtPct(pd.arms[a]) + '</td>';
+        }).join('');
+        const ebTd = hasEB
+          ? '<td class="tabular"><strong>' + (pd.E_minus_B >= 0 ? '+' : '') + (pd.E_minus_B * 100).toFixed(2) + ' pp</strong></td>'
+          : '';
+        const origTd = hasOrigBE
+          ? '<td class="tabular">' + fmtPct(pd.orig.B.mean) + ' / ' + fmtPct(pd.orig.E.mean) + '</td>'
+          : '';
+        return '<tr><td class="tabular">' + pd.pairIndex + ' (' + pd.seedA + '/' + pd.seedB + ')</td>' + armTds + ebTd + origTd + '</tr>';
       }).join('');
 
       // Separate backup extensions addendum (never merged with discovery runs/011!)
@@ -1711,18 +1814,27 @@
 
       const corrTxt = fm.earlyReuseCorrelation
         ? (isEn
-          ? (' Early 1,000-ep B − D = ' + fmtPp(fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)]) + ' (' + fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)].posCount + '/20 positive); observational correlation with initial cross compatibility r = ' + fm.earlyReuseCorrelation.pairLevelR_BD_1k.toFixed(3) + ' (n=20 pairs) / ' + fm.earlyReuseCorrelation.dirLevelR_BD_1k.toFixed(3) + ' (n=40 dirs), vs E − F r = ' + (fm.earlyReuseCorrelation.pairLevelR_EF_1k || 0).toFixed(3) + ' (observational only).')
-          : (' 第 1,000 回合 B − D = ' + fmtPp(fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)]) + '（' + fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)].posCount + '/20 对正向）；与初始跨队兼容度的观察性相关 r = ' + fm.earlyReuseCorrelation.pairLevelR_BD_1k.toFixed(3) + '（n=20 对）/ ' + fm.earlyReuseCorrelation.dirLevelR_BD_1k.toFixed(3) + '（n=40 方向），而 E − F 仅 r = ' + (fm.earlyReuseCorrelation.pairLevelR_EF_1k || 0).toFixed(3) + '（仅为观察性相关，非因果操纵）。'))
+          ? (' Early 1,000-ep B − D = ' + fmtPp(fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)]) + ' (' + fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)].posCount + '/20 positive); observational correlation with initial cross compatibility r = ' + fm.earlyReuseCorrelation.pairLevelR_BD_1k.toFixed(3) + ' (n=20 pairs) / ' + fm.earlyReuseCorrelation.dirLevelR_BD_1k.toFixed(3) + ' (n=40 dirs)' + (fm.earlyReuseCorrelation.pairLevelR_EF_1k !== undefined ? ', vs E − F r = ' + fm.earlyReuseCorrelation.pairLevelR_EF_1k.toFixed(3) : '') + ' (observational only).')
+          : (' 第 1,000 回合 B − D = ' + fmtPp(fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)]) + '（' + fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)].posCount + '/20 对正向）；与初始跨队兼容度的观察性相关 r = ' + fm.earlyReuseCorrelation.pairLevelR_BD_1k.toFixed(3) + '（n=20 对）/ ' + fm.earlyReuseCorrelation.dirLevelR_BD_1k.toFixed(3) + '（n=40 方向）' + (fm.earlyReuseCorrelation.pairLevelR_EF_1k !== undefined ? '，而 E − F 仅 r = ' + fm.earlyReuseCorrelation.pairLevelR_EF_1k.toFixed(3) : '') + '（仅为观察性相关，非因果操纵）。'))
         : '';
 
+      const headSummary = eb5
+        ? (isEn
+          ? ('Dataset ' + fm.sourceRun + ' (n=' + fm.nPairs + ' pairs, K=' + fm.K + ', p=' + fm.noiseP + ', oneShotMultiplier=' + (fm.oneShotMultiplier !== null ? fm.oneShotMultiplier.toFixed(6) : '—') + '): 5,000-ep E − B = <strong>' + fmtPp(eb5) + '</strong> ' + fmtCiRange(eb5) + ' (' + eb5.posCount + '/' + fm.nPairs + ' positive) → <strong>' + verdictTxt + '</strong>.' + (fm.cExtra3000 && fm.G5k_minus_C3k ? (' C at 3,000 ep = ' + fmtPct(fm.cExtra3000.mean) + ' vs G at 5,000 ep = ' + fmtPct(fm.byArm.G[fm.checkpoints.indexOf(5000)].mean) + ' (G5k−C3k ' + fmtPp(fm.G5k_minus_C3k) + ').') : '') + corrTxt)
+          : ('数据集 ' + fm.sourceRun + '（n=' + fm.nPairs + ' 对，K=' + fm.K + '，p=' + fm.noiseP + '，一次收缩倍率=' + (fm.oneShotMultiplier !== null ? fm.oneShotMultiplier.toFixed(6) : '—') + '）：5,000 回合 E − B = <strong>' + fmtPp(eb5) + '</strong> ' + fmtCiRange(eb5) + '（' + eb5.posCount + '/' + fm.nPairs + ' 对正向）→ <strong>' + verdictTxt + '</strong>。' + (fm.cExtra3000 && fm.G5k_minus_C3k ? (' C 在 3,000 回合为 ' + fmtPct(fm.cExtra3000.mean) + '，G 在 5,000 回合为 ' + fmtPct(fm.byArm.G[fm.checkpoints.indexOf(5000)].mean) + '（G5k−C3k ' + fmtPp(fm.G5k_minus_C3k) + '）。') : '') + corrTxt))
+        : (isEn
+          ? ('Dataset ' + fm.sourceRun + ' (n=' + fm.nPairs + ' pairs, K=' + fm.K + ', p=' + fm.noiseP + '): delayed annealing clock comparison G2 vs G.')
+          : ('数据集 ' + fm.sourceRun + '（n=' + fm.nPairs + ' 对，K=' + fm.K + '，p=' + fm.noiseP + '）：延迟退火时钟对照 G2 与 G。'));
+
       body.innerHTML =
-        '<div class="chart-img-frame"><img src="reports/charts/forgetting_mechanisms.svg" alt="Seven-Arm Re-Adaptation Comparison at K = 8" /></div>' +
-        '<div class="chart-img-frame" style="margin-top:0.6rem;"><img src="reports/charts/partner_retention.svg" alt="New-Partner Gain and Original-Partner Retention Trade-Off at K = 8" /></div>' +
-        '<p class="muted" style="margin:0.55rem 0;">' +
-        (isEn
-          ? ('Pre-registered primary endpoint (runs/011, n=' + fm.nPairs + ' fresh pairs 15001/16001, K=8, p=0): 5,000-ep E − B = <strong>' + fmtPp(eb5) + '</strong> ' + fmtCiRange(eb5) + ' (' + eb5.posCount + '/20 positive) → <strong>' + verdictTxt + '</strong>. C at 3,000 ep = ' + fmtPct(fm.cExtra3000.mean) + ' vs G at 5,000 ep = ' + fmtPct(fm.byArm.G[fm.checkpoints.indexOf(5000)].mean) + ' (G5k−C3k ' + fmtPp(fm.G5k_minus_C3k) + ').' + corrTxt)
-          : ('预注册唯一主指标（runs/011，n=' + fm.nPairs + ' 对全新种子 15001/16001，K=8，p=0）：5,000 回合 E − B = <strong>' + fmtPp(eb5) + '</strong> ' + fmtCiRange(eb5) + '（' + eb5.posCount + '/20 对正向）→ <strong>' + verdictTxt + '</strong>。C 在 3,000 回合为 ' + fmtPct(fm.cExtra3000.mean) + '，G 在 5,000 回合（有效学习 3,000）为 ' + fmtPct(fm.byArm.G[fm.checkpoints.indexOf(5000)].mean) + '（G5k−C3k ' + fmtPp(fm.G5k_minus_C3k) + '）。' + corrTxt)) +
-        '</p>' +
+        (state.mechSelectedDataset === 'main011'
+          ? '<div class="chart-img-frame"><img src="reports/charts/forgetting_mechanisms.svg" alt="Seven-Arm Re-Adaptation Comparison at K = 8" /></div>' +
+            '<div class="chart-img-frame" style="margin-top:0.6rem;"><img src="reports/charts/partner_retention.svg" alt="New-Partner Gain and Original-Partner Retention Trade-Off at K = 8" /></div>'
+          : '') +
+        '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;margin:0.6rem 0 0.35rem;">' +
+        '<strong style="font-size:0.84rem;">' + (isEn ? 'Study Dataset (Separate, Never Merged):' : '切换独立数据集（分列展示、绝不合并）：') + '</strong>' + dsButtons +
+        '</div>' +
+        '<p class="muted" style="margin:0.45rem 0;">' + headSummary + '</p>' +
         '<div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin:0.55rem 0;">' +
         '<strong style="font-size:0.86rem;">' + (isEn ? 'Inspect Checkpoint Episode:' : '按回合切换查看：') + '</strong>' + epButtons +
         '</div>' +
@@ -1732,17 +1844,19 @@
         '<th>95% CI</th>' +
         '<th>' + (isEn ? 'Orig Partner Retention' : '原搭档保留率') + '</th>' +
         '<th>' + (isEn ? 'Orig Loss' : '原搭档损失') + '</th>' +
-        '<th>' + (isEn ? '15k <98% Dirs' : '15k 未达 98%') + '</th>' +
+        '<th>' + (isEn ? '15k <Bound−2% Dirs' : '15k 低于上限−2%') + '</th>' +
         '</tr></thead><tbody>' + armRows + '</tbody></table></div>' +
         '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.92rem;">' + (isEn ? 'Paired Contrasts at Ep ' + state.mechSelectedEp + ' (n=' + fm.nPairs + ' Independent Seed Pairs)' : '回合 ' + state.mechSelectedEp + ' 配对差值与 95% 区间（n=' + fm.nPairs + ' 独立种子对）') + '</h4>' +
         '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Contrast</th><th>Mean ± Half-CI</th><th>95% CI</th><th>Pairs (+ / − / =)</th></tr></thead><tbody>' + contrastRows + '</tbody></table></div>' +
         retHtml +
         gradHtml +
         extHtml +
-        '<details style="margin-top:0.8rem;"><summary style="cursor:pointer;font-weight:700;font-size:0.88rem;">' +
-        (isEn ? 'Traceable 20-Pair Raw Table (5,000 Ep & Original-Partner Retention)' : '展开 20 对原始样本明细表（5,000 回合与原搭档保留率，可逐对溯源）') +
+        '<details id="mech-pair-details" style="margin-top:0.8rem;"><summary style="cursor:pointer;font-weight:700;font-size:0.88rem;">' +
+        (isEn
+          ? ('Traceable ' + fm.nPairs + '-Pair Raw Table at Ep ' + tableEp + ' (All ' + shownArms.length + ' Arms: ' + shownArms.join(', ') + ')')
+          : ('展开 ' + fm.nPairs + ' 对原始样本明细表（回合 ' + tableEp + ' · 全部 ' + shownArms.length + ' 组：' + shownArms.join('、') + '，随回合同步更新）')) +
         '</summary><div class="data-table-wrap" style="margin-top:0.45rem;"><table class="data-table"><thead><tr>' +
-        '<th>Pair (Seeds)</th><th>PreCross</th><th>A@5k</th><th>B@5k</th><th>C@5k</th><th>D@5k</th><th>E@5k</th><th>G@5k</th><th>E−B@5k</th><th>Orig@5k B / E</th>' +
+        pairHeaders +
         '</tr></thead><tbody>' + pairRows + '</tbody></table></div></details>';
 
       body.querySelectorAll('.mech-ep-btn').forEach(function (btn) {
@@ -1751,6 +1865,192 @@
           renderBatchPanel();
         });
       });
+      body.querySelectorAll('.mech-ds-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.mechSelectedDataset = btn.getAttribute('data-ds');
+          renderBatchPanel();
+        });
+      });
+      return;
+    }
+
+    if (tab === 'retention') {
+      const v6 = exp.v060RetentionStudies;
+      if (!v6 || !v6.q42 || !v6.q43 || !v6.q44) {
+        body.innerHTML = '<p class="muted">v0.6.0 retention &amp; return studies not loaded yet. Run report.py to embed Q40-Q44.</p>';
+        return;
+      }
+      const isEn = state.lang === 'en';
+      const fmtPp = function (stat) {
+        return (stat.mean * 100 >= 0 ? '+' : '') + (stat.mean * 100).toFixed(2) + ' ± ' + (stat.halfCi95 * 100).toFixed(2) + ' pp';
+      };
+      const fmtCi = function (stat) {
+        return '[' + (stat.ci95Low * 100 >= 0 ? '+' : '') + (stat.ci95Low * 100).toFixed(2) + ', ' + (stat.ci95High * 100 >= 0 ? '+' : '') + (stat.ci95High * 100).toFixed(2) + '] pp';
+      };
+
+      // 1. Q40 Confidence Attenuation vs Codebook Rewriting
+      let q40Html = '';
+      if (v6.q40 && v6.q40.runs011) {
+        const q40_11 = v6.q40.runs011;
+        const stOrder = ['0-', '0+', '25', '50', '200', '1000', '5000'];
+        const q40Rows = stOrder.map(function (st) {
+          const d = q40_11.armEStages[st];
+          if (!d) return '';
+          return '<tr>' +
+            '<td><strong>' + st + '</strong></td>' +
+            '<td>' + fmtPct(d.origSoft) + '</td>' +
+            '<td>' + fmtPct(d.origFixedInvCal) + '</td>' +
+            '<td>' + fmtPct(d.origGreedy) + '</td>' +
+            '<td>' + d.totalPreservedArgmax + ' / 640</td>' +
+            '<td>' + fmtPct(d.newSoft) + '</td>' +
+            '</tr>';
+        }).join('');
+        const b40 = q40_11.armB40Batch1kTo2k;
+        q40Html =
+          '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.94rem;">' +
+          (isEn ? '1. Q40 Confidence Drop vs True Codebook Rewriting (runs/011 Read-Only Replay, Parity Error 0.00e+00)' : '1. Q40 置信度衰减与真实改码分离（runs/011 只读重放，轨迹误差 0.00e+00）') +
+          '</h4>' +
+          '<p class="muted" style="margin:0 0 0.45rem;font-size:0.82rem;">' +
+          (isEn
+            ? ('One-shot shrink (0- → 0+) drops soft original-partner accuracy 99.27% → 16.37% while keeping 640/640 argmax actions and 99.69% greedy intact; fixed inverse temperature (×' + q40_11.fixedInverseTempMultiplier.toFixed(2) + ') restores exact 99.27%. True irreversible rewriting occurs during subsequent training (25→5,000 ep). In Arm B 1k→2k (40 batches, 0.00e+00 recon err): soft drops ' + (b40.softTotalDelta.mean * 100).toFixed(2) + ' pp = shrink ' + (b40.softShrinkSum.mean * 100).toFixed(2) + ' + learn +' + (b40.softLearnSum.mean * 100).toFixed(2) + ' pp while greedy rises +' + (b40.greedyTotalDelta.mean * 100).toFixed(2) + ' pp (shrink 0.00 pp).')
+            : ('一次收缩（0- → 0+）仅把按概率回配从 99.27% 压低到 16.37%，全部 640/640 首选动作与 99.69% 贪心回配完好无损，固定逆倍数（×' + q40_11.fixedInverseTempMultiplier.toFixed(2) + '）可精确恢复至 99.27%；真正的不可逆改码发生在后续训练（25→5,000 回合）。B 组 1k→2k 全部 40 批精分（还原误差 0.00e+00）：按概率净降 ' + (b40.softTotalDelta.mean * 100).toFixed(2) + ' pp = 收缩 ' + (b40.softShrinkSum.mean * 100).toFixed(2) + ' + 学习 +' + (b40.softLearnSum.mean * 100).toFixed(2) + ' pp，而贪心净升 +' + (b40.greedyTotalDelta.mean * 100).toFixed(2) + ' pp（收缩项严格 0.00 pp）。')) +
+          '</p>' +
+          '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>' + (isEn ? 'Arm E Stage' : 'E 组阶段') + '</th>' +
+          '<th>' + (isEn ? 'Orig Soft' : '原搭档概率') + '</th>' +
+          '<th>' + (isEn ? 'Fixed Inverse Cal' : '固定逆温校准') + '</th>' +
+          '<th>' + (isEn ? 'Orig Greedy' : '原搭档贪心') + '</th>' +
+          '<th>' + (isEn ? 'Argmax Preserved' : '首选保持') + '</th>' +
+          '<th>' + (isEn ? 'New Partner Soft' : '新搭档概率') + '</th>' +
+          '</tr></thead><tbody>' + q40Rows + '</tbody></table></div>';
+      }
+
+      // 2. Q42 13-Arm Screening
+      const q42 = v6.q42;
+      const q42Rows = q42.arms.map(function (arm) {
+        const a5 = q42.byArm[arm].at5000;
+        const origStr = a5.meanRetention ? fmtPct(a5.meanRetention.mean) : 'N/A';
+        const sbStr = a5.senderBack ? fmtPct(a5.senderBack.mean) : 'N/A';
+        const rbStr = a5.receiverBack ? fmtPct(a5.receiverBack.mean) : 'N/A';
+        const wsStr = a5.worstSide ? fmtPct(a5.worstSide.mean) : 'N/A';
+        const diffNew = a5.newSoftMinusE ? fmtPp(a5.newSoftMinusE) : '—';
+        const mark = arm === q42.selectedCandidate ? ' ★' : '';
+        return '<tr' + (arm === q42.selectedCandidate ? ' style="font-weight:700;background:rgba(42,127,98,0.08);"' : '') + '>' +
+          '<td>' + arm + mark + '</td>' +
+          '<td>' + fmtPct(a5.newSoft.mean) + '</td>' +
+          '<td>' + diffNew + '</td>' +
+          '<td>' + origStr + '</td>' +
+          '<td>' + sbStr + '</td>' +
+          '<td>' + rbStr + '</td>' +
+          '<td>' + wsStr + '</td>' +
+          '</tr>';
+      }).join('');
+
+      // 3. Q43 Independent Confirmation
+      const q43 = v6.q43;
+      const g1 = q43.dualGatesAt5000.gate1_origMeanGainVsE;
+      const g2 = q43.dualGatesAt5000.gate2_newPartnerDiffVsE;
+      const bd = q43.bilateralDisclosureAt5000;
+      const cand = q43.lockedCandidate;
+      const q43Rows = ['A', 'B', 'C', 'E', cand].map(function (arm) {
+        const a5 = q43.byArm[arm].at5000;
+        const a15 = q43.byArm[arm].at15000;
+        return '<tr' + (arm === cand ? ' style="font-weight:700;background:rgba(42,127,98,0.08);"' : '') + '>' +
+          '<td>' + arm + '</td>' +
+          '<td>' + fmtPct(a5.newSoft.mean) + ' ± ' + fmtPct(a5.newSoft.halfCi95) + '</td>' +
+          '<td>' + (a5.meanRetention ? fmtPct(a5.meanRetention.mean) + ' ± ' + fmtPct(a5.meanRetention.halfCi95) : 'N/A') + '</td>' +
+          '<td>' + (a5.senderBack ? fmtPct(a5.senderBack.mean) : 'N/A') + '</td>' +
+          '<td>' + (a5.receiverBack ? fmtPct(a5.receiverBack.mean) : 'N/A') + '</td>' +
+          '<td>' + (a5.worstSide ? fmtPct(a5.worstSide.mean) : 'N/A') + '</td>' +
+          '<td>' + fmtPct(a15.newSoft.mean) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      // 4. Q44 Real Return Retraining & Switch-Back
+      const q44 = v6.q44;
+      const q44Rows = q44.arms.map(function (arm) {
+        const d = q44.byArm[arm];
+        const last = d.meanReturnCurveSoft.length - 1;
+        return '<tr>' +
+          '<td><strong>' + arm + '</strong></td>' +
+          '<td>' + fmtPct(d.preReturn5k_newSoft.mean) + '</td>' +
+          '<td>' + fmtPct(d.preReturn5k_origMeanSoft.mean) + '</td>' +
+          '<td>' + fmtPct(d.meanReturnCurveSoft[last].mean) + ' ± ' + fmtPct(d.meanReturnCurveSoft[last].halfCi95) + '</td>' +
+          '<td>' + fmtPct(d.senderReturnCurveSoft[last].mean) + ' / ' + fmtPct(d.receiverReturnCurveSoft[last].mean) + '</td>' +
+          '<td>' + fmtPct(d.switchBackAfterReturn_soft.mean) + ' (' + (-d.switchBackLossVs5k_soft.mean * 100).toFixed(1) + ' pp)</td>' +
+          '<td>' + fmtPct(d.continueCtrl2k_newSoft.mean) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      // 5. Exploratory Extensions X1–X3
+      let extHtml = '';
+      if (v6.extensions) {
+        const ex = v6.extensions;
+        const bullets = [];
+        if (ex.x1 && ex.x1.runs014 && ex.x1.runs019) {
+          bullets.push(isEn
+            ? ('<li><strong>X1 (K=4 Who Changes First):</strong> runs/014 had only ' + ex.x1.runs014.even2222SenderTablesCount + '/40 even 2/2/2/2 sender tables and Arm A @1k changed ' + ex.x1.runs014.armA_ownDecoded.rawCorrectChanged + ' own-decoded vs ' + ex.x1.runs014.armA_ownDecoded.rawWrongChanged + ' wrong targets; fresh runs/019 replicated ' + ex.x1.runs019.even2222SenderTablesCount + '/40 even tables and ' + ex.x1.runs019.armA_ownDecoded.rawCorrectChanged + ' vs ' + ex.x1.runs019.armA_ownDecoded.rawWrongChanged + ' (20/20 pairs positive).</li>')
+            : ('<li><strong>X1（K=4 谁先改码）：</strong>runs/014 仅 ' + ex.x1.runs014.even2222SenderTablesCount + '/40 张均匀 2/2/2/2 发送表，A 组 1k 正确目标改码 ' + ex.x1.runs014.armA_ownDecoded.rawCorrectChanged + '、错误目标 ' + ex.x1.runs014.armA_ownDecoded.rawWrongChanged + '；全新样本 runs/019 复现为 ' + ex.x1.runs019.even2222SenderTablesCount + '/40 张均匀表与 ' + ex.x1.runs019.armA_ownDecoded.rawCorrectChanged + ' vs ' + ex.x1.runs019.armA_ownDecoded.rawWrongChanged + '（20/20 对正向）。</li>'));
+        }
+        if (ex.x2 && ex.x2.decompositionAt5000) {
+          const d5 = ex.x2.decompositionAt5000;
+          const d15 = ex.x2.decompositionAt15000;
+          bullets.push(isEn
+            ? ('<li><strong>X2 (Schedule Decomposition, runs/020, 0.00e+00 equivalence):</strong> At 5k, total G2−C (' + (d5.total_G2_minus_Cstd.mean * 100).toFixed(2) + ' pp) = budget loss (' + (d5.factor1_pureBudgetLoss_CstdEffMinusCstdFull.mean * 100).toFixed(2) + ' pp) + RNG offset (' + (d5.factor2_pureRngOffset_atEffBudget.mean * 100).toFixed(2) + ' pp, 10/20+) + anneal shift (+' + (d5.factor3_pureAnnealShift_G2MinusG.mean * 100).toFixed(2) + ' pp, 20/20+). At 15k, faster anneal reverses in mean (' + (d15.factor3_pureAnnealShift_G2MinusG.mean * 100).toFixed(2) + ' pp) due to occasional 7/8 symbol collapse.</li>')
+            : ('<li><strong>X2（训练日程精确拆解，runs/020，等价误差 0.00e+00）：</strong>5,000 回合总差 G2−C（' + (d5.total_G2_minus_Cstd.mean * 100).toFixed(2) + ' pp）= 少学 2k 预算（' + (d5.factor1_pureBudgetLoss_CstdEffMinusCstdFull.mean * 100).toFixed(2) + ' pp）+ 随机段偏移（' + (d5.factor2_pureRngOffset_atEffBudget.mean * 100).toFixed(2) + ' pp，10/20 正）+ 退火时钟提前（+' + (d5.factor3_pureAnnealShift_G2MinusG.mean * 100).toFixed(2) + ' pp，20/20 正）。但 15,000 回合终点处提前退火均值反转（' + (d15.factor3_pureAnnealShift_G2MinusG.mean * 100).toFixed(2) + ' pp），源于偶发 7/8 符号塌缩。</li>'));
+        }
+        if (ex.x3 && ex.x3.x3a_noise02_K8 && ex.x3.x3b_capacity_K4) {
+          const x3a = ex.x3.x3a_noise02_K8;
+          const x3b = ex.x3.x3b_capacity_K4;
+          const u3a = x3a.summary.ep5000.UL_S_minus_E;
+          const u3b = x3b.summary.ep5000.UL_S_minus_E;
+          bullets.push(isEn
+            ? ('<li><strong>X3 (Out-of-Domain Generalization &amp; Chaos Invariant):</strong> Under K=8, p=0.20 (ceiling 80%, runs/021), UL_S beats E by +' + (u3a.newSoft.mean * 100).toFixed(2) + ' pp new (' + fmtPct(x3a.summary.ep5000.arms.UL_S.newSoft.mean) + ') and +' + (u3a.origMean.mean * 100).toFixed(2) + ' pp orig; under K=4, p=0 (ceiling 50%, runs/022), UL_S beats E by +' + (u3b.newSoft.mean * 100).toFixed(2) + ' pp new (' + fmtPct(x3b.summary.ep5000.arms.UL_S.newSoft.mean) + ') and +' + (u3b.origMean.mean * 100).toFixed(2) + ' pp orig (still single-side frozen). Chaos p=(K−1)/K exact 12.50% analytical/greedy &amp; 0.0 bits MI verified across K=2,4,8.</li>')
+            : ('<li><strong>X3（带噪与低容量外推及混沌 12.5% 不变量）：</strong>K=8, p=0.20（上限 80%，runs/021）下 UL_S 新搭档高出 E +' + (u3a.newSoft.mean * 100).toFixed(2) + ' pp（达 ' + fmtPct(x3a.summary.ep5000.arms.UL_S.newSoft.mean) + '）、原搭档均值高 +' + (u3a.origMean.mean * 100).toFixed(2) + ' pp；K=4, p=0（上限 50%，runs/022）下新搭档高 +' + (u3b.newSoft.mean * 100).toFixed(2) + ' pp（达 ' + fmtPct(x3b.summary.ep5000.arms.UL_S.newSoft.mean) + '）、原搭档均值高 +' + (u3b.origMean.mean * 100).toFixed(2) + ' pp（仍属单侧冻结保护）。混沌边界 p=(K−1)/K 在 K=2/4/8 精确验证 12.50% 解析/贪心率与 0.0 bit 互信息。</li>'));
+        }
+        if (bullets.length > 0) {
+          extHtml =
+            '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.94rem;">' +
+            (isEn ? '5. Exploratory Extensions X1–X3 (Separate From Confirmatory Verdict)' : '5. 探索性扩展研究 X1–X3（独立单列，不改写确认结论）') +
+            '</h4><ul style="margin:0.2rem 0 0.4rem 1.2rem;font-size:0.84rem;line-height:1.5;">' + bullets.join('') + '</ul>';
+        }
+      }
+
+      body.innerHTML =
+        '<div id="v060-headline-banner" class="batch-banner" style="background:#EEF6F2;border-left:4px solid #2A7F62;color:#18212B;margin-bottom:0.75rem;">' +
+          '<strong>' + (isEn ? 'Q43 Confirmatory Verdict (' + q43.sourceRun + ', n=' + q43.nPairs + ' unseen pairs): ' : 'Q43 独立确认结论（' + q43.sourceRun + '，全新 n=' + q43.nPairs + ' 对）：') + '</strong>' +
+          (isEn
+            ? ('Locked candidate ' + cand + ' PASSED both gates (20/20 positive): OrigMean ' + fmtPp(g1) + ' ' + fmtCi(g1) + ', NewSoft ' + fmtPp(g2) + ' ' + fmtCi(g2) + '. MANDATORY CAVEAT: ' + bd.bilateralStatus + ' — ReceiverBack ' + fmtPct(bd.candidate_receiverBack.mean) + ' (frozen) vs SenderBack ' + fmtPct(bd.candidate_senderBack.mean) + ' (rewritten).')
+            : ('锁定候选 ' + cand + ' 通过双门槛（20/20 对正向）：原搭档均值 ' + fmtPp(g1) + ' ' + fmtCi(g1) + '，新搭档 ' + fmtPp(g2) + ' ' + fmtCi(g2) + '。<strong>重要边界披露（' + bd.bilateralStatus + '）：</strong>仅冻结接收者侧保住 ' + fmtPct(bd.candidate_receiverBack.mean) + '，更新发送者侧降至 ' + fmtPct(bd.candidate_senderBack.mean) + '（双侧均保请看筛选集 P50/P70）。')) +
+        '</div>' +
+        q40Html +
+        '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.94rem;">' +
+        (isEn ? '2. Q42 13-Arm Screening Trade-Off (runs/016, n=20, 5,000 Ep)' : '2. Q42 十三组筛选取舍曲线（runs/016，n=20 对，5,000 回合）') +
+        '</h4>' +
+        '<div class="chart-img-frame"><img src="reports/charts/q42_screening_tradeoff.svg" alt="Thirteen-Arm Retention and New-Partner Tradeoff at 5000 Ep" /></div>' +
+        '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>Arm</th><th>New 5k</th><th>New − E</th><th>Orig Mean</th><th>Sender Back</th><th>Recv Back</th><th>Worst Side</th>' +
+        '</tr></thead><tbody>' + q42Rows + '</tbody></table></div>' +
+        '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.94rem;">' +
+        (isEn ? '3. Q43 Independent Confirmation &amp; Fixed-Policy Weighted Scenarios (runs/017, n=20)' : '3. Q43 独立确认与固定策略加权情景（runs/017，n=20 对）') +
+        '</h4>' +
+        '<div class="chart-img-frame"><img src="reports/charts/q43_confirmation_gates.svg" alt="Independent Confirmation of Locked Candidate UL_S at 5000 Ep" /></div>' +
+        '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>Arm</th><th>New 5k (95% CI)</th><th>Orig Mean 5k</th><th>Sender Back</th><th>Recv Back</th><th>Worst Side</th><th>New 15k</th>' +
+        '</tr></thead><tbody>' + q43Rows + '</tbody></table></div>' +
+        '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.94rem;">' +
+        (isEn ? '4. Q44 Real Return-to-Original Retraining &amp; Secondary Switch-Back (runs/018, 0→2,000 Ep)' : '4. Q44 真实换回原搭档重学与二次切回试验（runs/018，0→2,000 回合）') +
+        '</h4>' +
+        '<p class="muted" style="margin:0 0 0.45rem;font-size:0.82rem;">' +
+        (isEn
+          ? 'Note: Read-only back-eval (ep 0), real single-side return retraining (0→2,000 ep, no re-shrink, original partners bit-exact frozen), and fixed-policy weighted scenarios above are distinct experiments. Without re-shrinking at 5k, saturated UL_S senders show second-order inertia (only 29.20% at 2k), whereas B rebounds fastest bilaterally (89.19%) at the cost of a −63.72 pp secondary switch-back loss.'
+          : '口径区分：上方加权情景仅评估固定策略；下方为真实单侧回访训练（5k 处不再次收缩，原冻结搭档零漂移）。未再收缩时，UL_S 已饱和发送者出现二次惯性（2k 回访仅达 29.20%），而 B 组双侧回访最快（89.19%），但二次切回新搭档损失最大（−63.72 pp）。') +
+        '</p>' +
+        '<div class="chart-img-frame"><img src="reports/charts/q44_return_and_switchback.svg" alt="Real Return-to-Original Retraining and Secondary Switch-Back" /></div>' +
+        '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>Arm</th><th>Pre-5k New</th><th>Pre-5k Orig</th><th>Return @2k Mean</th><th>Return @2k S / R</th><th>Switch-Back (Δ vs 5k)</th><th>+2k Ctrl New</th>' +
+        '</tr></thead><tbody>' + q44Rows + '</tbody></table></div>' +
+        extHtml;
       return;
     }
 
@@ -2175,7 +2475,24 @@
       const clamped = Math.min(maxNoise, Number(nSlider.value) || 0);
       nSlider.value = String(clamped);
       $('ctrl-noise-val').textContent = clamped.toFixed(3).replace(/0$/, '');
-      if (state.config.noiseP > maxNoise) {
+      if (nextK !== state.config.K) {
+        // Q39 R8 closure: changing K while training or readapting (even at noiseP=0!) MUST cancel incompatible active compute
+        // and clearly indicate that K is pending reset/apply so old K never silently keeps training!
+        if (state.isTraining || state.isReadapting) stopAllCompute();
+        clearReadaptState();
+        if (state.config.noiseP > maxNoise) {
+          state.config = SL.mergeConfig(Object.assign({}, state.config, { noiseP: clamped }));
+          refreshSampledMatrixCache();
+          sampleLiveBenchEpisode();
+        }
+        renderAll();
+        showToast(
+          state.lang === 'en'
+            ? ('Pending K=' + nextK + ' (active model is K=' + state.config.K + '). Active run paused; click Apply & Reset to switch.')
+            : ('待应用容量 K=' + nextK + '（当前模型仍为 K=' + state.config.K + '）。已停止当前任务，请点击「重置并从零开始」以切换。'),
+          true
+        );
+      } else if (state.config.noiseP > maxNoise) {
         if (state.isTraining || state.isReadapting) stopAllCompute();
         clearReadaptState();
         state.config = SL.mergeConfig(Object.assign({}, state.config, { noiseP: clamped }));

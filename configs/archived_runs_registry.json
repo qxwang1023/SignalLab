@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "signallab.registry.v1",
+  "description": "Canonical frozen study registry binding each archived study slot to its config spec and timing-invariant canonical content SHA-256 (strips only elapsedSeconds and timestamps so LF/CRLF and alternate-path clean retrains pass while any numeric tamper fails).",
+  "volatileKeysStripped": [
+    "createdAt",
+    "elapsedSeconds",
+    "finishedAt",
+    "startedAt",
+    "updatedAt"
+  ],
+  "slots": {
+    "ablationLR": {
+      "canonicalRun": "runs/002",
+      "configFile": null,
+      "planHash": null,
+      "canonicalContentSha256": "29f5bb80f4f2cab3d3f8ad90e33d61e1caecbdfac7d64c9328a5386937e88d32"
+    },
+    "ablationAC": {
+      "canonicalRun": "runs/003",
+      "configFile": null,
+      "planHash": null,
+      "canonicalContentSha256": "b69b5c8985313370e4abce39dd22742722bced628a9090fc80bdb29ada7f7abd"
+    },
+    "ablationACExtra": {
+      "canonicalRun": "runs/003b",
+      "configFile": null,
+      "planHash": null,
+      "canonicalContentSha256": "55fd6d7c67c9687edde9e6f86cc08e994dcac6fe90c93a5d99f1d6f6a7cc0f75"
+    },
+    "main": {
+      "canonicalRun": "runs/004",
+      "configFile": null,
+      "planHash": null,
+      "canonicalContentSha256": "a500ac168f419c69793daf961c5a530d9bd932db321413204d90a26e0a531186"
+    },
+    "population": {
+      "canonicalRun": "runs/005_full",
+      "configFile": null,
+      "planHash": null,
+      "canonicalContentSha256": "2f226c299ebcd1e94f0d27b32fbac906fe8c93ca2ccd58c21ae22530ec092881"
+    },
+    "noise": {
+      "canonicalRun": "runs/006",
+      "configFile": null,
+      "planHash": null,
+      "canonicalContentSha256": "c8108a3a9eaf3659536cc80dc8d4d3ab25adbcbd02e385fb05016fee5628cd28"
+    },
+    "forgetting": {
+      "canonicalRun": "runs/009",
+      "configFile": "configs/forgetting.json",
+      "planHash": "2ec733a7f55d269fa8e0c9115b744f8776e9e790c437d5841704636c2e067173",
+      "canonicalContentSha256": "486bc03cd1b50ba731089cd09ecf333bc7d5cddd74df7106a38e45e33c4e27a6"
+    },
+    "forgettingFactorial": {
+      "canonicalRun": "runs/010",
+      "configFile": "configs/forgetting_factorial.json",
+      "planHash": "1ce61fd92dbd94245d388cf2d96537ac370b9f19809196fa9be285fe90932e1e",
+      "canonicalContentSha256": "dbf83e0863c1a3c4bed65a6bcf77c33ef9b613e5a060f31b0552b03765d3cb15"
+    },
+    "forgettingMechanisms": {
+      "canonicalRun": "runs/011",
+      "configFile": "configs/forgetting_mechanisms.json",
+      "planHash": "b0bf8af0c4c1d4f05af0dd2d3e6bde978d5eb5cc21dbe767214d9ed79b99e64d",
+      "canonicalContentSha256": "24a1a44233f9e54e5bd5fd724012bcbb49c5bf16aef6edf6833c1af9a714064e"
+    },
+    "ext_g2Anneal": {
+      "canonicalRun": "runs/012",
+      "configFile": "configs/ext_g2_anneal.json",
+      "planHash": "c2addc86a6585762c82501455bd8e4115033876ce51ece3779efb8086be1e5a7",
+      "canonicalContentSha256": "045b7dab4b3887568cc743ed11d8b6c3b40dd878fa18aaac6ad7525a40ad8b02"
+    },
+    "ext_replication": {
+      "canonicalRun": "runs/013",
+      "configFile": "configs/ext_replication.json",
+      "planHash": "ad5881b0125220121239d5a2c27514a652805e909995713067b168818bf5a37d",
+      "canonicalContentSha256": "50016cb2cea1c10b34b339645ed43f41f5f30e603d501966835bbdaac61b5a42"
+    },
+    "ext_k4Boundary": {
+      "canonicalRun": "runs/014",
+      "configFile": "configs/ext_k4_boundary.json",
+      "planHash": "23c2068942c8795bec7ce89c9ff3d1274837851a48f731e1301ad6bc12d16212",
+      "canonicalContentSha256": "beb8eac544c7626c076c523fd2598f4a16153a5fa1185f3706275ed4f5d7fea5"
+    },
+    "ext_noiseP02": {
+      "canonicalRun": "runs/015",
+      "configFile": "configs/ext_noise_p02.json",
+      "planHash": "71b5cc5c5d49ceaff2fe9bfa8fe4c8b6da1f4aa4ac058745acb5be85501ff3e6",
+      "canonicalContentSha256": "6933c80e22c7d99507ff656ebe02c357ae951a2301d833f9468adfa7a39c85fd"
+    }
+  }
+}

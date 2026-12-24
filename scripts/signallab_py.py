@@ -923,6 +923,86 @@ def train_batch_instrumented(
     return res
 
 
+def single_policy_fingerprint(policy: Dict[str, Any]) -> str:
+    payload = {"role": policy["role"], "K": policy["K"], "logits": policy["logits"]}
+    return hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def train_batch_selective_instrumented(
+    pair_state: Dict[str, Any],
+    cfg: Dict[str, Any],
+    *,
+    decay_factor: float = 1.0,
+    decay_until: int = 0,
+    update_sender: bool = True,
+    update_receiver: bool = True,
+) -> Dict[str, Any]:
+    """
+    Versioned selective-update batch step (v0.6.0-q42) for bilateral or one-side learning arms.
+    Consumes the EXACT same trainRng stream as train_batch_instrumented; when update_sender=False
+    or update_receiver=False, the frozen partner's logits are NEVER modified (0.0 bit-exact drift).
+    """
+    decay_sq = 0.0
+    if decay_factor < 1.0 and pair_state["episodes"] < decay_until:
+        mats = []
+        if update_sender:
+            mats.append(pair_state["sender"]["logits"])
+        if update_receiver:
+            mats.append(pair_state["receiver"]["logits"])
+        for mat in mats:
+            for row in mat:
+                for j in range(len(row)):
+                    old = row[j]
+                    new = old * decay_factor
+                    row[j] = new
+                    d = new - old
+                    decay_sq += d * d
+    decay_delta_norm = math.sqrt(decay_sq)
+
+    baseline = compute_baseline(pair_state["recentBatchRewards"])
+    res = compute_batch_gradients_instrumented(
+        pair_state["sender"],
+        pair_state["receiver"],
+        baseline,
+        baseline,
+        pair_state["trainRng"],
+        cfg,
+        pair_state["episodes"],
+    )
+    lr = cfg["lr"]
+    K = pair_state["sender"]["K"]
+    s_params_updated = 0
+    r_params_updated = 0
+    if update_sender:
+        s_log = pair_state["sender"]["logits"]
+        gS = res["gS"]
+        for t in range(NUM_OBJECTS):
+            for k in range(K):
+                s_log[t][k] += lr * gS[t][k]
+        s_params_updated = NUM_OBJECTS * K
+    if update_receiver:
+        r_log = pair_state["receiver"]["logits"]
+        gR = res["gR"]
+        for m in range(K):
+            for c in range(NUM_OBJECTS):
+                r_log[m][c] += lr * gR[m][c]
+        r_params_updated = K * NUM_OBJECTS
+
+    pair_state["episodes"] += cfg["batchSize"]
+    pair_state["batches"] += 1
+    pair_state["lastBatchMeanReward"] = res["batchMeanReward"]
+    rec = list(pair_state["recentBatchRewards"])
+    rec.append(res["batchMeanReward"])
+    if len(rec) > cfg["baselineWindow"]:
+        rec = rec[-cfg["baselineWindow"]:]
+    pair_state["recentBatchRewards"] = rec
+    res["decayDeltaNorm"] = decay_delta_norm
+    res["policyStepNorm"] = lr * res["totalGradNorm"]
+    res["senderParamsUpdated"] = s_params_updated
+    res["receiverParamsUpdated"] = r_params_updated
+    return res
+
+
 def train_pair_to_episodes(
     pair_state: Dict[str, Any],
     target_episodes: int,

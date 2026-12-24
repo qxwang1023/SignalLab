@@ -31,10 +31,17 @@ const VALUE_FLAGS = new Set([
   '--ext-k4',
   '--ext-noise',
   '--grad-015',
+  '--q40',
+  '--q42',
+  '--q43',
+  '--q44',
+  '--x1',
+  '--x2',
+  '--x3',
   '--out-dir',
   '--data-dir'
 ]);
-const BOOL_FLAGS = new Set(['--slim', '--help', '-h']);
+const BOOL_FLAGS = new Set(['--slim', '--allow-custom-runs', '--help', '-h']);
 
 function validateArgs(argv) {
   for (let i = 0; i < argv.length; i++) {

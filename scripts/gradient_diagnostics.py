@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
+import run_validation as rv
 
 
 def exact_expected_reward_gradient_and_noise_rms(
@@ -302,6 +303,7 @@ def diagnose_pre_update_step(
 
 
 def run_010_readonly_replay_and_tail_audit(
+    run_010_dir: Path = ROOT / "runs/010",
     probe_episodes: Sequence[int] = (0, 50, 200, 1000, 2000, 5000, 10000),
 ) -> Dict[str, Any]:
     """
@@ -311,7 +313,12 @@ def run_010_readonly_replay_and_tail_audit(
       3. Full replay of the three 7/8 tail cases (greedy < 1 at ep=15000) under unified >2% symbol usage rule,
          asserting 0.000e+00 match to stored runs/010/results.json!
     """
-    d010 = json.loads((ROOT / "runs/010/results.json").read_text(encoding="utf-8"))
+    res_p = run_010_dir / "results.json"
+    if not res_p.exists():
+        raise FileNotFoundError(f"Missing required runs/010 results.json at '{res_p}'")
+    d010 = json.loads(res_p.read_text(encoding="utf-8"))
+    src_content_sha = rv.canonical_results_content_sha256(d010)
+    src_lf_sha = rv.lf_sha256_file(res_p)
     cfg_doc = json.loads((ROOT / "configs/forgetting_factorial.json").read_text(encoding="utf-8"))
     cfg = slp.merge_config({**cfg_doc["trainer"], "K": 8, "algoVersion": "py-ref-v1"})
     recs = sorted(d010["records"].values(), key=lambda r: r["pairIndex"])
@@ -403,7 +410,9 @@ def run_010_readonly_replay_and_tail_audit(
                 per_pair_probes[cond][ep].append(_average_diag_pair(pair_accum[cond][ep]))
 
     return {
-        "sourceRun": "runs/010",
+        "sourceRun": str(run_010_dir.relative_to(ROOT).as_posix()) if run_010_dir.is_relative_to(ROOT) else str(run_010_dir),
+        "sourceResultsContentSha256": src_content_sha,
+        "sourceResultsLfSha256": src_lf_sha,
         "probeEpisodes": list(probe_episodes),
         "initialScratch40Dirs": {
             "count": len(init_scratch_exact),
@@ -484,9 +493,15 @@ def run_mechanisms_readonly_gradient_diagnostics(
     forgetting_mechanisms run). Explicitly records BOTH pre-shrink (ep=0) and post-shrink pre-learning (ep=0+)
     for E and F, verifies 0.000e+00 match to stored results.json, and asserts zero training RNG perturbation!
     """
-    man = json.loads((run_dir / "run_manifest.json").read_text(encoding="utf-8"))
+    man_p = run_dir / "run_manifest.json"
+    res_p = run_dir / "results.json"
+    if not man_p.exists() or not res_p.exists():
+        raise FileNotFoundError(f"Missing run_manifest.json or results.json in '{run_dir}'")
+    man = json.loads(man_p.read_text(encoding="utf-8"))
     spec = man["effectiveSpec"]
-    d_res = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
+    d_res = json.loads(res_p.read_text(encoding="utf-8"))
+    src_content_sha = rv.canonical_results_content_sha256(d_res)
+    src_lf_sha = rv.lf_sha256_file(res_p)
     cfg = slp.merge_config({**spec["trainer"], "K": spec["K"], "algoVersion": man["algoVersion"]})
     recs = sorted(d_res["records"].values(), key=lambda r: r["pairIndex"])
     probe_set = set(probe_episodes)
@@ -580,6 +595,8 @@ def run_mechanisms_readonly_gradient_diagnostics(
 
     return {
         "sourceRun": str(run_dir.relative_to(ROOT).as_posix()) if run_dir.is_relative_to(ROOT) else str(run_dir),
+        "sourceResultsContentSha256": src_content_sha,
+        "sourceResultsLfSha256": src_lf_sha,
         "K": spec["K"],
         "noiseP": cfg["noiseP"],
         "nPairs": len(recs),
@@ -598,14 +615,24 @@ def main() -> int:
     import argparse
     parser = argparse.ArgumentParser(description="Run independent read-only Q35 gradient diagnostics")
     parser.add_argument("--skip-010", action="store_true", help="Skip runs/010 replay and only diagnose --run011-dir")
+    parser.add_argument("--skip-011", action="store_true", help="Skip --run011-dir replay and only diagnose runs/010")
+    parser.add_argument("--run010-dir", type=str, default="runs/010")
     parser.add_argument("--run010-out", type=str, default="reports/run010_gradient_and_tails.json")
     parser.add_argument("--run011-dir", type=str, default="runs/011")
     parser.add_argument("--run011-out", type=str, default="reports/run011_gradient_diagnostics.json")
     args = parser.parse_args()
 
+    def _resolve(p: str) -> Path:
+        pp = Path(p)
+        return pp if pp.is_absolute() else (ROOT / pp)
+
     if not args.skip_010:
-        res010 = run_010_readonly_replay_and_tail_audit()
-        p10 = ROOT / args.run010_out
+        r10_dir = _resolve(args.run010_dir)
+        if not (r10_dir / "results.json").exists():
+            print(f"[DIAG ERROR] Required input missing: '{r10_dir / 'results.json'}'", file=sys.stderr)
+            return 2
+        res010 = run_010_readonly_replay_and_tail_audit(r10_dir)
+        p10 = _resolve(args.run010_out)
         p10.parent.mkdir(parents=True, exist_ok=True)
         p10.write_text(json.dumps(res010, ensure_ascii=False, indent=2), encoding="utf-8")
         print(
@@ -615,10 +642,13 @@ def main() -> int:
             f"tails={len(res010['tailCases7of8'])} verified -> {args.run010_out}"
         )
 
-    r11_dir = ROOT / args.run011_dir
-    if (r11_dir / "results.json").exists():
+    if not args.skip_011:
+        r11_dir = _resolve(args.run011_dir)
+        if not (r11_dir / "results.json").exists() or not (r11_dir / "run_manifest.json").exists():
+            print(f"[DIAG ERROR] Required mechanism run input missing in '{r11_dir}' (needs results.json & run_manifest.json)", file=sys.stderr)
+            return 2
         res011 = run_mechanisms_readonly_gradient_diagnostics(r11_dir)
-        p11 = ROOT / args.run011_out
+        p11 = _resolve(args.run011_out)
         p11.parent.mkdir(parents=True, exist_ok=True)
         p11.write_text(json.dumps(res011, ensure_ascii=False, indent=2), encoding="utf-8")
         print(

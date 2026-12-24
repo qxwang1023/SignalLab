@@ -1,0 +1,527 @@
+{
+  "schemaVersion": "signallab.x1.v1",
+  "statisticalUnitNote": "All rates and 95% t-CIs are aggregated strictly at the independent seed-pair level (n=20 pairs), never treating 320 targets as independent observations.",
+  "runs014": {
+    "sourceRun": "runs/014",
+    "sourceResultsContentSha256": "beb8eac544c7626c076c523fd2598f4a16153a5fa1185f3706275ed4f5d7fea5",
+    "nPairs": 20,
+    "totalDirections": 40,
+    "even2222SenderTablesCount": 1,
+    "senderPartitionHistogram": {
+      "3/2/2/1": 21,
+      "4/2/1/1": 10,
+      "3/3/1/1": 8,
+      "2/2/2/2": 1
+    },
+    "initialReceiverEntropyNats": {
+      "n": 20,
+      "mean": 0.0291534,
+      "sd": 0.00822555,
+      "halfCi95": 0.00384968,
+      "ci95Low": 0.02530372,
+      "ci95High": 0.03300308,
+      "posCount": 20,
+      "negCount": 0,
+      "eqCount": 0
+    },
+    "eb5k": {
+      "n": 20,
+      "mean": 0.00904707,
+      "sd": 0.00910787,
+      "halfCi95": 0.00426261,
+      "ci95Low": 0.00478446,
+      "ci95High": 0.01330968,
+      "posCount": 17,
+      "negCount": 3,
+      "eqCount": 0
+    },
+    "byOwnPartnerCorrectnessAt1k": {
+      "A": {
+        "rawCorrectChanged": "0/160",
+        "rawWrongChanged": "82/160",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 20,
+          "mean": 0.0,
+          "sd": 0.0,
+          "halfCi95": 0.0,
+          "ci95Low": 0.0,
+          "ci95High": 0.0,
+          "posCount": 0,
+          "negCount": 0,
+          "eqCount": 20
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 20,
+          "mean": 0.5125,
+          "sd": 0.17631088,
+          "halfCi95": 0.08251603,
+          "ci95Low": 0.42998397,
+          "ci95High": 0.59501603,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 20,
+          "mean": 0.5125,
+          "sd": 0.17631088,
+          "halfCi95": 0.08251603,
+          "ci95Low": 0.42998397,
+          "ci95High": 0.59501603,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        }
+      },
+      "B": {
+        "rawCorrectChanged": "29/160",
+        "rawWrongChanged": "106/160",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 20,
+          "mean": 0.18125,
+          "sd": 0.14324138,
+          "halfCi95": 0.06703903,
+          "ci95Low": 0.11421097,
+          "ci95High": 0.24828903,
+          "posCount": 16,
+          "negCount": 0,
+          "eqCount": 4
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 20,
+          "mean": 0.6625,
+          "sd": 0.12888694,
+          "halfCi95": 0.06032094,
+          "ci95Low": 0.60217906,
+          "ci95High": 0.72282094,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 20,
+          "mean": 0.48125,
+          "sd": 0.18261172,
+          "halfCi95": 0.08546491,
+          "ci95Low": 0.39578509,
+          "ci95High": 0.56671491,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        }
+      },
+      "E": {
+        "rawCorrectChanged": "110/160",
+        "rawWrongChanged": "130/160",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 20,
+          "mean": 0.6875,
+          "sd": 0.1790876,
+          "halfCi95": 0.08381558,
+          "ci95Low": 0.60368442,
+          "ci95High": 0.77131558,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 20,
+          "mean": 0.8125,
+          "sd": 0.14338483,
+          "halfCi95": 0.06710617,
+          "ci95Low": 0.74539383,
+          "ci95High": 0.87960617,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 20,
+          "mean": 0.125,
+          "sd": 0.2466886,
+          "halfCi95": 0.11545382,
+          "ci95Low": 0.00954618,
+          "ci95High": 0.24045382,
+          "posCount": 12,
+          "negCount": 5,
+          "eqCount": 3
+        }
+      }
+    },
+    "bySwappedPartnerEp0CorrectnessAt1k": {
+      "A": {
+        "rawCorrectChanged": "0/29",
+        "rawWrongChanged": "82/291",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 12,
+          "mean": 0.0,
+          "sd": 0.0,
+          "halfCi95": 0.0,
+          "ci95Low": 0.0,
+          "ci95High": 0.0,
+          "posCount": 0,
+          "negCount": 0,
+          "eqCount": 12
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 12,
+          "mean": 0.27058532,
+          "sd": 0.09234878,
+          "halfCi95": 0.05867561,
+          "ci95Low": 0.2119097,
+          "ci95High": 0.32926093,
+          "posCount": 12,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 12,
+          "mean": 0.27058532,
+          "sd": 0.09234878,
+          "halfCi95": 0.05867561,
+          "ci95Low": 0.2119097,
+          "ci95High": 0.32926093,
+          "posCount": 12,
+          "negCount": 0,
+          "eqCount": 0
+        }
+      },
+      "B": {
+        "rawCorrectChanged": "1/29",
+        "rawWrongChanged": "134/291",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 12,
+          "mean": 0.02083333,
+          "sd": 0.07216878,
+          "halfCi95": 0.04585386,
+          "ci95Low": -0.02502052,
+          "ci95High": 0.06668719,
+          "posCount": 1,
+          "negCount": 0,
+          "eqCount": 11
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 12,
+          "mean": 0.45,
+          "sd": 0.09740864,
+          "halfCi95": 0.0618905,
+          "ci95Low": 0.3881095,
+          "ci95High": 0.5118905,
+          "posCount": 12,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 12,
+          "mean": 0.42916667,
+          "sd": 0.13354888,
+          "halfCi95": 0.08485291,
+          "ci95Low": 0.34431375,
+          "ci95High": 0.51401958,
+          "posCount": 12,
+          "negCount": 0,
+          "eqCount": 0
+        }
+      },
+      "E": {
+        "rawCorrectChanged": "17/29",
+        "rawWrongChanged": "223/291",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 12,
+          "mean": 0.54861111,
+          "sd": 0.43295195,
+          "halfCi95": 0.27508454,
+          "ci95Low": 0.27352657,
+          "ci95High": 0.82369566,
+          "posCount": 9,
+          "negCount": 0,
+          "eqCount": 3
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 12,
+          "mean": 0.79548611,
+          "sd": 0.08589052,
+          "halfCi95": 0.05457223,
+          "ci95Low": 0.74091388,
+          "ci95High": 0.85005834,
+          "posCount": 12,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 12,
+          "mean": 0.246875,
+          "sd": 0.45910566,
+          "halfCi95": 0.29170182,
+          "ci95Low": -0.04482682,
+          "ci95High": 0.53857682,
+          "posCount": 7,
+          "negCount": 5,
+          "eqCount": 0
+        }
+      }
+    }
+  },
+  "runs019": {
+    "sourceRun": "runs/019",
+    "sourceResultsContentSha256": "47f0b8a6c3c1c62619959f0a171a3a49265add56a2622cee69ccdbe4adb59f60",
+    "nPairs": 20,
+    "totalDirections": 40,
+    "even2222SenderTablesCount": 3,
+    "senderPartitionHistogram": {
+      "3/2/2/1": 22,
+      "4/2/1/1": 9,
+      "3/3/1/1": 5,
+      "2/2/2/2": 3,
+      "5/1/1/1": 1
+    },
+    "initialReceiverEntropyNats": {
+      "n": 20,
+      "mean": 0.0311083,
+      "sd": 0.00935446,
+      "halfCi95": 0.00437802,
+      "ci95Low": 0.02673028,
+      "ci95High": 0.03548632,
+      "posCount": 20,
+      "negCount": 0,
+      "eqCount": 0
+    },
+    "eb5k": {
+      "n": 20,
+      "mean": 0.00662665,
+      "sd": 0.00812815,
+      "halfCi95": 0.00380409,
+      "ci95Low": 0.00282255,
+      "ci95High": 0.01043074,
+      "posCount": 14,
+      "negCount": 6,
+      "eqCount": 0
+    },
+    "byOwnPartnerCorrectnessAt1k": {
+      "A": {
+        "rawCorrectChanged": "0/160",
+        "rawWrongChanged": "76/160",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 20,
+          "mean": 0.0,
+          "sd": 0.0,
+          "halfCi95": 0.0,
+          "ci95Low": 0.0,
+          "ci95High": 0.0,
+          "posCount": 0,
+          "negCount": 0,
+          "eqCount": 20
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 20,
+          "mean": 0.475,
+          "sd": 0.20916501,
+          "halfCi95": 0.09789224,
+          "ci95Low": 0.37710776,
+          "ci95High": 0.57289224,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 20,
+          "mean": 0.475,
+          "sd": 0.20916501,
+          "halfCi95": 0.09789224,
+          "ci95Low": 0.37710776,
+          "ci95High": 0.57289224,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        }
+      },
+      "B": {
+        "rawCorrectChanged": "20/160",
+        "rawWrongChanged": "94/160",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 20,
+          "mean": 0.125,
+          "sd": 0.10729938,
+          "halfCi95": 0.05021766,
+          "ci95Low": 0.07478234,
+          "ci95High": 0.17521766,
+          "posCount": 14,
+          "negCount": 0,
+          "eqCount": 6
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 20,
+          "mean": 0.5875,
+          "sd": 0.19065331,
+          "halfCi95": 0.0892285,
+          "ci95Low": 0.4982715,
+          "ci95High": 0.6767285,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 20,
+          "mean": 0.4625,
+          "sd": 0.21498164,
+          "halfCi95": 0.1006145,
+          "ci95Low": 0.3618855,
+          "ci95High": 0.5631145,
+          "posCount": 19,
+          "negCount": 0,
+          "eqCount": 1
+        }
+      },
+      "E": {
+        "rawCorrectChanged": "107/160",
+        "rawWrongChanged": "115/160",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 20,
+          "mean": 0.66875,
+          "sd": 0.14208851,
+          "halfCi95": 0.06649947,
+          "ci95Low": 0.60225053,
+          "ci95High": 0.73524947,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 20,
+          "mean": 0.71875,
+          "sd": 0.2022692,
+          "halfCi95": 0.0946649,
+          "ci95Low": 0.6240851,
+          "ci95High": 0.8134149,
+          "posCount": 20,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 20,
+          "mean": 0.05,
+          "sd": 0.23438048,
+          "halfCi95": 0.10969344,
+          "ci95Low": -0.05969344,
+          "ci95High": 0.15969344,
+          "posCount": 9,
+          "negCount": 7,
+          "eqCount": 4
+        }
+      }
+    },
+    "bySwappedPartnerEp0CorrectnessAt1k": {
+      "A": {
+        "rawCorrectChanged": "0/47",
+        "rawWrongChanged": "76/273",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 16,
+          "mean": 0.0,
+          "sd": 0.0,
+          "halfCi95": 0.0,
+          "ci95Low": 0.0,
+          "ci95High": 0.0,
+          "posCount": 0,
+          "negCount": 0,
+          "eqCount": 16
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 16,
+          "mean": 0.25416667,
+          "sd": 0.1023198,
+          "halfCi95": 0.05452237,
+          "ci95Low": 0.1996443,
+          "ci95High": 0.30868904,
+          "posCount": 16,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 16,
+          "mean": 0.25416667,
+          "sd": 0.1023198,
+          "halfCi95": 0.05452237,
+          "ci95Low": 0.1996443,
+          "ci95High": 0.30868904,
+          "posCount": 16,
+          "negCount": 0,
+          "eqCount": 0
+        }
+      },
+      "B": {
+        "rawCorrectChanged": "0/47",
+        "rawWrongChanged": "114/273",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 16,
+          "mean": 0.0,
+          "sd": 0.0,
+          "halfCi95": 0.0,
+          "ci95Low": 0.0,
+          "ci95High": 0.0,
+          "posCount": 0,
+          "negCount": 0,
+          "eqCount": 16
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 16,
+          "mean": 0.40215774,
+          "sd": 0.10342077,
+          "halfCi95": 0.05510904,
+          "ci95Low": 0.3470487,
+          "ci95High": 0.45726678,
+          "posCount": 16,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 16,
+          "mean": 0.40215774,
+          "sd": 0.10342077,
+          "halfCi95": 0.05510904,
+          "ci95Low": 0.3470487,
+          "ci95High": 0.45726678,
+          "posCount": 16,
+          "negCount": 0,
+          "eqCount": 0
+        }
+      },
+      "E": {
+        "rawCorrectChanged": "26/47",
+        "rawWrongChanged": "196/273",
+        "pairAggregatedCorrectChangeRate": {
+          "n": 16,
+          "mean": 0.58333333,
+          "sd": 0.33054388,
+          "halfCi95": 0.1761344,
+          "ci95Low": 0.40719893,
+          "ci95High": 0.75946774,
+          "posCount": 14,
+          "negCount": 0,
+          "eqCount": 2
+        },
+        "pairAggregatedWrongChangeRate": {
+          "n": 16,
+          "mean": 0.71506696,
+          "sd": 0.14636609,
+          "halfCi95": 0.07799298,
+          "ci95Low": 0.63707398,
+          "ci95High": 0.79305995,
+          "posCount": 16,
+          "negCount": 0,
+          "eqCount": 0
+        },
+        "pairAggregatedWrongMinusCorrect": {
+          "n": 16,
+          "mean": 0.13173363,
+          "sd": 0.36185664,
+          "halfCi95": 0.19281979,
+          "ci95Low": -0.06108616,
+          "ci95High": 0.32455342,
+          "posCount": 11,
+          "negCount": 5,
+          "eqCount": 0
+        }
+      }
+    }
+  }
+}

@@ -127,6 +127,17 @@
     };
   }
 
+  function matricesClose(a, b, tol) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+      if (!Array.isArray(a[i]) || !Array.isArray(b[i]) || a[i].length !== b[i].length) return false;
+      for (let j = 0; j < a[i].length; j++) {
+        if (Math.abs(a[i][j] - b[i][j]) > tol) return false;
+      }
+    }
+    return true;
+  }
+
   function validateCheckpointList(list, expectedK) {
     if (list === undefined || list === null) return [];
     if (!Array.isArray(list)) {
@@ -254,8 +265,21 @@
       if (checkpoints[i].episodes % cfg.batchSize !== 0) {
         throw new Error('Checkpoint ' + i + ' episodes (' + checkpoints[i].episodes + ') is not a multiple of batchSize (' + cfg.batchSize + ')');
       }
-      if (i > 0 && checkpoints[i].episodes < checkpoints[i - 1].episodes) {
-        throw new Error('Checkpoints must be sorted in non-decreasing episode order');
+      if (i > 0 && checkpoints[i].episodes <= checkpoints[i - 1].episodes) {
+        throw new Error('Checkpoints must be sorted in strictly ascending episode order (duplicate or out-of-order at index ' + i + ')');
+      }
+      if (checkpoints[i].episodes === maxEp && !(typeof globalThis !== 'undefined' && globalThis.__SIGNALLAB_QA_FAULT_ACCEPT_BAD_IMPORT__)) {
+        const sameMatrices =
+          matricesClose(checkpoints[i].teamASenderLogits, teamA.sender.logits, 1e-12) &&
+          matricesClose(checkpoints[i].teamAReceiverLogits, teamA.receiver.logits, 1e-12) &&
+          matricesClose(checkpoints[i].teamBSenderLogits, teamB.sender.logits, 1e-12) &&
+          matricesClose(checkpoints[i].teamBReceiverLogits, teamB.receiver.logits, 1e-12);
+        if (!sameMatrices) {
+          throw new Error(
+            'Checkpoint ' + i + ' has episodes=' + maxEp + ' equal to live team progress, ' +
+            'but its policy matrices contradict live teamA/teamB weights'
+          );
+        }
       }
     }
 
@@ -286,7 +310,7 @@
     teamA.seed = seedA;
     teamB.seed = seedB;
 
-    return {
+    const restored = {
       schemaVersion: SCHEMA_VERSION,
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null,
       meta: parsed.meta && typeof parsed.meta === 'object' ? Object.assign({}, parsed.meta) : {},
@@ -298,6 +322,15 @@
       teamB: teamB,
       checkpoints: checkpoints
     };
+
+    // R7 closure: verify normalized pretty-printed re-export fits within MAX_JSON_BYTES BEFORE accepting import!
+    try {
+      exportExperimentJSON(restored);
+    } catch (err) {
+      throw new Error('Normalized snapshot cannot be re-exported within 2 MiB limit: ' + (err && err.message ? err.message : String(err)));
+    }
+
+    return restored;
   }
 
   return {

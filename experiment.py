@@ -38,7 +38,17 @@ import run_validation as rv
 
 STOP_FILE = ROOT / "STOP_REQUESTED"
 RUN_MANIFEST_SCHEMA = rv.RUN_MANIFEST_SCHEMA
-ALLOWED_MODES = ("smoke", "ablation", "main", "population", "noise", "forgetting", "forgetting_factorial", "forgetting_mechanisms")
+ALLOWED_MODES = (
+    "smoke",
+    "ablation",
+    "main",
+    "population",
+    "noise",
+    "forgetting",
+    "forgetting_factorial",
+    "forgetting_mechanisms",
+    "retention_study",
+)
 
 
 def atomic_write_json(path: Path, data: Any) -> None:
@@ -1364,6 +1374,349 @@ def run_forgetting_mechanisms(args: argparse.Namespace, manifest: Dict[str, Any]
     return 0
 
 
+def _eval_return_to_original_v060(
+    pair_state: Dict[str, Any],
+    orig_sender_init: Dict[str, Any],
+    orig_recv_init: Dict[str, Any],
+    orig_sender_partner_recv: Dict[str, Any],
+    orig_recv_partner_sender: Dict[str, Any],
+    orig_sender_acc0: float,
+    orig_recv_acc0: float,
+    noise_p: float,
+) -> Dict[str, Any]:
+    """
+    Read-only v0.6.0 return-to-original-partner evaluation recording BOTH soft and greedy accuracies,
+    worst-side retention, signed losses (never clamped), and exact argmax preservation rates!
+    """
+    S_cur = slp.softmax_matrix(pair_state["sender"]["logits"])
+    R_cur = slp.softmax_matrix(pair_state["receiver"]["logits"])
+    S_o0 = slp.softmax_matrix(orig_sender_init["logits"])
+    R_o0 = slp.softmax_matrix(orig_recv_init["logits"])
+    R_partner = slp.softmax_matrix(orig_sender_partner_recv["logits"])
+    S_partner = slp.softmax_matrix(orig_recv_partner_sender["logits"])
+
+    sb = slp.compute_analytical_accuracy(S_cur, R_partner, noise_p)
+    rb = slp.compute_analytical_accuracy(S_partner, R_cur, noise_p)
+    mean_ret = 0.5 * (sb + rb)
+    base_mean = 0.5 * (orig_sender_acc0 + orig_recv_acc0)
+
+    sbg = slp.compute_greedy_accuracy(S_cur, R_partner, noise_p)
+    rbg = slp.compute_greedy_accuracy(S_partner, R_cur, noise_p)
+    K = pair_state["sender"]["K"]
+    s_same = sum(1 for t in range(slp.NUM_OBJECTS) if slp.argmax(S_cur[t]) == slp.argmax(S_o0[t]))
+    r_same = sum(1 for m in range(K) if slp.argmax(R_cur[m]) == slp.argmax(R_o0[m]))
+
+    return {
+        "senderBack": round(sb, 6),
+        "receiverBack": round(rb, 6),
+        "meanRetention": round(mean_ret, 6),
+        "worstSide": round(min(sb, rb), 6),
+        "senderLoss": round(orig_sender_acc0 - sb, 6),
+        "receiverLoss": round(orig_recv_acc0 - rb, 6),
+        "lossFromStart": round(base_mean - mean_ret, 6),
+        "senderBackGreedy": round(sbg, 6),
+        "receiverBackGreedy": round(rbg, 6),
+        "meanRetentionGreedy": round(0.5 * (sbg + rbg), 6),
+        "worstSideGreedy": round(min(sbg, rbg), 6),
+        "senderArgmaxPreserved": round(s_same / float(slp.NUM_OBJECTS), 6),
+        "receiverArgmaxPreserved": round(r_same / float(K), 6),
+    }
+
+
+def train_retention_arm(
+    arm: str,
+    pair_state: Dict[str, Any],
+    target_ep: int,
+    cfg: Dict[str, Any],
+    checkpoints: List[int],
+    *,
+    decay_factor: float,
+    decay_until: int,
+    return_eval_args: Optional[Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any], float, float]] = None,
+) -> Dict[str, Any]:
+    """
+    Execute one arm of the v0.6.0 Q42/Q43 retention_study cleanly:
+      - A/B/C/E: exact 011 definitions
+      - P10/P20/P35/P50/P70: bilateral one-shot partial shrink x alpha before batch 0, both learn
+      - SH_S/SH_R: asymmetric one-side shrink x 0.96^80 before batch 0, both learn
+      - UL_S/UL_R: one-side shrink x 0.96^80 on learning side ONLY; opposite side completely frozen (0-drift asserted!)
+    """
+    batch_size = int(cfg["batchSize"])
+    arm_spec = rv.get_retention_arm_spec(arm, decay_factor, decay_until, batch_size)
+    init_s_fp = slp.single_policy_fingerprint(pair_state["sender"])
+    init_r_fp = slp.single_policy_fingerprint(pair_state["receiver"])
+
+    targets = sorted(checkpoints)
+    recorded: List[Dict[str, Any]] = []
+    next_idx = 0
+
+    display_ep = 0
+    n_b = 0
+    sum_rew_g = 0.0
+    sum_ent_g = 0.0
+    sum_dec_d = 0.0
+    sum_step = 0.0
+    s_upd_cum = 0
+    r_upd_cum = 0
+
+    def make_pt(ep_now: int, b_cnt: int, rg: float, eg: float, dd: float, stp: float) -> Dict[str, Any]:
+        pt = _snapshot_mechanism_point(
+            pair_state,
+            cfg,
+            display_ep=ep_now,
+            effective_ep=ep_now,
+            anneal_ep=ep_now,
+            batches_in_interval=b_cnt,
+            sum_rew_g=rg,
+            sum_ent_g=eg,
+            sum_dec_d=dd,
+            sum_step=stp,
+            return_eval_args=None,
+        )
+        pt["senderParamUpdatesCum"] = s_upd_cum
+        pt["receiverParamUpdatesCum"] = r_upd_cum
+        if return_eval_args is not None:
+            s_o0, r_o0, r_partner, s_partner, s_acc0, r_acc0 = return_eval_args
+            pt["returnToOriginal"] = _eval_return_to_original_v060(
+                pair_state, s_o0, r_o0, r_partner, s_partner, s_acc0, r_acc0, cfg["noiseP"]
+            )
+        return pt
+
+    def record_if_due() -> None:
+        nonlocal next_idx, n_b, sum_rew_g, sum_ent_g, sum_dec_d, sum_step
+        while next_idx < len(targets) and display_ep >= targets[next_idx]:
+            if not arm_spec["updR"]:
+                assert slp.single_policy_fingerprint(pair_state["receiver"]) == init_r_fp, f"{arm} mutated frozen receiver!"
+            if not arm_spec["updS"]:
+                assert slp.single_policy_fingerprint(pair_state["sender"]) == init_s_fp, f"{arm} mutated frozen sender!"
+            recorded.append(make_pt(display_ep, n_b, sum_rew_g, sum_ent_g, sum_dec_d, sum_step))
+            n_b = 0
+            sum_rew_g = 0.0
+            sum_ent_g = 0.0
+            sum_dec_d = 0.0
+            sum_step = 0.0
+            next_idx += 1
+
+    # Record ep=0 BEFORE any one-shot shrink or training
+    record_if_due()
+
+    post_shrink_snap = None
+    alpha_s = float(arm_spec["alphaS"])
+    alpha_r = float(arm_spec["alphaR"])
+    if alpha_s < 1.0 or alpha_r < 1.0:
+        sq_delta = 0.0
+        if alpha_s < 1.0:
+            for row in pair_state["sender"]["logits"]:
+                for j in range(len(row)):
+                    old = row[j]
+                    new = old * alpha_s
+                    row[j] = new
+                    sq_delta += (new - old) ** 2
+        if alpha_r < 1.0:
+            for row in pair_state["receiver"]["logits"]:
+                for j in range(len(row)):
+                    old = row[j]
+                    new = old * alpha_r
+                    row[j] = new
+                    sq_delta += (new - old) ** 2
+        ps_pt = make_pt(0, 0, 0.0, 0.0, 0.0, 0.0)
+        ps_pt["alphaS"] = alpha_s
+        ps_pt["alphaR"] = alpha_r
+        ps_pt["oneShotShrinkDeltaNorm"] = round(sq_delta ** 0.5, 6)
+        ps_pt["postShrinkFingerprint"] = slp.policy_fingerprint(pair_state["sender"], pair_state["receiver"])
+        post_shrink_snap = ps_pt
+
+    arm_decay = decay_factor if arm_spec["contDecay"] else 1.0
+    arm_decay_until = decay_until if arm_spec["contDecay"] else 0
+
+    while display_ep < target_ep:
+        res = slp.train_batch_selective_instrumented(
+            pair_state,
+            cfg,
+            decay_factor=arm_decay,
+            decay_until=arm_decay_until,
+            update_sender=arm_spec["updS"],
+            update_receiver=arm_spec["updR"],
+        )
+        display_ep += batch_size
+        n_b += 1
+        sum_rew_g += res["rewardGradNorm"]
+        sum_ent_g += res["entropyGradNorm"]
+        sum_dec_d += res["decayDeltaNorm"]
+        sum_step += res["policyStepNorm"]
+        s_upd_cum += res["senderParamsUpdated"]
+        r_upd_cum += res["receiverParamsUpdated"]
+        record_if_due()
+
+    final_s_fp = slp.single_policy_fingerprint(pair_state["sender"])
+    final_r_fp = slp.single_policy_fingerprint(pair_state["receiver"])
+    if not arm_spec["updR"]:
+        assert final_r_fp == init_r_fp
+    if not arm_spec["updS"]:
+        assert final_s_fp == init_s_fp
+
+    out: Dict[str, Any] = {
+        "arm": arm,
+        "alphaS": alpha_s,
+        "alphaR": alpha_r,
+        "updateSender": arm_spec["updS"],
+        "updateReceiver": arm_spec["updR"],
+        "finalSenderFingerprint": final_s_fp,
+        "finalReceiverFingerprint": final_r_fp,
+        "checkpoints": recorded,
+    }
+    if post_shrink_snap is not None:
+        out["postShrinkBeforeLearning"] = post_shrink_snap
+    return out
+
+
+def run_retention_study(args: argparse.Namespace, manifest: Dict[str, Any], store: Dict[str, Any], run_dir: Path, deadline_mono: float) -> int:
+    """
+    Q42 Screening (13 arms) & Q43 Independent Confirmation (5 arms) Runner (v0.6.0).
+    """
+    spec = manifest["effectiveSpec"]
+    plan_hash = manifest["planHash"][:12]
+    algo_version = manifest["algoVersion"]
+    K = spec["K"]
+    cfg = slp.merge_config({**spec["trainer"], "K": K, "algoVersion": algo_version})
+    cps = spec["checkpoints"]
+    decay_factor = spec["decayFactor"]
+    decay_until = spec["decayUntilEpisodes"]
+    arms = spec["arms"]
+    tag_pfx = spec["rngTagPrefix"]
+    need_pretrain = any(a in rv.RETENTION_SWAPPED_ARMS for a in arms)
+    need_scratch = any(a in rv.RETENTION_SCRATCH_ARMS for a in arms)
+
+    completed_this_run = 0
+    skipped = 0
+
+    for idx in range(spec["numSeedPairs"]):
+        seed_a = spec["baseSeedA"] + idx * spec["seedStep"]
+        seed_b = spec["baseSeedB"] + idx * spec["seedStep"]
+        key = f"retention_study|{spec['methodName']}|{algo_version}|{plan_hash}|K{K}|pair{idx}|s{seed_a}_{seed_b}"
+        if args.resume and key in store["records"]:
+            skipped += 1
+            continue
+        stop, reason = should_stop(deadline_mono)
+        if stop:
+            save_store(run_dir, store)
+            print(f"[STOP] {reason}. Completed {completed_this_run}, skipped {skipped}, total={len(store['records'])}/{manifest['expectedRecordCount']}.")
+            return 0
+
+        t0 = time.perf_counter()
+        team_a = team_b = pre_cross = orig_a_fp = orig_b_fp = None
+        if need_pretrain:
+            team_a = slp.create_pair_state(seed_a, "A", cfg)
+            team_b = slp.create_pair_state(seed_b, "B", cfg)
+            slp.train_pair_to_episodes(team_a, spec["pretrainEpisodes"], cfg)
+            slp.train_pair_to_episodes(team_b, spec["pretrainEpisodes"], cfg)
+            pre_cross = slp.compute_cross_team_matrix(team_a, team_b, cfg["noiseP"])
+            orig_a_fp = slp.policy_fingerprint(team_a["sender"], team_a["receiver"])
+            orig_b_fp = slp.policy_fingerprint(team_b["sender"], team_b["receiver"])
+
+        dir_results: Dict[str, Any] = {}
+        for direction in spec["directions"]:
+            dir_seed = (seed_a * 31 + seed_b) if direction == "AB" else (seed_b * 31 + seed_a)
+            shared_rng_tag = f"{tag_pfx}-{direction}-train"
+            shared_init_rng = slp.PRNG(slp.derive_seed(dir_seed, shared_rng_tag)).get_state()
+
+            s_pol = r_pol = ret_eval_args = sw_fp = sw_s_fp = sw_r_fp = None
+            if need_pretrain:
+                if direction == "AB":
+                    s_pol, r_pol = team_a["sender"], team_b["receiver"]
+                    ret_eval_args = (s_pol, r_pol, team_a["receiver"], team_b["sender"], pre_cross["AA"], pre_cross["BB"])
+                else:
+                    s_pol, r_pol = team_b["sender"], team_a["receiver"]
+                    ret_eval_args = (s_pol, r_pol, team_b["receiver"], team_a["sender"], pre_cross["BB"], pre_cross["AA"])
+                sw_fp = slp.policy_fingerprint(s_pol, r_pol)
+                sw_s_fp = slp.single_policy_fingerprint(s_pol)
+                sw_r_fp = slp.single_policy_fingerprint(r_pol)
+
+            sc_tag = f"{tag_pfx}-{direction}-scratch-init"
+            sc_seed = slp.derive_seed(dir_seed, sc_tag)
+            scratch_base = sc_fp = None
+            if need_scratch:
+                scratch_base = slp.create_pair_state(sc_seed, f"Scratch_{direction}", cfg)
+                sc_fp = slp.policy_fingerprint(scratch_base["sender"], scratch_base["receiver"])
+
+            arm_outputs: Dict[str, Any] = {}
+            for arm in arms:
+                if arm in rv.RETENTION_SWAPPED_ARMS:
+                    p_state = slp.create_readapt_state(s_pol, r_pol, dir_seed, direction, rng_tag=shared_rng_tag)
+                    r_args = ret_eval_args
+                else:
+                    p_state = slp.create_readapt_state(scratch_base["sender"], scratch_base["receiver"], dir_seed, direction, rng_tag=shared_rng_tag)
+                    r_args = None
+                assert p_state["trainRng"].get_state() == shared_init_rng
+
+                arm_outputs[arm] = train_retention_arm(
+                    arm,
+                    p_state,
+                    spec["readaptEpisodes"],
+                    cfg,
+                    cps,
+                    decay_factor=decay_factor,
+                    decay_until=decay_until,
+                    return_eval_args=r_args,
+                )
+
+            d_entry: Dict[str, Any] = {
+                "dirSeed": dir_seed,
+                "sharedRngTag": shared_rng_tag,
+                "sharedInitialRngState": shared_init_rng,
+                "arms": arm_outputs,
+            }
+            if sw_fp is not None:
+                d_entry["swappedInitFingerprint"] = sw_fp
+                d_entry["swappedInitSenderFingerprint"] = sw_s_fp
+                d_entry["swappedInitReceiverFingerprint"] = sw_r_fp
+            if sc_fp is not None:
+                d_entry["scratchInitTag"] = sc_tag
+                d_entry["scratchInitSeed"] = sc_seed
+                d_entry["scratchInitFingerprint"] = sc_fp
+            dir_results[direction] = d_entry
+
+        if need_pretrain:
+            assert slp.policy_fingerprint(team_a["sender"], team_a["receiver"]) == orig_a_fp
+            assert slp.policy_fingerprint(team_b["sender"], team_b["receiver"]) == orig_b_fp
+        elapsed = time.perf_counter() - t0
+
+        store["records"][key] = {
+            "experiment": "retention_study",
+            "method": spec["methodName"],
+            "protocolVersion": spec["protocolVersion"],
+            "algoVersion": algo_version,
+            "K": K,
+            "pairIndex": idx,
+            "seedA": seed_a,
+            "seedB": seed_b,
+            "pretrainEpisodes": spec["pretrainEpisodes"],
+            "readaptEpisodes": spec["readaptEpisodes"],
+            "decayFactor": decay_factor,
+            "decayUntilEpisodes": decay_until,
+            "arms": arms,
+            "rngTagPrefix": tag_pfx,
+            "checkpoints": cps,
+            "pretrainCross": pre_cross,
+            "directions": dir_results,
+            "elapsedSeconds": round(elapsed, 4),
+        }
+        save_store(run_dir, store)
+        completed_this_run += 1
+
+        i5k = cps.index(5000) if 5000 in cps else len(cps) - 1
+        e5 = 50.0 * sum(dir_results[d]["arms"]["E"]["checkpoints"][i5k]["analytical"] for d in spec["directions"]) if "E" in arms else 0.0
+        extra = ""
+        if "UL_S" in arms:
+            us_n = 50.0 * sum(dir_results[d]["arms"]["UL_S"]["checkpoints"][i5k]["analytical"] for d in spec["directions"])
+            us_o = 50.0 * sum(dir_results[d]["arms"]["UL_S"]["checkpoints"][i5k]["returnToOriginal"]["meanRetention"] for d in spec["directions"])
+            extra = f" | UL_S new={us_n:5.1f}% orig={us_o:5.1f}%"
+        print(f"[retention:{algo_version}] pair={idx:2d} ({seed_a}/{seed_b}) | @5k E={e5:5.1f}%{extra} ({elapsed:.2f}s)")
+
+    print(f"[DONE] mode=retention_study algo={algo_version} run_dir={run_dir} | newly_run={completed_this_run}, skipped={skipped}, total={len(store['records'])}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="SignalLab offline experiment runner")
     parser.add_argument("--mode", choices=ALLOWED_MODES, default="smoke")
@@ -1406,6 +1759,8 @@ def main() -> int:
         return run_forgetting_factorial(args, manifest, store, run_dir, deadline_mono)
     if args.mode == "forgetting_mechanisms":
         return run_forgetting_mechanisms(args, manifest, store, run_dir, deadline_mono)
+    if args.mode == "retention_study":
+        return run_retention_study(args, manifest, store, run_dir, deadline_mono)
     return 1
 
 

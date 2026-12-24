@@ -1,20 +1,22 @@
 """
-SignalLab v0.5.0 Master Acceptance & Verification Runner (Q36).
+SignalLab v0.6.0 Master Acceptance & Verification Runner (Q45).
 
 Runs all automated verification checks sequentially (single compute stream, no concurrency),
-including:
-- Environment check
+including all 19 v0.5.0 base checks plus v0.6.0 additions:
+- Environment check (incl. thorough Node.js runtime search)
 - Chrome V8 JS unit tests + Python parity
 - Python core unit tests (incl. Q35 exact finite-diff gradient & noise RMS invariants)
-- Q14/Q15/Q16, Q21/Q22/Q23, and Q28/Q29 (R1-R5) regression tests
+- Q14/Q15/Q16, Q21/Q22/Q23, Q28/Q29 (R1-R5), and Q37/Q38 (N1-N4, R1/R4) regression tests
 - Isolated STOP_REQUESTED & resume tests
 - Q14 240-entry audit + cross-engine parity
 - Q26 runs/009 raw recomputation + true empty-dir mini retrain + stdlib Student-t check
 - Q34/Q35 independent non-reporter recomputation under `python -S` (stdlib only, no report.py import)
+- Q43 independent non-reporter confirmation recomputation under `python -S` (runs/017)
 - Extension B4 leave-one-pair-out sensitivity, noisy RNG alignment audit, and multi-K adversarial matrix
-- Q30/Q31 real-browser QA (desktop 1440x900 + touch mobile 390x844, p=0 & p=0.875 ZH/EN, 5/5 fault-injection meta-checks, Q34/Q35 tab)
-- Q32 paired cross-line-ending archive restore & rebuild on latest archive (and historical v004/v003) + 4 negative checks
-- Real Node.js CLI dispatch across all 8 modes with content inspection (when `node` is installed in PATH; explicitly marked NOT_EXECUTED when absent)
+- Extension X4 adversarial 6-fault injection, blank-slate clean-room rebuild & alternate-code-path audit
+- Q39/Q44 real-browser QA (desktop 1440x900 + touch mobile 390x844, p=0 & p=0.875 ZH/EN, 11/11 fault-injection meta-checks, v0.6.0 Retention & Return tab)
+- Q45 paired 4-env archive restore & rebuild on latest archive (and historical v005/v004/v003) + 5 negative checks (incl. 1-number CSV tamper)
+- Real Node.js CLI dispatch across all 9 modes with content inspection (when `node` is found; explicitly marked NOT_EXECUTED when absent)
 
 Any failed mandatory check exits non-zero; skipped/missing-environment checks are NEVER counted as PASS.
 """
@@ -91,10 +93,43 @@ def run_step(name: str, cmd: list[str], timeout_sec: int = 360, env_extra: dict[
         }
 
 
+def find_node_executable() -> str | None:
+    found = shutil.which("node")
+    if found:
+        return found
+    if os.name == "nt":
+        candidates = []
+        for env_k in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA", "APPDATA", "USERPROFILE", "PROGRAMDATA"):
+            base = os.environ.get(env_k)
+            if not base:
+                continue
+            bp = Path(base)
+            candidates.extend([
+                bp / "nodejs" / "node.exe",
+                bp / "Programs" / "nodejs" / "node.exe",
+                bp / "scoop" / "shims" / "node.exe",
+                bp / "scoop" / "apps" / "nodejs" / "current" / "node.exe",
+                bp / "scoop" / "apps" / "nodejs-lts" / "current" / "node.exe",
+                bp / ".volta" / "bin" / "node.exe",
+                bp / "chocolatey" / "bin" / "node.exe",
+            ])
+            for glob_pat in ("nvm/*/node.exe", "fnm/node-versions/*/installation/node.exe", "fnm_multishells/*/node.exe"):
+                candidates.extend(sorted(bp.glob(glob_pat), reverse=True))
+        for cand in candidates:
+            if cand.exists() and cand.is_file():
+                try:
+                    r = subprocess.run([str(cand), "--version"], capture_output=True, text=True, timeout=10)
+                    if r.returncode == 0 and r.stdout.strip().startswith("v"):
+                        return str(cand)
+                except Exception:
+                    continue
+    return None
+
+
 def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
-    """When Node.js is installed, verify real Node dispatch across ALL 8 modes with output content inspection, exit 2 guards, and complete report parity."""
+    """When Node.js is installed, verify real Node dispatch across ALL 9 modes with output content inspection, exit 2 guards, and complete report parity."""
     t0 = time.perf_counter()
-    name = "Node.js Real CLI Dispatch (all 8 modes + content checks + exit 2 + complete report parity)"
+    name = "Node.js Real CLI Dispatch (all 9 modes + content checks + exit 2 + complete report parity)"
     print(f"\n--- [{name}] ---")
     env = os.environ.copy()
     env["SIGNALLAB_PYTHON"] = py_exe
@@ -124,6 +159,7 @@ def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
             ("forgetting", "forgetting", 1, {"methodName": "nfg", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 15000, "checkpoints": [0, 5000, 15000], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "directions": ["AB", "BA"], "trainer": base_tr}),
             ("forgetting_factorial", "forgetting_factorial", 1, {"methodName": "nff", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 15000, "checkpoints": [0, 5000, 15000], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "directions": ["AB", "BA"], "trainer": base_tr}),
             ("forgetting_mechanisms", "forgetting_mechanisms", 1, {"methodName": "nfm", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 5000, "checkpoints": [0, 2000, 5000], "extraControlCheckpoints": [], "arms": ["A", "B", "E"], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "delayEpisodes": 2000, "directions": ["AB", "BA"], "rngTagPrefix": "nfm", "trainer": base_tr}),
+            ("retention_study", "retention_study", 1, {"methodName": "nret", "protocolVersion": "v0.6.0-node-test", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 200, "checkpoints": [0, 50, 200], "decayFactor": 0.96, "decayUntilEpisodes": 100, "arms": ["A", "E", "UL_S"], "directions": ["AB", "BA"], "rngTagPrefix": "nret", "trainer": base_tr}),
         ]
         for m_name, exp_type, exp_cnt, m_cfg in mode_cfgs:
             cfg_p = tmp_dir / f"node_{m_name}.json"
@@ -182,36 +218,43 @@ def main() -> int:
         ("Q14/Q15/Q16 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q14_q15_q16.py"], 240),
         ("Q21/Q22/Q23 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q21_q22_q23.py"], 300),
         ("Q28/Q29 Regression Tests (R1-R5)", [py, "-u", "-m", "unittest", "tests/test_regressions_q28_q29.py"], 360),
+        ("Q37/Q38 Regression Tests (N1-N4, R1/R4)", [py, "-u", "-m", "unittest", "tests/test_regressions_q37_q38.py"], 360),
         ("Isolated STOP_REQUESTED & Resume Tests", [py, "-u", "scripts/test_stop_and_resume.py"], 120),
         ("Q14 Full 60-Pair & Cross-Engine Parity", [py, "-u", "scripts/verify_q14_full.py"], 180),
         ("Q26 runs/009 Recompute + Empty-Dir Retrain + Stdlib t Check", [py, "-u", "scripts/verify_repro_integrity.py"], 180),
         ("Q34/Q35 Independent Non-Reporter Recompute (python -S)", [py, "-S", "scripts/verify_q34_q35_independent.py"], 120),
+        ("Q43 Independent Non-Reporter Confirmation Recompute (python -S)", [py, "-S", "scripts/verify_q43_confirmation_independent.py"], 120),
         ("Extension B4 Leave-One-Pair-Out + 015 RNG Audit + Adversarial Matrix", [py, "-u", "scripts/run_b4_sensitivity_and_adversarial.py"], 180),
+        ("Extension X4 Adversarial 6-Fault + Clean-Room Rebuild + Alternate-Path Audit", [py, "-u", "scripts/run_x4_adversarial_audit.py"], 420),
         (
-            "Q30/Q31 Real Browser QA (Desktop + Touch Mobile + 5 Fault Meta-Checks + Q34/Q35 Tab)",
-            [py, "-u", "scripts/qa_browser_v050.py"] + ([] if args.with_screenshots else ["--no-screenshots"]),
-            300,
+            "Q39/Q44 Real Browser QA (Desktop + Touch Mobile + 11 Fault Meta-Checks + v0.6.0 Tab)",
+            [py, "-u", "scripts/qa_browser_v060.py"] + ([] if args.with_screenshots else ["--no-screenshots"]),
+            360,
         ),
         (
-            f"Q32 Paired 3-Env Archive Restore & Rebuild (versions/{ver})",
+            f"Q45 Paired 4-Env Archive Restore & Rebuild (versions/{ver})",
             [py, "-u", "scripts/verify_version_restore.py", ver, "--test-line-endings"],
             300,
         ),
     ]
+    if ver != "005" and (ROOT / "versions/005/manifest.json").exists():
+        mandatory.append(
+            ("Q45 Historical Paired Archive Restore (versions/005)", [py, "-u", "scripts/verify_version_restore.py", "005", "--test-line-endings"], 240)
+        )
     if ver != "004" and (ROOT / "versions/004/manifest.json").exists():
         mandatory.append(
-            ("Q32 Historical Paired Archive Restore (versions/004)", [py, "-u", "scripts/verify_version_restore.py", "004", "--test-line-endings"], 240)
+            ("Q45 Historical Paired Archive Restore (versions/004)", [py, "-u", "scripts/verify_version_restore.py", "004", "--test-line-endings"], 240)
         )
     if ver != "003" and (ROOT / "versions/003/manifest.json").exists():
         mandatory.append(
-            ("Q32 Historical Paired Archive Restore (versions/003)", [py, "-u", "scripts/verify_version_restore.py", "003", "--test-line-endings"], 240)
+            ("Q45 Historical Paired Archive Restore (versions/003)", [py, "-u", "scripts/verify_version_restore.py", "003", "--test-line-endings"], 240)
         )
 
     for name, cmd, timeout in mandatory:
         steps.append(run_step(name, cmd, timeout))
 
     # Optional Node.js CLI checks — NEVER reported as PASS if node is unavailable!
-    node_bin = shutil.which("node")
+    node_bin = find_node_executable()
     if node_bin:
         steps.append(run_step("Node.js CLI Syntax (experiment.cjs)", [node_bin, "--check", "experiment.cjs"], 30))
         steps.append(run_step("Node.js CLI Syntax (report.cjs)", [node_bin, "--check", "report.cjs"], 30))

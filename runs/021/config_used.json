@@ -1,0 +1,101 @@
+{
+  "methodName": "ext_x3a_locked_uls_noise02_v1",
+  "protocolVersion": "v0.6.0-x3a-noise02",
+  "lockedCandidate": "UL_S",
+  "description": "Exploratory Extension X3a (runs/021): out-of-domain evaluation of locked candidate UL_S vs A, B, C, E under K=8, channel noise p=0.20 (exact analytical upper bound 80.0%), n=20 fresh unseen pairs (31001/32001).",
+  "K": 8,
+  "numSeedPairs": 20,
+  "baseSeedA": 31001,
+  "baseSeedB": 32001,
+  "seedStep": 10,
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "checkpoints": [
+    0,
+    50,
+    200,
+    1000,
+    2000,
+    5000,
+    10000,
+    15000
+  ],
+  "decayFactor": 0.96,
+  "decayUntilEpisodes": 2000,
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "UL_S"
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "rngTagPrefix": "x3a-noise02",
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.2,
+    "initScale": 0.05
+  },
+  "_effectiveSpec": {
+    "methodName": "ext_x3a_locked_uls_noise02_v1",
+    "protocolVersion": "v0.6.0-x3a-noise02",
+    "K": 8,
+    "numSeedPairs": 20,
+    "baseSeedA": 31001,
+    "baseSeedB": 32001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000,
+      10000,
+      15000
+    ],
+    "decayFactor": 0.96,
+    "decayUntilEpisodes": 2000,
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "UL_S"
+    ],
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "rngTagPrefix": "x3a-noise02",
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.2,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  },
+  "_algoVersion": "py-ref-v1",
+  "_planHash": "90e5ab9250a63fa1f66224ab81bdfb440b841e21758329ecc82c898b2e2e7bd2"
+}

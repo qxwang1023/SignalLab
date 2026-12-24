@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "signallab.x4.adversarial_audit.v1",
+  "generatedAt": "2026-12-24T17:39:45+08:00",
+  "elapsedSeconds": 155.633,
+  "allPassed": true,
+  "pillar1_faultInjections": [
+    {
+      "id": "fault_1_lr_mutation_on_resume",
+      "caught": true,
+      "exitCode": 2,
+      "detail": "  - effectiveSpec.trainer.lr: 8.0 -> 4.0"
+    },
+    {
+      "id": "fault_2_intervention_frozen_side_drift",
+      "caught": true,
+      "exitCode": 1,
+      "detail": "AssertionError: 017 pair 0 AB frozen receiver drifted!"
+    },
+    {
+      "id": "fault_3_anneal_clock_tampering",
+      "caught": true,
+      "exitCode": 1,
+      "detail": "  Reason: Record 'forgetting_mechanisms|paired_forgetting_mechanisms_k8_v2|py-ref-v1|b0bf8af0c4c1|K8|pair0|s15001_16001': field 'AB.G[5](ep=5000).annealEpisodes' mismatch: expected 3000, got 5000"
+    },
+    {
+      "id": "fault_4_cross_study_seed_collision",
+      "caught": true,
+      "exitCode": 1,
+      "detail": "AssertionError: 017 pair 0 seed mismatch: got (23001,24001), expected (25001,26001)"
+    },
+    {
+      "id": "fault_5_swapped_study_labels",
+      "caught": true,
+      "exitCode": 1,
+      "noPartialOutput": true,
+      "detail": "  - effectiveSpec.trainer.noiseP: 0.0 -> 0.2"
+    },
+    {
+      "id": "fault_6_tampered_matching_report_and_data_js",
+      "caught": true,
+      "exitCode": 1,
+      "detail": "AssertionError: Mismatch at forgettingMechanisms(runs/011).byArm.E[ep=5000].mean: actual=0.912345, expected=0.9196889788930029 (tol=1e-06)"
+    }
+  ],
+  "pillar2_cleanRoomRecovery": {
+    "passed": true,
+    "steps": [
+      {
+        "step": "rebuild_diagnostics",
+        "passed": true,
+        "exitCode": 0,
+        "elapsedSec": 126.7
+      },
+      {
+        "step": "analyze_q42_screening",
+        "passed": true,
+        "exitCode": 0,
+        "elapsedSec": 1.1
+      },
+      {
+        "step": "verify_q43_confirmation_independent",
+        "passed": true,
+        "exitCode": 0,
+        "elapsedSec": 0.49
+      },
+      {
+        "step": "report_py",
+        "passed": true,
+        "exitCode": 0,
+        "elapsedSec": 5.17
+      },
+      {
+        "step": "verify_q34_q35_independent",
+        "passed": true,
+        "exitCode": 0,
+        "elapsedSec": 1.72
+      }
+    ],
+    "parityChecks": [
+      {
+        "file": "reports/run010_gradient_and_tails.json",
+        "contentExactMatch": true
+      },
+      {
+        "file": "reports/run011_gradient_diagnostics.json",
+        "contentExactMatch": true
+      },
+      {
+        "file": "reports/run015_gradient_diagnostics.json",
+        "contentExactMatch": true
+      },
+      {
+        "file": "reports/q42_screening_selection.json",
+        "contentExactMatch": true
+      },
+      {
+        "file": "reports/q43_confirmation_results.json",
+        "contentExactMatch": true
+      }
+    ]
+  },
+  "pillar3_alternateCodePathRuns017": {
+    "passed": true,
+    "worst3ByOrigGain": [
+      14,
+      16,
+      3
+    ],
+    "worst3ByNewDiff": [
+      6,
+      9,
+      4
+    ],
+    "presetRandom3": [
+      3,
+      11,
+      17
+    ],
+    "allAuditedPairIndices": [
+      3,
+      4,
+      6,
+      9,
+      11,
+      14,
+      16,
+      17
+    ],
+    "checkedNodes": 640,
+    "maxAbsAnalyticalErr": 5.551115123125783e-16,
+    "maxAbsGreedyErr": 0.0,
+    "maxAbsReturnRoundingErr": 0.0,
+    "rngStateMismatches": 0
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "signallab.run.v2",
+  "createdAt": "2026-12-24T16:47:57+08:00",
+  "mode": "retention_study",
+  "engine": "python",
+  "algoVersion": "py-ref-v1",
+  "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+  "provenance": {
+    "engine": "python",
+    "algoVersion": "py-ref-v1",
+    "coreFile": "scripts/signallab_py.py",
+    "coreSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "coreKernelLfSha256": "b32464e62db73ed4b5fc05bd4963bd27f2c1fc1a34ad282f0ad1b41e3704facc",
+    "pythonVersion": "3.14.6",
+    "platform": "Windows",
+    "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+    "runnerFile": "experiment.py",
+    "runnerLfSha256": "8f02009ef37a69fde04080fa8de32899a6e2f706574b6d9b4aa53068a29a9afb"
+  },
+  "planHash": "388cb3321c58506e8608812b548fce203c7675f5f40e06f20631e153d3fa64c9",
+  "expectedRecordCount": 20,
+  "effectiveSpec": {
+    "methodName": "retention_screening_13arm_k8_v1",
+    "protocolVersion": "v0.6.0-q42-screen13",
+    "K": 8,
+    "numSeedPairs": 20,
+    "baseSeedA": 23001,
+    "baseSeedB": 24001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000,
+      10000,
+      15000
+    ],
+    "decayFactor": 0.96,
+    "decayUntilEpisodes": 2000,
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "E",
+      "P10",
+      "P20",
+      "P35",
+      "P50",
+      "P70",
+      "SH_S",
+      "SH_R",
+      "UL_S",
+      "UL_R"
+    ],
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "rngTagPrefix": "ret-screen",
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  }
+}

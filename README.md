@@ -18,6 +18,8 @@
 
 ![SignalLab Mobile First-Screen Lab Bench 390x844](assets/screenshot_mobile_lab.png)
 
+![SignalLab v0.6.0 Retention and Return Studies](assets/screenshot_v060_retention.png)
+
 ---
 
 ## Environment & Optional Dependencies
@@ -29,7 +31,7 @@ SignalLab cleanly separates its **zero-dependency offline web experience** from 
 | **Offline Web Lab & Unit Tests** (`index.html`, `tests/browser-tests.html`) | Any modern browser | **Zero external dependencies.** Works over `file://` (main-thread time-sliced fallback) and `http://`/`https://` (single Web Worker with automatic first-error recovery). |
 | **CLI Experiments & Core Tests** (`experiment.py`, `tests/test_core.py`) | Python 3.10+ (stdlib only) | No third-party packages required to run or resume experiments. |
 | **Statistical Reports & SVG Charts** (`report.py`) | Python 3.10+ (stdlib only; `scipy` optional) | Built-in exact incomplete-beta 95% Student-t matches `scipy.stats.t` to `5.77e-15`; runs cleanly even under `python -S`. |
-| **Automated Real-Browser QA** (`scripts/qa_browser_v050.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including real download/upload, touch mobile, AXTree, intercepted Worker failure, and 5 isolated fault-injection meta-checks). |
+| **Automated Real-Browser QA** (`scripts/qa_browser_v060.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including real download/upload, touch mobile, AXTree, intercepted Worker failure, v0.6.0 Retention & Return tab, and 11 isolated fault-injection meta-checks). |
 | **Node.js CLI Wrappers** (`experiment.cjs`, `report.cjs`, `tests/core.test.cjs`) | Optional Node.js 18+ | Validates flags and delegates to the authoritative Python CLI (`SIGNALLAB_PYTHON`); executes standalone JS core tests via `node --test`. |
 
 Run `python scripts/check_env.py` at any time to verify which capabilities are active in your environment.
@@ -41,7 +43,7 @@ Run `python scripts/check_env.py` at any time to verify which capabilities are a
 To avoid conflating different guarantees, SignalLab distinguishes three explicit workflows:
 
 1. **Snapshot Loading (Immediate, Exact):** Opening [index.html](index.html) or importing a versioned JSON snapshot loads exact frozen logits and reproduces analytical and greedy accuracy immediately without retraining.
-2. **Report Rebuild (Deterministic From Archived Runs):** Running `python report.py` (or `node report.cjs`) on archived `runs/*` directories deterministically rebuilds all **22** deliverables (16 baseline files + 2 factorial files + 4 seven-arm mechanism/retention/gradient files: CSVs, [reports/summary.json](reports/summary.json), 9 SVG charts, and offline browser bundles `data/*.js`), using a single statistical source recomputed from raw direction arrays, unified manifest/node-level validation, and transactional staging with automatic rollback on failure.
+2. **Report Rebuild (Deterministic From Archived Runs):** Running `python report.py` (or `node report.cjs`) on archived `runs/*` directories deterministically rebuilds all **25** deliverables (16 baseline files + 2 factorial files + 4 seven-arm mechanism/retention/gradient files + 3 v0.6.0 retention/confirmation/return SVG charts, plus CSVs, [reports/summary.json](reports/summary.json), 12 SVG charts total, and offline browser bundles `data/*.js`), using a single statistical source recomputed from raw direction arrays, frozen config/registry binding, cross-study disjointness checks, and transactional staging with automatic rollback on failure.
 3. **Retraining From Seeds (Four Explicit Execution Paths):**
    - **Python Reference (`py-ref-v1`, Python 3.14.6, default):** Restores exact canonical floating-point summation order with fast inline integer Mulberry32 PRNG. Full 60-pair retraining in `runs/008` reproduces all **240/240** `AA/BB/AB/BA` values of historical `runs/004` to **`max |diff| = 0.000e+00`** (verified in [reports/q14_verification.json](reports/q14_verification.json)); on reference trace `K=4, pair 17 (1171/2171)`, `AB = 31.5241%`.
    - **Legacy Python (`py-fast-v2`):** Preserves exact arithmetic order of historical read-only `runs/005_full`, `runs/006`, and `runs/007`.
@@ -65,10 +67,12 @@ python experiment.py --mode forgetting --config configs/forgetting.json --algo-v
 python experiment.py --mode forgetting_factorial --config configs/forgetting_factorial.json --algo-version py-ref-v1 --run-dir runs/repro_factorial_new --minutes 10
 python experiment.py --mode forgetting_mechanisms --config configs/forgetting_mechanisms.json --algo-version py-ref-v1 --run-dir runs/repro_mechanisms_new --minutes 10
 
-# 4. Run independent read-only gradient signal vs noise diagnostics & rebuild all 22 reports/SVGs/offline bundles
-python scripts/gradient_diagnostics.py
-python report.py
+# 4. Run blank-slate diagnostic rebuild, generate all 25 reports/SVGs/offline bundles & run independent verifiers
+python scripts/rebuild_diagnostics.py
+python -S report.py
 python -S scripts/verify_q34_q35_independent.py
+python -S scripts/verify_q43_confirmation_independent.py
+python scripts/run_x4_adversarial_audit.py
 ```
 
 ---
@@ -214,14 +218,14 @@ To distinguish **(i) one-time weight un-saturation vs continuous shrinkage**, **
 
 - **Primary Endpoint (`E − B @ 5,000 ep`):** **`+9.77 pp`** (95% CI **`[+5.87, +13.67] pp`**, `18/20` pairs positive). Because the entire 95% CI exceeds `+2.0 pp`, one-shot pre-shrink yields a **clear practical improvement** over 80-batch continuous decay at 5,000 episodes. Leave-one-pair-out sensitivity across all 20 subsets keeps every single CI strictly above `+2.0 pp` (min mean `+8.93 pp`, lowest CI lower bound `+5.24 pp`; full $n=20$ remains authoritative).
 - **Why One-Shot Works (Control Comparisons):** One-shot shrink does **not** help fresh initializations (`F − C @ 5k = −0.08 pp [−2.41, +2.26]`, `8/20` positive), confirming its `+80.24 pp` gain (`E − A`, interaction `(E−A)−(F−C) = +80.32 pp`) stems strictly from unlocking saturated old logits without imposing the `−12.00 pp [−15.42, −8.58]` continuous-shrinkage tax (`D − C`). At 5,000 ep, `E − C = −0.15 pp [−2.59, +2.29]` (reported as close without claiming statistical equivalence because no TOST bound was pre-registered); starting directly from scratch (`C`) still matches or beats all swapped arms (`0/40` 15k tails) when old-partner memory is not needed.
-- **Original-Partner Retention Trade-Off (Practical Consequence):** Faster adaptation carries an immediate forgetting cost. Right after one-shot shrink before step 1 (`E(0+)`), original-partner accuracy collapses from `99.27%` to **`16.37%`**, ending at `14.51%` (5k) and `14.42%` (15k) — barely above `12.5%` chance (`−84.85 pp` loss). Continuous decay **B** retains **`+7.44 pp [+3.86, +11.02]`** more original-partner compatibility than **E** at 5k (`21.95%` vs `14.51%`, `17/20` pairs) and **`+8.06 pp [+4.35, +11.78]`** more at 15k (`22.48%` vs `14.42%`, `18/20` pairs), though **both B and E lose 77%–85% of original-partner accuracy** (only **A** keeps `97.30%` at 5k, at the cost of failing to adapt to the new partner).
+- **Original-Partner Retention Trade-Off (Practical Consequence):** Faster adaptation carries an immediate soft-probability drop followed by training-driven codebook rewriting. Right after one-shot shrink before step 1 (`E(0+)`), soft original-partner accuracy drops from `99.27%` to **`16.37%`** (pure confidence attenuation: `640/640` argmax actions and `99.69%` greedy accuracy remain unchanged; see Section 2h), and subsequent training rewrites the codebook so retention ends at `14.51%` (5k) and `14.42%` (15k) — barely above `12.5%` chance (`−84.85 pp` loss). Continuous decay **B** retains **`+7.44 pp [+3.86, +11.02]`** more original-partner compatibility than **E** at 5k (`21.95%` vs `14.51%`, `17/20` pairs) and **`+8.06 pp [+4.35, +11.78]`** more at 15k (`22.48%` vs `14.42%`, `18/20` pairs), though **both B and E lose 77%–85% of original-partner accuracy** (only **A** keeps `97.30%` at 5k, at the cost of failing to adapt to the new partner).
 - **Early Reuse at 1,000 Ep (Observational Correlation Only):** `B − D @ 1,000 ep = +3.07 pp [+1.84, +4.29]` (`20/20` positive) replicated independently on fresh seeds and strongly correlates with naturally occurring initial cross-team overlap (`r = +0.961` across $n=20$ pairs; `r = +0.812` across $n=40$ directions), whereas `E − F @ 1,000 ep` shows virtually no correlation (`r = +0.082`) because instantaneous `×0.96^80` erases initial overlaps before learning starts. Because initial overlap arises from random seeds rather than experimental manipulation, this correlation is strictly **observational**.
 - **Exact Expected Gradient Signal vs Batch Sampling Noise RMS (Q35):**
 
 ![Exact Expected Reward Gradient Signal and Batch Sampling Noise RMS](reports/charts/gradient_signal_noise.svg)
 
   - Independent read-only enumeration of exact $\nabla J = \nabla \operatorname{tr}(STR)/8$ (verified via central finite differences `< 1e-9` across $K \in \{2,4,8\}$ and $p \in \{0, 0.2\}$; exact uniform noise RMS $= 0.0875$; zero perturbation to training RNG) confirms on `runs/010`'s 40 initial scratch states `‖E[g_rew]‖ = 0.000556` vs conditional noise `RMS = 0.087496` (**157.4× noise-to-signal ratio**).
-  - On `runs/011`: at `ep = 0+`, `E`'s one-shot shrink produces `ΔJ_shrink = +4.35 pp` (`8.14% → 12.49%`), boosts true expected signal `‖E[g_rew]‖` **6.5×** (`0.00040 → 0.00258`), and increases single-step `ΔJ_rewardOnly` **740×** (`+0.00007 → +0.053 pp`), while conditional noise RMS jumps to `0.0874`. By `ep = 1,000`, `B`'s reward step (`ΔJ_reward = +0.52 pp`) is overpowered by ongoing shrink (`ΔJ_shrink = −0.33 pp`) plus entropy (`ΔJ_ent = −0.26 pp`) for a net **negative** `ΔJ_full = −0.09 pp`, explaining `B`'s dip from `16.20%` (1k) to `13.78%` (2k). By `ep = 2,000`, `E` reaches `‖E[g_rew]‖ = 0.0357` (`ΔJ_full = +0.54 pp/batch`, matching `C`'s `0.0374`), whereas ongoing decay suppresses `B` (`0.0109`) and `D` (`0.0075`, 5× weaker than `C`).
+  - On `runs/011`: at `ep = 0+`, `E`'s one-shot shrink shifts soft accuracy (`8.14% → 12.49%` on `011`, `16.84% → 12.50%` on `013`), boosts true expected signal `‖E[g_rew]‖` **6.5×** (`0.00040 → 0.00258`), and increases single-step `ΔJ_rewardOnly` **740×** (`+0.00007 → +0.053 pp`), while conditional noise RMS jumps to `0.0874` (note: both the `0-` and `0+` probes evaluate gradients at the post-shrink sampling state). At `ep = 1,000`, `B`'s single-batch probe shows `ΔJ_reward = +0.52 pp`, `ΔJ_shrink = −0.33 pp`, `ΔJ_ent = −0.26 pp`, `ΔJ_full = −0.09 pp`; the full 40-batch causal decomposition of `B`'s `1,000 → 2,000` soft dip (`−2.43 pp`) vs greedy rise (`+10.94 pp`) is quantified directly in Section 2h below (`0.00e+00` reconstruction error). By `ep = 2,000`, `E` reaches `‖E[g_rew]‖ = 0.0357` (`ΔJ_full = +0.54 pp/batch`, matching `C`'s `0.0374`), whereas ongoing decay suppresses `B` (`0.0109`) and `D` (`0.0075`, 5× weaker than `C`).
 
 #### Section 2g: Pre-Registered Extension Addenda (Reported Separately From Discovery Set `runs/011`)
 
@@ -231,6 +235,35 @@ To distinguish **(i) one-time weight un-saturation vs continuous shrinkage**, **
 | **B2 · Independent Replication (`runs/013`)** | $K=8, p=0$, fresh `17001/18001` (`A–E`) | **`E − B = +12.77 pp [+9.53, +16.02]`** (`19/20+`, `CLEAR_IMPROVEMENT`); `B − D @ 1k = +5.25 pp` (`20/20+`, `r = +0.982`) | `A = 98.21%`, `B = 24.25%`, `E = 18.38%` (`E − B = −5.87 pp [−9.48, −2.25]`). Replicates every discovery finding with overlapping CIs. |
 | **B3a · Low-Capacity Boundary (`runs/014`)** | $K=4, p=0$ (bound `50%`), `19001/20001` | `E − B @ 2k = +11.87 pp [+10.43, +13.30]` (`20/20+`), but **`E − B @ 5k = +0.90 pp [+0.48, +1.33]`** (`< 2 pp` threshold; `B=46.06%`, `E=46.96%`, `A=39.04%`) | **Regime boundary:** at $K=4$, 2-to-1 receiver uncertainty prevents deep lock-in (`A` keeps `46.16%` orig & reaches `48.30%` by 15k) and `B` catches up near ceiling by 5k. |
 | **B3b · Noisy Channel Boundary (`runs/015`)** | $K=8, p=0.2$ (bound `80%`), `21001/22001` | **`E − B @ 5k = +16.05 pp [+12.10, +20.01]`** (`19/20+`, `E=59.72%`, `C=59.31%`, `B=43.67%`, `D−C=−16.82 pp`); `320/320` exact RNG sync across arms | Under 20% noise, continuous-decay penalty grows (`T(p)` 2k signal `E=0.0206` vs `B=0.0048`), AND `B`'s retention advantage over `E` disappears (`16.35%` vs `16.41%`, `E−B = +0.05 pp`). |
+
+#### Section 2h: v0.6.0 Confidence vs Codebook Rewriting, 13-Arm Retention Screening, Independent Confirmation & Real Return Retraining (`runs/016`–`022`, [configs/protocol_v060.md](configs/protocol_v060.md))
+
+1. **Confidence Attenuation vs True Codebook Rewriting (`Q40`, `runs/011` & `runs/013` read-only replay, parity error `0.00e+00`):**
+   - Immediately after Arm `E`'s one-shot shrink (`0- → 0+`), soft original-partner accuracy drops from `99.27%` to `16.37%` (`011`) and `99.57%` to `16.36%` (`013`), **yet `640/640` argmax actions and `99.69%`/`100.00%` greedy accuracy remain 100% unchanged**, and fixed-inverse temperature rescaling (`×26.200004`) restores exact `99.27%`/`99.57%`. True irreversible codebook rewriting happens during subsequent training (`ep 25 → 5,000`: calibrated `87.03% → 14.27%`, argmax `579/640 → 91/640` in `011`).
+   - Across all 40 batches of Arm `B`'s `1,000 → 2,000` interval (`0.00e+00` endpoint reconstruction error): pure reward and joint learning are **net positive** for both soft (`+5.36 pp` in `011`, `+8.26 pp` in `013`) and greedy (`+10.94 pp`, `+5.94 pp`). Soft accuracy dips (`−2.43 pp`, `−4.39 pp`) strictly because 40 consecutive `×0.96` shrink steps accumulate `−7.78 pp` / `−12.65 pp` of probability flattening while contributing `0.00 pp` to greedy argmax.
+2. **Pre-Registered 13-Arm Screening (`Q42`, `runs/016`, `23001/24001`, $n=20$, 5,000 ep):**
+
+![Thirteen-Arm Retention and New-Partner Tradeoff at 5000 Ep](reports/charts/q42_screening_tradeoff.svg)
+
+   - All 9 new arms beat `E` (`93.19%` new / `19.18%` orig) on both axes: bilateral partial shrink `P50`/`P70` reached `96.82%/96.17%` new and **`52.37%/52.34%` orig symmetrically across both sides** (`worstSide = 34.10%/37.70%`), while unilateral-sender learning **`UL_S`** (shrink & update sender only; freeze receiver bit-exact) reached **`98.78%` new (`+5.58 pp` over `E`) and `58.51%` mean orig** (`receiverBack = 99.58%`, `senderBack = 17.44%`) and was locked strictly by the frozen pre-registered selection rule.
+3. **Independent Confirmation (`Q43`, `runs/017`, `25001/26001`, $n=20$ completely unseen pairs):**
+
+![Independent Confirmation of Locked Candidate UL_S at 5000 Ep](reports/charts/q43_confirmation_gates.svg)
+
+   - **Verdict: `CONFIRMED_DUAL_GATE_PASS` (`20/20` pairs positive on BOTH gates; all 20 LOPO subsets pass both gates):**
+     - **Gate 1 (`UL_S − E` origMean @5k; CI low > `+5.0 pp`):** **`+38.73 ± 5.20 pp`**, 95% CI **`[+33.53, +43.93] pp`** (`20/20+`, LOPO min CI low `+32.73 pp`).
+     - **Gate 2 (`UL_S − E` newSoft @5k; CI low > `−3.0 pp`):** **`+5.23 ± 1.71 pp`**, 95% CI **`[+3.52, +6.94] pp`** (`20/20+`, LOPO min CI low `+3.26 pp`).
+   - **Mandatory Bilateral Caveat (`SINGLE_SIDE_PROTECTED_ONLY`):** `UL_S` preserves only the frozen receiver (`receiverBack = 99.26%`, 0-drift), whereas the adapting sender drops to `senderBack = 15.05%` (`worstSide = 15.05%`). When genuine bilateral protection is required, bilateral partial shrink (`P50`/`P70` in screening) is the transparent trade-off. At 15,000 ep, `UL_S` reaches `99.31%` vs `E`'s `99.59%` (freezing a partner that occasionally had a `7/8` pretrain suboptimality explains `pair 6 = 92.7%`).
+4. **Real Return-to-Original Retraining & Secondary Switch-Back (`Q44`, `runs/018`, $n=20$, `0 → 2,000` ep):**
+
+![Real Return-to-Original Retraining and Secondary Switch-Back](reports/charts/q44_return_and_switchback.svg)
+
+   - Without re-shrinking at 5,000 ep (original partners bit-exact frozen, single-side return updates): **`B`** rebounds fastest bilaterally (`89.19%`: `S=90.49%, R=87.89%`) but suffers a **`−63.72 pp`** secondary switch-back drop (`17.97%`); **`E`** reaches `60.65%` (`S=63.64%, R=57.66%`) with `−62.33 pp` switch-back loss (`30.83%`); **`UL_S`** reaches `64.22%` (`R=99.24%` immediately, while its saturated sender exhibits **second-order inertia**, reaching only `29.20%`) with the smallest switch-back loss (`−19.92 pp`, staying `78.48%`).
+5. **Exploratory Extensions (`X1–X3`, `runs/019`–`022`, kept strictly separate from confirmatory verdict):**
+   - **X1 (`K=4` Who Changes First, `runs/014` & `runs/019`):** Imbalanced sender partitions dominate (`1/40` even `2/2/2/2` in `014`; `3/40` in `019`); Arm `A @1k` changes `0/160` own-decoded vs `82/160` wrong targets in `014` (`+51.25 ± 8.25 pp`, `20/20+`) and `0/160` vs `76/160` in `019` (`+47.50 ± 9.79 pp`, `20/20+`).
+   - **X2 (Schedule Decomposition, `runs/020`, `0.00e+00` equivalence):** At 5k, `G2 − C_std` (`−17.02 ± 2.98 pp`) = 2k budget (`−35.92 pp`) + RNG offset (`−2.39 ± 5.86 pp`, `10/20+` zero-mean noise) + `+2k` anneal shift (`+21.29 ± 4.47 pp`, `20/20+`). At 15k, faster anneal reverses in mean (`−0.24 pp` on `G2−G`, `−1.21 pp` on early RNG) due to occasional `7/8` symbol collapse.
+   - **X3 (Out-of-Domain Generalization & Chaos Invariant, `runs/021`–`022`):** Under `K=8, p=0.20` (ceiling `80%`, strict noisy `T(p)` math), `UL_S @5k = 77.91%` beats `E` (`60.54%`) by **`+17.37 ± 2.93 pp`** new and **`+30.66 ± 3.39 pp`** orig (`20/20+`); under `K=4, p=0` (ceiling `50%`), `UL_S @5k = 49.47%` beats `E` (`46.86%`) by **`+2.61 ± 0.24 pp`** new and **`+15.80 ± 3.21 pp`** orig (`20/20+`, still single-side protected). Chaos `p=(K−1)/K` confirmed exact `12.50%` analytical/greedy accuracy and `0.0` bits MI across `K=2, 4, 8`.
+   - **X5 (Bilateral `P50`/`P70` Out-of-Sample Check, Causal Inertia Proof & Worst-Pair Autopsy, `runs/023`):** On the exact same 20 unseen confirmation pairs (`25001/26001`), bilateral `P50` reached **`97.35%` new (`+4.19 pp` over `E`) and `52.53%` orig (`S=54.11%, R=50.95%, worstSide=30.07%` — `+15.02 pp` higher worst side than `UL_S`)** with `71.62%` return @2k and `57.43%` secondary switch-back; `P70` reached `94.92%` new and `51.56%` orig (`worstSide=31.98%`, `+16.93 pp` above `UL_S`). Applying a single `×0.96^80` shrink to `UL_S`'s returning sender right before 2k return retraining lifted sender return from **`29.20%` to `96.15%`** (mean return `97.70%`, `R` untouched `99.26%`, switch-back `15.09%`), causally proving Q44's slow sender return stemmed from second-order saturation inertia. Autopsy of confirmation worst-case `pair 6 (25061/26061)` proved Team B pretrained in a `7/8` collapse (`87.11%`, `activeSymbols=7`), permanently capping `UL_S` direction `AB` at `87.71%` at 15k while bilateral `E` escaped to `99.55%`.
 
 ### 3. Fixed Isolated Pairs vs Rotating 3×3 Community (`runs/005_full`, $n = 12$ independent population pairs)
 

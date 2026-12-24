@@ -1,0 +1,31 @@
+{
+  "methodName": "retention_screening_13arm_k8_v1",
+  "protocolVersion": "v0.6.0-q42-screen13",
+  "description": "Pre-registered Q42 13-arm screening study (runs/016): K=8, noiseP=0.0, n=20 fresh non-overlapping seed pairs (23001..23191 / 24001..24191), bidirectional AB and BA under py-ref-v1. Compares 4 baselines (A, B, C, E) against 9 new retention strategies: bilateral partial shrink P10/P20/P35/P50/P70 (alpha in {0.10, 0.20, 0.35, 0.50, 0.70}), asymmetric one-side shrink SH_S/SH_R (0.96^80 on one side, both learn), and one-side learning UL_S/UL_R (0.96^80 on learning side only, opposite side bit-exact frozen). Frozen selection rule at 5,000 ep: among the 9 new arms with newPartnerMean >= E - 3.0 pp, select highest origPartnerMean (tie-break: higher worstSideRetention, then protocol order).",
+  "K": 8,
+  "numSeedPairs": 20,
+  "baseSeedA": 23001,
+  "baseSeedB": 24001,
+  "seedStep": 10,
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "checkpoints": [0, 50, 200, 1000, 2000, 5000, 10000, 15000],
+  "decayFactor": 0.96,
+  "decayUntilEpisodes": 2000,
+  "arms": ["A", "B", "C", "E", "P10", "P20", "P35", "P50", "P70", "SH_S", "SH_R", "UL_S", "UL_R"],
+  "directions": ["AB", "BA"],
+  "rngTagPrefix": "ret-screen",
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

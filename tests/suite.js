@@ -417,6 +417,31 @@
         const nullCp = JSON.parse(raw);
         nullCp.checkpoints = [null];
         assertThrows(function () { SL.importExperimentJSON(JSON.stringify(nullCp)); }, 'Null checkpoint entry');
+
+        // Q39 R7: Reject checkpoint at ep == liveEp whose matrices contradict live teamA/teamB!
+        const conflictCp = JSON.parse(raw);
+        conflictCp.checkpoints[0].teamASenderLogits[0][0] += 5.0;
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(conflictCp)); }, 'Checkpoint at liveEp contradicts live teamA');
+
+        // Q39 R7: Reject duplicate checkpoint episodes
+        const dupCp = JSON.parse(raw);
+        dupCp.checkpoints.push(JSON.parse(JSON.stringify(dupCp.checkpoints[0])));
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(dupCp)); }, 'Duplicate checkpoint episodes');
+
+        // Q39 R7: Legitimate earlier checkpoint (cp.episodes < liveEp) with different matrices MUST still pass!
+        const earlierCp = JSON.parse(raw);
+        earlierCp.checkpoints[0].episodes = 0;
+        earlierCp.checkpoints[0].teamASenderLogits[0][0] += 5.0;
+        const rEarlier = SL.importExperimentJSON(JSON.stringify(earlierCp));
+        assert(rEarlier.checkpoints[0].episodes === 0 && rEarlier.teamA.episodes === 125, 'Valid earlier checkpoint accepted');
+
+        // Q39 R7: Reject long-seed payload whose normalized re-export exceeds 2 MiB!
+        const bigSeedObj = JSON.parse(raw);
+        bigSeedObj.seedA = 'S'.repeat(1100000);
+        delete bigSeedObj.teamA.seed;
+        const bigSeedStr = JSON.stringify(bigSeedObj);
+        assert(SL.utf8ByteLength(bigSeedStr) < SL.MAX_JSON_BYTES, 'Raw input is < 2 MiB before seed duplication');
+        assertThrows(function () { SL.importExperimentJSON(bigSeedStr); }, 'Normalized re-export > 2 MiB must be rejected at import!');
       }
     },
     {

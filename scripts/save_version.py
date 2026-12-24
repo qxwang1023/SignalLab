@@ -37,11 +37,34 @@ PUBLIC_PATHS = [
     "data",
     "assets",
     "reports/charts",
+    "reports/summary.json",
+    "reports/ablation_lr.csv",
+    "reports/ablation_anticollapse.csv",
+    "reports/main_pairs.csv",
+    "reports/readapt_curves.csv",
+    "reports/population_groups.csv",
+    "reports/noise_pairs.csv",
+    "reports/forgetting_pairs.csv",
+    "reports/forgetting_factorial_pairs.csv",
+    "reports/forgetting_mechanisms_pairs.csv",
+    "reports/q42_screening_13arm.csv",
+    "reports/q42_screening_pairs.csv",
+    "reports/q43_confirmation_pairs.csv",
+    "reports/q44_return_retrain_pairs.csv",
     "reports/q14_verification.json",
     "reports/run010_gradient_and_tails.json",
     "reports/run011_gradient_diagnostics.json",
     "reports/run015_gradient_diagnostics.json",
     "reports/b4_sensitivity_and_audit.json",
+    "reports/q40_confidence_and_reversibility.json",
+    "reports/q42_screening_selection.json",
+    "reports/q43_confirmation_results.json",
+    "reports/q44_return_retrain_results.json",
+    "reports/x1_k4_who_changes_first.json",
+    "reports/x2_schedule_decomposition.json",
+    "reports/x3_boundary_generalization.json",
+    "reports/x4_adversarial_audit.json",
+    "reports/x5_bilateral_and_inertia_probe.json",
 ]
 
 EXCLUDED_NAMES = {
@@ -52,6 +75,8 @@ EXCLUDED_NAMES = {
     "06_SignalLab_Review.md",
     "07_SignalLab.md",
     "07_SignalLab_Review.md",
+    "08_SignalLab.md",
+    "08_SignalLab_Review.md",
     "NIGHT.md",
     "STATE.json",
     "QUEUE.md",
@@ -134,6 +159,10 @@ def create_version(summary: str, runs_index: list[str]) -> Path:
                 entry["lfSha256"] = lf_sha256_file(rp)
             run_refs[rel] = entry
 
+    derived_lf = {
+        rel: h for rel, h in manifest_lf.items()
+        if rel.startswith("reports/") or rel.startswith("data/")
+    }
     meta = {
         "schemaVersion": "signallab.archive.v2",
         "version": v_dir.name,
@@ -144,6 +173,7 @@ def create_version(summary: str, runs_index: list[str]) -> Path:
         "textNormalizationRule": "Raw byte SHA-256 preserved for ZIP archive and binary files; declared UTF-8 text files additionally verified via LF-normalized SHA-256 (CRLF -> LF).",
         "textExtensions": sorted(TEXT_EXTENSIONS),
         "runsIndex": run_refs,
+        "derivedOutputsLfSha256": derived_lf,
         "files": manifest_raw,
         "filesLfSha256": manifest_lf,
     }
