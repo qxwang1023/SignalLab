@@ -23,6 +23,14 @@ const VALUE_FLAGS = new Set([
   '--noise',
   '--forgetting',
   '--forgetting-factorial',
+  '--forgetting-mechanisms',
+  '--grad-010',
+  '--grad-011',
+  '--ext-g2',
+  '--ext-repl',
+  '--ext-k4',
+  '--ext-noise',
+  '--grad-015',
   '--out-dir',
   '--data-dir'
 ]);
@@ -32,11 +40,26 @@ function validateArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (BOOL_FLAGS.has(a)) continue;
+    if (a.includes('=')) {
+      const eq = a.indexOf('=');
+      const flag = a.slice(0, eq);
+      const val = a.slice(eq + 1);
+      if (!VALUE_FLAGS.has(flag)) {
+        throw new Error(`Unknown CLI argument: ${a}`);
+      }
+      if (!val || val.trim().length === 0) {
+        throw new Error(`Flag ${flag} requires a non-empty value.`);
+      }
+      continue;
+    }
     if (VALUE_FLAGS.has(a)) {
       if (i + 1 >= argv.length || argv[i + 1].startsWith('--')) {
         throw new Error(`Flag ${a} requires a value.`);
       }
-      i++;
+      const val = argv[++i];
+      if (!val || val.trim().length === 0) {
+        throw new Error(`Flag ${a} cannot be empty or whitespace.`);
+      }
       continue;
     }
     throw new Error(`Unknown CLI argument: ${a}`);

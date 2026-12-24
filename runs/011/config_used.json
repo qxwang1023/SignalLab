@@ -1,0 +1,112 @@
+{
+  "methodName": "paired_forgetting_mechanisms_k8_v2",
+  "protocolVersion": "v0.5.0-q34-7arm",
+  "description": "Pre-registered 7-arm paired mechanism & return-to-original-partner study (Q33/Q34): K=8, noiseP=0.0, n=20 fresh non-overlapping seed pairs (15001..15191 / 16001..16191), bidirectional AB and BA under py-ref-v1. Arms: A (swapped standard), B (swapped continuous decay x0.96 for first 80 batches = 2,000 ep), C (scratch standard + extra diagnostic ep=3,000), D (scratch continuous decay), E (swapped one-shot shrink x0.96^80 once before batch 0), F (scratch one-shot shrink), G (scratch explicit delayed start: frozen 2,000 ep consuming aligned RNG draws without updating baseline/weights, then standard with annealing clock from actual update 0). Single pre-specified primary endpoint: 5,000-ep E minus B with +/-2.0 pp practical relevance threshold. Includes read-only return-to-original-partner evaluation on A, B, E and full symbol-usage/entropy/gradient diagnostics.",
+  "K": 8,
+  "numSeedPairs": 20,
+  "baseSeedA": 15001,
+  "baseSeedB": 16001,
+  "seedStep": 10,
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "checkpoints": [
+    0,
+    50,
+    200,
+    1000,
+    2000,
+    5000,
+    10000,
+    15000
+  ],
+  "extraControlCheckpoints": [
+    3000
+  ],
+  "decayFactor": 0.96,
+  "decayUntilEpisodes": 2000,
+  "delayEpisodes": 2000,
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "rngTagPrefix": "mech",
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  },
+  "_effectiveSpec": {
+    "methodName": "paired_forgetting_mechanisms_k8_v2",
+    "protocolVersion": "v0.5.0-q34-7arm",
+    "K": 8,
+    "numSeedPairs": 20,
+    "baseSeedA": 15001,
+    "baseSeedB": 16001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000,
+      10000,
+      15000
+    ],
+    "extraControlCheckpoints": [
+      3000
+    ],
+    "decayFactor": 0.96,
+    "decayUntilEpisodes": 2000,
+    "delayEpisodes": 2000,
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G"
+    ],
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "rngTagPrefix": "mech",
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  },
+  "_algoVersion": "py-ref-v1",
+  "_planHash": "b0bf8af0c4c1d4f05af0dd2d3e6bde978d5eb5cc21dbe767214d9ed79b99e64d"
+}

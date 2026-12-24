@@ -91,8 +91,8 @@
       }
     }
     if (raw.seed !== undefined) {
-      if (typeof raw.seed !== 'number' && typeof raw.seed !== 'string') {
-        throw new Error(label + '.seed must be a number or string');
+      if (raw.seed === null || (typeof raw.seed !== 'number' && typeof raw.seed !== 'string')) {
+        throw new Error(label + '.seed must be a finite number or string (null rejected)');
       }
       if (typeof raw.seed === 'number' && !Number.isFinite(raw.seed)) {
         throw new Error(label + '.seed must be finite');
@@ -101,7 +101,7 @@
     const teamId = expectedTeamId;
     return {
       teamId: teamId,
-      seed: raw.seed !== undefined ? raw.seed : 0,
+      seed: raw.seed !== undefined ? raw.seed : undefined,
       K: expectedK,
       sender: {
         role: 'sender',
@@ -237,27 +237,41 @@
     if (teamA.teamId === teamB.teamId) {
       throw new Error('teamA and teamB must have distinct teamId values');
     }
+    if (teamA.episodes !== teamB.episodes || teamA.batches !== teamB.batches) {
+      throw new Error(
+        'teamA and teamB progress mismatch (teamA: ' +
+        teamA.episodes + ' ep / ' + teamA.batches + ' batches vs teamB: ' +
+        teamB.episodes + ' ep / ' + teamB.batches + ' batches); synchronous training requires equal team progress'
+      );
+    }
+
     const checkpoints = validateCheckpointList(parsed.checkpoints, cfg.K);
-    const maxEp = Math.max(teamA.episodes, teamB.episodes);
+    const maxEp = teamA.episodes;
     for (let i = 0; i < checkpoints.length; i++) {
       if (checkpoints[i].episodes > maxEp) {
         throw new Error('Checkpoint ' + i + ' episodes (' + checkpoints[i].episodes + ') exceeds team episodes (' + maxEp + ')');
+      }
+      if (checkpoints[i].episodes % cfg.batchSize !== 0) {
+        throw new Error('Checkpoint ' + i + ' episodes (' + checkpoints[i].episodes + ') is not a multiple of batchSize (' + cfg.batchSize + ')');
       }
       if (i > 0 && checkpoints[i].episodes < checkpoints[i - 1].episodes) {
         throw new Error('Checkpoints must be sorted in non-decreasing episode order');
       }
     }
 
+    if (parsed.seedA === null || parsed.seedB === null) {
+      throw new Error('Top-level seedA/seedB cannot be null');
+    }
     const seedA = parsed.seedA !== undefined ? parsed.seedA : teamA.seed;
     const seedB = parsed.seedB !== undefined ? parsed.seedB : teamB.seed;
-    if (typeof seedA !== 'number' && typeof seedA !== 'string') {
-      throw new Error('seedA must be a number or string');
+    if (seedA === undefined || (typeof seedA !== 'number' && typeof seedA !== 'string')) {
+      throw new Error('seedA must be a finite number or string');
     }
     if (typeof seedA === 'number' && !Number.isFinite(seedA)) {
       throw new Error('seedA must be finite');
     }
-    if (typeof seedB !== 'number' && typeof seedB !== 'string') {
-      throw new Error('seedB must be a number or string');
+    if (seedB === undefined || (typeof seedB !== 'number' && typeof seedB !== 'string')) {
+      throw new Error('seedB must be a finite number or string');
     }
     if (typeof seedB === 'number' && !Number.isFinite(seedB)) {
       throw new Error('seedB must be finite');
@@ -268,6 +282,9 @@
     if (parsed.seedB !== undefined && parsed.teamB.seed !== undefined && parsed.seedB !== parsed.teamB.seed) {
       throw new Error('Top-level seedB (' + parsed.seedB + ') conflicts with teamB.seed (' + parsed.teamB.seed + ')');
     }
+    // Normalize omitted per-team seed ONCE at parse time so export -> re-import is strictly closed!
+    teamA.seed = seedA;
+    teamB.seed = seedB;
 
     return {
       schemaVersion: SCHEMA_VERSION,

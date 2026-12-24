@@ -29,7 +29,7 @@ SignalLab cleanly separates its **zero-dependency offline web experience** from 
 | **Offline Web Lab & Unit Tests** (`index.html`, `tests/browser-tests.html`) | Any modern browser | **Zero external dependencies.** Works over `file://` (main-thread time-sliced fallback) and `http://`/`https://` (single Web Worker with automatic first-error recovery). |
 | **CLI Experiments & Core Tests** (`experiment.py`, `tests/test_core.py`) | Python 3.10+ (stdlib only) | No third-party packages required to run or resume experiments. |
 | **Statistical Reports & SVG Charts** (`report.py`) | Python 3.10+ (stdlib only; `scipy` optional) | Built-in exact incomplete-beta 95% Student-t matches `scipy.stats.t` to `5.77e-15`; runs cleanly even under `python -S`. |
-| **Automated Real-Browser QA** (`scripts/qa_browser_v041.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including real download/upload, touch mobile, AXTree, and intercepted Worker failure). |
+| **Automated Real-Browser QA** (`scripts/qa_browser_v050.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including real download/upload, touch mobile, AXTree, intercepted Worker failure, and 5 isolated fault-injection meta-checks). |
 | **Node.js CLI Wrappers** (`experiment.cjs`, `report.cjs`, `tests/core.test.cjs`) | Optional Node.js 18+ | Validates flags and delegates to the authoritative Python CLI (`SIGNALLAB_PYTHON`); executes standalone JS core tests via `node --test`. |
 
 Run `python scripts/check_env.py` at any time to verify which capabilities are active in your environment.
@@ -41,7 +41,7 @@ Run `python scripts/check_env.py` at any time to verify which capabilities are a
 To avoid conflating different guarantees, SignalLab distinguishes three explicit workflows:
 
 1. **Snapshot Loading (Immediate, Exact):** Opening [index.html](index.html) or importing a versioned JSON snapshot loads exact frozen logits and reproduces analytical and greedy accuracy immediately without retraining.
-2. **Report Rebuild (Deterministic From Archived Runs):** Running `python report.py` (or `node report.cjs`) on archived `runs/*` directories deterministically rebuilds all **18** deliverables (16 baseline files + 2 Q27 factorial study files: CSVs, [reports/summary.json](reports/summary.json), SVG charts, and offline browser bundles `data/*.js`), using a single statistical source recomputed from raw direction arrays, unified manifest/record validation, and transactional staging with automatic rollback on failure.
+2. **Report Rebuild (Deterministic From Archived Runs):** Running `python report.py` (or `node report.cjs`) on archived `runs/*` directories deterministically rebuilds all **22** deliverables (16 baseline files + 2 factorial files + 4 seven-arm mechanism/retention/gradient files: CSVs, [reports/summary.json](reports/summary.json), 9 SVG charts, and offline browser bundles `data/*.js`), using a single statistical source recomputed from raw direction arrays, unified manifest/node-level validation, and transactional staging with automatic rollback on failure.
 3. **Retraining From Seeds (Four Explicit Execution Paths):**
    - **Python Reference (`py-ref-v1`, Python 3.14.6, default):** Restores exact canonical floating-point summation order with fast inline integer Mulberry32 PRNG. Full 60-pair retraining in `runs/008` reproduces all **240/240** `AA/BB/AB/BA` values of historical `runs/004` to **`max |diff| = 0.000e+00`** (verified in [reports/q14_verification.json](reports/q14_verification.json)); on reference trace `K=4, pair 17 (1171/2171)`, `AB = 31.5241%`.
    - **Legacy Python (`py-fast-v2`):** Preserves exact arithmetic order of historical read-only `runs/005_full`, `runs/006`, and `runs/007`.
@@ -63,9 +63,12 @@ python scripts/verify_repro_integrity.py
 python experiment.py --mode main --config configs/main.json --algo-version py-ref-v1 --run-dir runs/repro_main_new --minutes 10
 python experiment.py --mode forgetting --config configs/forgetting.json --algo-version py-ref-v1 --run-dir runs/repro_forgetting_new --minutes 10
 python experiment.py --mode forgetting_factorial --config configs/forgetting_factorial.json --algo-version py-ref-v1 --run-dir runs/repro_factorial_new --minutes 10
+python experiment.py --mode forgetting_mechanisms --config configs/forgetting_mechanisms.json --algo-version py-ref-v1 --run-dir runs/repro_mechanisms_new --minutes 10
 
-# 4. Rebuild all 18 reports, SVG charts, and offline browser bundles (default includes runs/009 & runs/010)
+# 4. Run independent read-only gradient signal vs noise diagnostics & rebuild all 22 reports/SVGs/offline bundles
+python scripts/gradient_diagnostics.py
 python report.py
+python -S scripts/verify_q34_q35_independent.py
 ```
 
 ---
@@ -159,9 +162,11 @@ Results from different protocols and sample sizes are reported strictly in **sep
 | 10,000 | 98.77% ± 0.66% | 32.07% ± 4.08% | 98.43% ± 0.90% | 99.18% ± 0.05% | +66.70 ± 4.27 pp | −0.76 ± 0.88 pp | +67.46 ± 4.28 pp |
 | **15,000 (Secondary)** | **99.24%** ± 0.65% | **42.42%** ± 4.08% | **98.93%** ± 0.90% | **99.58%** ± 0.02% | **+56.82 ± 4.26 pp** | **−0.65 ± 0.89 pp** | **+57.47 ± 3.89 pp** (`[+53.58, +61.36]`) |
 
-#### Table 2e: Direct Measured Gradient Norms, Decay Updates & Policy Entropy (`runs/010`, interval means across $n=20$ independent pairs)
+#### Table 2e: Direct Measured State (Instantaneous) & Previous-Interval Batch Means (`runs/010`, $n=20$ independent pairs)
 
-| Checkpoint | Condition | `‖logits‖₂` | Sender `H(S)` (nats) | Reward Grad `‖g_rew‖₂` | Entropy Grad `‖g_ent‖₂` | Decay Update `‖Δ_dec‖₂` | Policy Step `‖lr·g‖₂` |
+> **Column Clarification:** `‖logits‖₂` and `H(S)` are **instantaneous values** measured at the checkpoint; `‖g_rew‖₂`, `‖g_ent‖₂`, `‖Δ_dec‖₂`, and `‖lr·g‖₂` (reward + entropy gradient step, **excluding** pre-batch decay `Δ_dec`) are **batch means across the preceding interval** `(prev_ep, ep]`. As shown in Section 2f below, early `‖g_rew‖₂ ≈ 0.085–0.088` is dominated (>95%) by conditional Monte Carlo batch sampling noise (`RMS = 0.0875` at uniform init), not pure expected reward gradient signal.
+
+| Checkpoint | Condition | `‖logits‖₂` (inst.) | `H(S)` nats (inst.) | `‖g_rew‖₂` (int. mean) | `‖g_ent‖₂` (int. mean) | `‖Δ_dec‖₂` (int. mean) | `‖lr·g‖₂` (excl. decay) |
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 0 | Swapped (Std & Decay) | 31.27 | 0.019 | — | — | — | — |
 | 0 | Scratch (Std & Decay) | 0.33 | 2.079 | — | — | — | — |
@@ -186,7 +191,46 @@ Results from different protocols and sample sizes are reported strictly in **sep
   - **Strong positive interaction on 20/20 pairs:** At 5,000 episodes, the 2×2 interaction is **`+78.58 ± 6.20 pp`** (95% CI `[+72.38, +84.78] pp`, median `+79.33 pp`, IQR `13.50 pp`, range `+41.43` to `+101.11 pp`, `20/20` positive). At 15,000 episodes, the interaction remains **`+57.47 ± 3.89 pp`** (95% CI `[+53.58, +61.36] pp`, median `+55.94 pp`, range `+43.38` to `+74.45 pp`, `20/20` positive).
   - **Early decay hurts from-scratch pairs (negative control result):** On fresh initializations, the same early decay **reduced** 5,000-episode accuracy on **`20/20` pairs** (`−14.19 ± 3.29 pp`, 95% CI `[−17.48, −10.90] pp`, range `−29.58` to `−0.88 pp`). By 15,000 episodes, the scratch difference is small and crosses zero (`−0.65 ± 0.89 pp`, 95% CI `[−1.54, +0.24] pp`), though `2/40` directions in `scratch_decay` (and `1/40` in `swapped_decay`) settled into 7-symbol partial collapse (`~87.1%`) vs `0/40` in `scratch_standard`.
   - **Revising the earlier `runs/009` comparison against novices:** Under matched early decay, `swapped_decay` (`79.75%`) and `scratch_decay` (`78.75%`) reach virtually identical accuracy at 5,000 episodes; the ~13–14 pp gap relative to `scratch_standard` (`92.95%`) reflects the 2,000-episode decay window delaying both decayed groups rather than residual post-decay unlearning drag.
-  - **Direct Measurements vs Bounded Interpretation:** The 2×2 interaction by itself only establishes that early decay helps swapped pre-trained pairs far more than from-scratch pairs. Direct gradient-norm instrumentation in Table 2e adds measured evidence within this tabular softmax REINFORCE setting: without decay, `swapped_standard` begins at `‖logits‖₂ = 31.27`, `H(S) = 0.019 nats`, and exhibits ~43–85× smaller early reward-gradient norms (`‖g_rew‖₂ = 0.0010–0.0020` vs `0.0854–0.0864` in `scratch_standard`). Pre-batch decay (`‖Δ_dec‖₂ = 1.23 → 0.14`) contracts `‖logits‖₂` down to `2.93` by 2,000 episodes, coinciding with restored entropy (`H(S) = 2.035 nats`) and reward-gradient magnitude (`‖g_rew‖₂ = 0.0886`), whereas on fresh policies the same decay holds `‖logits‖₂` near `2.53` (vs `8.94` for `scratch_standard`), delaying early protocol formation. These findings are strictly scoped to tabular softmax REINFORCE on this 8-object task.
+  - **Independent Read-Only Audit of All Three `7/8` Tail Cases in `runs/010` (15,000 ep):** Replaying `runs/010` read-only (exact match `< 1e-12` to archived results) confirms all 3 non-`swapped_standard` directions below 100% greedy accuracy — `pair 13 AB swapped_decay` (`87.11%`, `minUsage = 0.05%`), `pair 14 BA scratch_decay` (`87.06%`, `minUsage = 0.48%`), and `pair 19 BA scratch_decay` (`87.12%`, `minUsage = 0.07%`) — have **`activeSymbols = 7/8`** under the unified `> 2%` marginal symbol-usage rule (genuine 2-objects-on-1-symbol partial collapse).
+  - **Direct Measurements vs Bounded Interpretation:** The 2×2 interaction establishes that early decay benefits swapped pre-trained pairs far more than from-scratch pairs within this tabular softmax REINFORCE setting. Direct instrumentation in Table 2e plus the exact signal-vs-noise decomposition in Section 2f below shows why: without decay, `swapped_standard` remains saturated (`‖logits‖₂ = 31.27`, `H(S) = 0.019 nats`), while early decay unlocks softmax curvature at the cost of continuously shrinking newly learned weights during episodes `0..2,000`. These findings are strictly scoped to tabular softmax REINFORCE on this 8-object referential game.
+
+#### Section 2f: Seven-Arm Mechanism Decomposition, Return-to-Original-Partner Retention & Exact Signal-vs-Noise Diagnostics (`runs/011`, pre-registered in [configs/protocol_v050.md](configs/protocol_v050.md))
+
+To distinguish **(i) one-time weight un-saturation vs continuous shrinkage**, **(ii) explicit training delay vs decay**, **(iii) original-partner compatibility loss**, and **(iv) true expected reward gradient signal vs batch sampling noise**, we froze a 7-arm protocol ([configs/forgetting_mechanisms.json](configs/forgetting_mechanisms.json), $K=8, p=0$, $n=20$ fresh non-overlapping pairs `15001..15191 / 16001..16191`, AB & BA averaged per pair, shared per-direction training RNG) with a **single pre-specified primary endpoint**: 5,000-episode analytical accuracy difference **`E − B`** against a `±2.0 pp` practical relevance threshold.
+
+![Seven-Arm Re-Adaptation Comparison at K = 8](reports/charts/forgetting_mechanisms.svg)
+
+![New-Partner Gain and Original-Partner Retention Trade-Off at K = 8](reports/charts/partner_retention.svg)
+
+| Arm (Discovery Set `runs/011`, $n=20$) | New Partner @ 1k | New Partner @ 2k | **New Partner @ 5k (95% CI)** | New Partner @ 15k | Orig Partner @ 5k (from 99.27%) | Orig Partner @ 15k | 15k `< 98%` Dirs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **A** · Swapped Standard | 8.16% | 8.18% | 11.73% ± 3.92% | 37.16% | **97.30%** (−1.97 pp) | **84.73%** | 40 / 40 |
+| **B** · Swapped Continuous Decay (`×0.96`, 80 batches) | 16.20% | 13.78% | **82.20%** ± 2.91% | 98.31% | **21.95%** (−77.32 pp) | **22.48%** | 4 / 40 |
+| **C** · From-Scratch Standard (`C@3k = 58.96%`) | 15.68% | 31.34% | **92.12%** ± 2.26% | 99.58% | N/A (scratch) | N/A | 0 / 40 |
+| **D** · From-Scratch Continuous Decay | 13.14% | 13.23% | 80.11% ± 2.86% | 98.92% | N/A (scratch) | N/A | 2 / 40 |
+| **E** · Swapped One-Shot Shrink (`×0.96^80` once at $t=0$) | 16.01% | 30.13% | **91.97%** ± 1.98% | 99.27% | **14.51%** (−84.76 pp) | **14.42%** | 1 / 40 |
+| **F** · From-Scratch One-Shot Shrink (`×0.96^80` at $t=0$) | 15.68% | 30.51% | 92.04% ± 1.88% | 99.57% | N/A (scratch) | N/A | 0 / 40 |
+| **G** · From-Scratch Delayed 2,000 ep (anneal from eff. 0) | 12.50% | 12.50% | 54.84% ± 4.19% | 99.47% | N/A (scratch) | N/A | 0 / 40 |
+
+- **Primary Endpoint (`E − B @ 5,000 ep`):** **`+9.77 pp`** (95% CI **`[+5.87, +13.67] pp`**, `18/20` pairs positive). Because the entire 95% CI exceeds `+2.0 pp`, one-shot pre-shrink yields a **clear practical improvement** over 80-batch continuous decay at 5,000 episodes. Leave-one-pair-out sensitivity across all 20 subsets keeps every single CI strictly above `+2.0 pp` (min mean `+8.93 pp`, lowest CI lower bound `+5.24 pp`; full $n=20$ remains authoritative).
+- **Why One-Shot Works (Control Comparisons):** One-shot shrink does **not** help fresh initializations (`F − C @ 5k = −0.08 pp [−2.41, +2.26]`, `8/20` positive), confirming its `+80.24 pp` gain (`E − A`, interaction `(E−A)−(F−C) = +80.32 pp`) stems strictly from unlocking saturated old logits without imposing the `−12.00 pp [−15.42, −8.58]` continuous-shrinkage tax (`D − C`). At 5,000 ep, `E − C = −0.15 pp [−2.59, +2.29]` (reported as close without claiming statistical equivalence because no TOST bound was pre-registered); starting directly from scratch (`C`) still matches or beats all swapped arms (`0/40` 15k tails) when old-partner memory is not needed.
+- **Original-Partner Retention Trade-Off (Practical Consequence):** Faster adaptation carries an immediate forgetting cost. Right after one-shot shrink before step 1 (`E(0+)`), original-partner accuracy collapses from `99.27%` to **`16.37%`**, ending at `14.51%` (5k) and `14.42%` (15k) — barely above `12.5%` chance (`−84.85 pp` loss). Continuous decay **B** retains **`+7.44 pp [+3.86, +11.02]`** more original-partner compatibility than **E** at 5k (`21.95%` vs `14.51%`, `17/20` pairs) and **`+8.06 pp [+4.35, +11.78]`** more at 15k (`22.48%` vs `14.42%`, `18/20` pairs), though **both B and E lose 77%–85% of original-partner accuracy** (only **A** keeps `97.30%` at 5k, at the cost of failing to adapt to the new partner).
+- **Early Reuse at 1,000 Ep (Observational Correlation Only):** `B − D @ 1,000 ep = +3.07 pp [+1.84, +4.29]` (`20/20` positive) replicated independently on fresh seeds and strongly correlates with naturally occurring initial cross-team overlap (`r = +0.961` across $n=20$ pairs; `r = +0.812` across $n=40$ directions), whereas `E − F @ 1,000 ep` shows virtually no correlation (`r = +0.082`) because instantaneous `×0.96^80` erases initial overlaps before learning starts. Because initial overlap arises from random seeds rather than experimental manipulation, this correlation is strictly **observational**.
+- **Exact Expected Gradient Signal vs Batch Sampling Noise RMS (Q35):**
+
+![Exact Expected Reward Gradient Signal and Batch Sampling Noise RMS](reports/charts/gradient_signal_noise.svg)
+
+  - Independent read-only enumeration of exact $\nabla J = \nabla \operatorname{tr}(STR)/8$ (verified via central finite differences `< 1e-9` across $K \in \{2,4,8\}$ and $p \in \{0, 0.2\}$; exact uniform noise RMS $= 0.0875$; zero perturbation to training RNG) confirms on `runs/010`'s 40 initial scratch states `‖E[g_rew]‖ = 0.000556` vs conditional noise `RMS = 0.087496` (**157.4× noise-to-signal ratio**).
+  - On `runs/011`: at `ep = 0+`, `E`'s one-shot shrink produces `ΔJ_shrink = +4.35 pp` (`8.14% → 12.49%`), boosts true expected signal `‖E[g_rew]‖` **6.5×** (`0.00040 → 0.00258`), and increases single-step `ΔJ_rewardOnly` **740×** (`+0.00007 → +0.053 pp`), while conditional noise RMS jumps to `0.0874`. By `ep = 1,000`, `B`'s reward step (`ΔJ_reward = +0.52 pp`) is overpowered by ongoing shrink (`ΔJ_shrink = −0.33 pp`) plus entropy (`ΔJ_ent = −0.26 pp`) for a net **negative** `ΔJ_full = −0.09 pp`, explaining `B`'s dip from `16.20%` (1k) to `13.78%` (2k). By `ep = 2,000`, `E` reaches `‖E[g_rew]‖ = 0.0357` (`ΔJ_full = +0.54 pp/batch`, matching `C`'s `0.0374`), whereas ongoing decay suppresses `B` (`0.0109`) and `D` (`0.0075`, 5× weaker than `C`).
+
+#### Section 2g: Pre-Registered Extension Addenda (Reported Separately From Discovery Set `runs/011`)
+
+| Extension Addendum (Each $n=20$ Independent Pairs) | Setting & Seeds | Key 5,000-Ep Result (95% CI) | Original-Partner Retention @ 5k & Takeaway |
+|---|---|---|---|
+| **B1 · Delayed Annealing Clock (`runs/012`)** | $K=8, p=0$, `15001/16001` (`G, G2`) | `G` reproduces `011` (`0.000e+00`); **`G2 − G = +22.08 ± 3.65 pp`** (`20/20+`, `76.92%` vs `54.84%`); `D(011) − G2 = +3.19 ± 3.72 pp` | **87%** of the `+25.27 pp` `D − G` gap stems from the entropy-annealing clock already having cooled by display ep 2,000, not large early learning under decay. |
+| **B2 · Independent Replication (`runs/013`)** | $K=8, p=0$, fresh `17001/18001` (`A–E`) | **`E − B = +12.77 pp [+9.53, +16.02]`** (`19/20+`, `CLEAR_IMPROVEMENT`); `B − D @ 1k = +5.25 pp` (`20/20+`, `r = +0.982`) | `A = 98.21%`, `B = 24.25%`, `E = 18.38%` (`E − B = −5.87 pp [−9.48, −2.25]`). Replicates every discovery finding with overlapping CIs. |
+| **B3a · Low-Capacity Boundary (`runs/014`)** | $K=4, p=0$ (bound `50%`), `19001/20001` | `E − B @ 2k = +11.87 pp [+10.43, +13.30]` (`20/20+`), but **`E − B @ 5k = +0.90 pp [+0.48, +1.33]`** (`< 2 pp` threshold; `B=46.06%`, `E=46.96%`, `A=39.04%`) | **Regime boundary:** at $K=4$, 2-to-1 receiver uncertainty prevents deep lock-in (`A` keeps `46.16%` orig & reaches `48.30%` by 15k) and `B` catches up near ceiling by 5k. |
+| **B3b · Noisy Channel Boundary (`runs/015`)** | $K=8, p=0.2$ (bound `80%`), `21001/22001` | **`E − B @ 5k = +16.05 pp [+12.10, +20.01]`** (`19/20+`, `E=59.72%`, `C=59.31%`, `B=43.67%`, `D−C=−16.82 pp`); `320/320` exact RNG sync across arms | Under 20% noise, continuous-decay penalty grows (`T(p)` 2k signal `E=0.0206` vs `B=0.0048`), AND `B`'s retention advantage over `E` disappears (`16.35%` vs `16.41%`, `E−B = +0.05 pp`). |
 
 ### 3. Fixed Isolated Pairs vs Rotating 3×3 Community (`runs/005_full`, $n = 12$ independent population pairs)
 

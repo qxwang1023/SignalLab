@@ -1,0 +1,33 @@
+{
+  "methodName": "ext_noisy_k8_p02_v1",
+  "protocolVersion": "v0.5.0-ext-b3b-p02",
+  "description": "Pre-registered Extension B3b (runs/015): Out-of-domain noisy-channel boundary K=8, noiseP=0.20 (exact analytical upper bound 80.0%) on 20 fresh non-overlapping seed pairs (21001..21191 / 22001..22191, arms A/B/C/D/E). Pairs with exact noisy-channel T(p) gradient diagnostics and explicit RNG-stream alignment check across arms.",
+  "K": 8,
+  "numSeedPairs": 20,
+  "baseSeedA": 21001,
+  "baseSeedB": 22001,
+  "seedStep": 10,
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "checkpoints": [0, 50, 200, 1000, 2000, 5000, 10000, 15000],
+  "extraControlCheckpoints": [],
+  "decayFactor": 0.96,
+  "decayUntilEpisodes": 2000,
+  "delayEpisodes": 2000,
+  "arms": ["A", "B", "C", "D", "E"],
+  "directions": ["AB", "BA"],
+  "rngTagPrefix": "mech-p02",
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.2,
+    "initScale": 0.05
+  }
+}

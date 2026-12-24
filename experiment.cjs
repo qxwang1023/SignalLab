@@ -16,7 +16,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = __dirname;
-const ALLOWED_MODES = new Set(['smoke', 'ablation', 'main', 'population', 'noise', 'forgetting', 'forgetting_factorial']);
+const ALLOWED_MODES = new Set(['smoke', 'ablation', 'main', 'population', 'noise', 'forgetting', 'forgetting_factorial', 'forgetting_mechanisms']);
 const VALUE_FLAGS = new Set(['--mode', '--config', '--run-dir', '--minutes', '--algo-version']);
 const BOOL_FLAGS = new Set(['--resume', '--help', '-h']);
 
@@ -24,12 +24,30 @@ function validateArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (BOOL_FLAGS.has(a)) continue;
+    if (a.includes('=')) {
+      const eq = a.indexOf('=');
+      const flag = a.slice(0, eq);
+      const val = a.slice(eq + 1);
+      if (!VALUE_FLAGS.has(flag)) {
+        throw new Error(`Unknown CLI argument: ${a}`);
+      }
+      if (!val || val.trim().length === 0) {
+        throw new Error(`Flag ${flag} requires a non-empty value.`);
+      }
+      if (flag === '--mode' && !ALLOWED_MODES.has(val.trim())) {
+        throw new Error(`Unsupported --mode "${val}". Allowed: ${Array.from(ALLOWED_MODES).join(', ')}`);
+      }
+      continue;
+    }
     if (VALUE_FLAGS.has(a)) {
       if (i + 1 >= argv.length || argv[i + 1].startsWith('--')) {
         throw new Error(`Flag ${a} requires a value.`);
       }
       const val = argv[++i];
-      if (a === '--mode' && !ALLOWED_MODES.has(val)) {
+      if (!val || val.trim().length === 0) {
+        throw new Error(`Flag ${a} cannot be empty or whitespace.`);
+      }
+      if (a === '--mode' && !ALLOWED_MODES.has(val.trim())) {
         throw new Error(`Unsupported --mode "${val}". Allowed: ${Array.from(ALLOWED_MODES).join(', ')}`);
       }
       continue;

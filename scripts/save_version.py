@@ -38,6 +38,10 @@ PUBLIC_PATHS = [
     "assets",
     "reports/charts",
     "reports/q14_verification.json",
+    "reports/run010_gradient_and_tails.json",
+    "reports/run011_gradient_diagnostics.json",
+    "reports/run015_gradient_diagnostics.json",
+    "reports/b4_sensitivity_and_audit.json",
 ]
 
 EXCLUDED_NAMES = {
@@ -46,6 +50,8 @@ EXCLUDED_NAMES = {
     "05_SignalLab_Review.md",
     "06_SignalLab.md",
     "06_SignalLab_Review.md",
+    "07_SignalLab.md",
+    "07_SignalLab_Review.md",
     "NIGHT.md",
     "STATE.json",
     "QUEUE.md",

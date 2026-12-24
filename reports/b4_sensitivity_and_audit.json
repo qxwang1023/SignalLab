@@ -1,0 +1,153 @@
+{
+  "lopo011": {
+    "sourceRun": "runs/011",
+    "note": "Sensitivity check only; full n=20 result remains the sole authoritative primary estimate.",
+    "fullN20Primary": {
+      "n": 20,
+      "mean": 0.097704,
+      "halfCi95": 0.038992,
+      "ci95Low": 0.058712,
+      "ci95High": 0.136696,
+      "verdict": "CLEAR_IMPROVEMENT"
+    },
+    "all20LopoClearImprovement": true,
+    "minLopoMean": {
+      "droppedPairIndex": 11,
+      "droppedSeedA": 15111,
+      "droppedSeedB": 16111,
+      "droppedPairEB5000": 0.25729,
+      "n": 19,
+      "mean": 0.089305,
+      "halfCi95": 0.036825,
+      "ci95Low": 0.052479,
+      "ci95High": 0.12613,
+      "verdict": "CLEAR_IMPROVEMENT"
+    },
+    "maxLopoMean": {
+      "droppedPairIndex": 16,
+      "droppedSeedA": 15161,
+      "droppedSeedB": 16161,
+      "droppedPairEB5000": -0.025106,
+      "n": 19,
+      "mean": 0.104168,
+      "halfCi95": 0.038694,
+      "ci95Low": 0.065474,
+      "ci95High": 0.142861,
+      "verdict": "CLEAR_IMPROVEMENT"
+    },
+    "lowestCi95Low": {
+      "droppedPairIndex": 4,
+      "droppedSeedA": 15041,
+      "droppedSeedB": 16041,
+      "droppedPairEB5000": 0.243646,
+      "n": 19,
+      "mean": 0.090023,
+      "halfCi95": 0.037587,
+      "ci95Low": 0.052436,
+      "ci95High": 0.127609,
+      "verdict": "CLEAR_IMPROVEMENT"
+    }
+  },
+  "rngAlignment015": {
+    "sourceRun": "runs/015",
+    "K": 8,
+    "noiseP": 0.2,
+    "armsChecked": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "totalDirectionCheckpoints": 320,
+    "exactRngMatchSlots": 320,
+    "divergentSlots": 0,
+    "explanation": "In signallab_py.apply_channel_noise(), the flip decision and conditional offset draw depend ONLY on the shared PRNG stream (independent of sent symbol or policy logits), while sample_categorical always consumes exactly 1 draw. Consequently all non-delayed arms A/B/C/D/E remain 100% RNG-synchronized even under noiseP=0.2 (0 divergent slots).",
+    "divergentExamples": []
+  },
+  "adversarialMatrix": {
+    "totalCases": 6,
+    "passedCases": 6,
+    "cases": [
+      {
+        "case": "K2_b25_ok",
+        "K": 2,
+        "batchSize": 25,
+        "cps": [
+          0,
+          50,
+          100
+        ],
+        "expectOk": true,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "case": "K2_b30_bad",
+        "K": 2,
+        "batchSize": 30,
+        "cps": [
+          0,
+          50,
+          100
+        ],
+        "expectOk": false,
+        "exitCode": 2,
+        "passed": true
+      },
+      {
+        "case": "K4_b30_ok",
+        "K": 4,
+        "batchSize": 30,
+        "cps": [
+          0,
+          60,
+          120
+        ],
+        "expectOk": true,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "case": "K4_b40_bad",
+        "K": 4,
+        "batchSize": 40,
+        "cps": [
+          0,
+          50,
+          100
+        ],
+        "expectOk": false,
+        "exitCode": 2,
+        "passed": true
+      },
+      {
+        "case": "K8_b50_ok",
+        "K": 8,
+        "batchSize": 50,
+        "cps": [
+          0,
+          50,
+          100,
+          150
+        ],
+        "expectOk": true,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "case": "K8_b50_bad_mid",
+        "K": 8,
+        "batchSize": 50,
+        "cps": [
+          0,
+          75,
+          150
+        ],
+        "expectOk": false,
+        "exitCode": 2,
+        "passed": true
+      }
+    ]
+  }
+}

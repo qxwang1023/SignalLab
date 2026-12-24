@@ -38,7 +38,7 @@ import run_validation as rv
 
 STOP_FILE = ROOT / "STOP_REQUESTED"
 RUN_MANIFEST_SCHEMA = rv.RUN_MANIFEST_SCHEMA
-ALLOWED_MODES = ("smoke", "ablation", "main", "population", "noise", "forgetting", "forgetting_factorial")
+ALLOWED_MODES = ("smoke", "ablation", "main", "population", "noise", "forgetting", "forgetting_factorial", "forgetting_mechanisms")
 
 
 def atomic_write_json(path: Path, data: Any) -> None:
@@ -935,6 +935,435 @@ def run_forgetting_factorial(args: argparse.Namespace, manifest: Dict[str, Any],
     return 0
 
 
+def _eval_return_to_original(
+    pair_state: Dict[str, Any],
+    orig_sender_partner_recv: Dict[str, Any],
+    orig_recv_partner_sender: Dict[str, Any],
+    orig_sender_acc0: float,
+    orig_recv_acc0: float,
+    noise_p: float,
+) -> Dict[str, Any]:
+    """
+    Read-only evaluation of return-to-original-partner communication (Q34):
+    For AB (current S_A, current R_B):
+      senderBack   = Acc(current S_A, frozen R_A0)
+      receiverBack = Acc(frozen S_B0, current R_B)
+    Symmetric for BA. Never modifies any weights or RNG!
+    """
+    S_cur = slp.softmax_matrix(pair_state["sender"]["logits"])
+    R_cur = slp.softmax_matrix(pair_state["receiver"]["logits"])
+    R_orig_partner = slp.softmax_matrix(orig_sender_partner_recv["logits"])
+    S_orig_partner = slp.softmax_matrix(orig_recv_partner_sender["logits"])
+
+    sb = slp.compute_analytical_accuracy(S_cur, R_orig_partner, noise_p)
+    rb = slp.compute_analytical_accuracy(S_orig_partner, R_cur, noise_p)
+    mean_ret = 0.5 * (sb + rb)
+    base_mean = 0.5 * (orig_sender_acc0 + orig_recv_acc0)
+    return {
+        "senderBack": round(sb, 6),
+        "receiverBack": round(rb, 6),
+        "meanRetention": round(mean_ret, 6),
+        "senderLoss": round(orig_sender_acc0 - sb, 6),
+        "receiverLoss": round(orig_recv_acc0 - rb, 6),
+        "lossFromStart": round(base_mean - mean_ret, 6),
+    }
+
+
+def _snapshot_mechanism_point(
+    pair_state: Dict[str, Any],
+    cfg: Dict[str, Any],
+    *,
+    display_ep: int,
+    effective_ep: int,
+    anneal_ep: int,
+    batches_in_interval: int,
+    sum_rew_g: float,
+    sum_ent_g: float,
+    sum_dec_d: float,
+    sum_step: float,
+    return_eval_args: Optional[Tuple[Dict[str, Any], Dict[str, Any], float, float]] = None,
+) -> Dict[str, Any]:
+    S = slp.softmax_matrix(pair_state["sender"]["logits"])
+    R = slp.softmax_matrix(pair_state["receiver"]["logits"])
+    diag = slp.compute_protocol_diagnostics(S, R, cfg["noiseP"])
+    ent = slp.compute_policy_entropy_stats(S, R)
+    inv_n = (1.0 / batches_in_interval) if batches_in_interval > 0 else 0.0
+    pt: Dict[str, Any] = {
+        "episodes": display_ep,
+        "effectiveEpisodes": effective_ep,
+        "annealEpisodes": anneal_ep,
+        "baselineLen": len(pair_state["recentBatchRewards"]),
+        "rngState": pair_state["trainRng"].get_state(),
+        "analytical": diag["analyticalAccuracy"],
+        "greedy": diag["greedyAccuracy"],
+        "senderEntropyNats": round(ent["senderEntropyNats"], 6),
+        "receiverEntropyNats": round(ent["receiverEntropyNats"], 6),
+        "weightedReceiverEntropyNats": round(ent["weightedReceiverEntropyNats"], 6),
+        "logitL2Norm": round(slp.matrix_l2_norm(pair_state["sender"]["logits"], pair_state["receiver"]["logits"]), 6),
+        "symbolUsage": [round(u, 6) for u in diag["symbolUsage"]],
+        "activeSymbols": int(diag["activeSymbols"]),
+        "effectiveSymbols": round(diag["effectiveSymbols"], 6),
+        "greedySenderMap": [slp.argmax(S[t]) for t in range(slp.NUM_OBJECTS)],
+        "greedyReceiverMap": [slp.argmax(R[m]) for m in range(cfg["K"])],
+        "batchesInInterval": batches_in_interval,
+        "rewardGradNorm": round(sum_rew_g * inv_n, 6),
+        "entropyGradNorm": round(sum_ent_g * inv_n, 6),
+        "decayDeltaNorm": round(sum_dec_d * inv_n, 6),
+        "policyStepNorm": round(sum_step * inv_n, 6),
+    }
+    if return_eval_args is not None:
+        r_partner, s_partner, s_acc0, r_acc0 = return_eval_args
+        pt["returnToOriginal"] = _eval_return_to_original(
+            pair_state, r_partner, s_partner, s_acc0, r_acc0, cfg["noiseP"]
+        )
+    return pt
+
+
+def train_mechanism_arm(
+    arm: str,
+    pair_state: Dict[str, Any],
+    target_ep: int,
+    cfg: Dict[str, Any],
+    checkpoints: List[int],
+    *,
+    decay_factor: float,
+    decay_until: int,
+    delay_ep: int,
+    extra_checkpoints: Optional[List[int]] = None,
+    return_eval_args: Optional[Tuple[Dict[str, Any], Dict[str, Any], float, float]] = None,
+) -> Dict[str, Any]:
+    """
+    Execute one arm (A, B, C, D, E, F, G, or G2) of the Q34 mechanism study cleanly:
+      - A, C: standard REINFORCE
+      - B, D: pre-batch continuous decay (x decay_factor for display_ep < decay_until)
+      - E, F: pre-shrink ep=0 snapshot recorded, then one-shot multiply x (decay_factor ** (decay_until // batchSize))
+              with separate postShrinkBeforeLearning snapshot, then standard REINFORCE
+      - G:    frozen for display_ep < delay_ep (consumes aligned 3*B uint32 RNG draws per batch without
+              updating weights or baseline); then standard REINFORCE with annealing clock starting at 0 (effective_ep)
+      - G2:   same explicit delay as G, except annealing clock follows display_ep (for Backup Extension B1)
+    """
+    batch_size = int(cfg["batchSize"])
+    targets = sorted(checkpoints)
+    extra_targets = sorted(extra_checkpoints or [])
+    recorded: List[Dict[str, Any]] = []
+    extra_recorded: List[Dict[str, Any]] = []
+    next_idx = 0
+    next_extra_idx = 0
+
+    display_ep = 0
+    effective_ep = 0
+    n_b = 0
+    sum_rew_g = 0.0
+    sum_ent_g = 0.0
+    sum_dec_d = 0.0
+    sum_step = 0.0
+
+    def cur_anneal_ep() -> int:
+        if arm == "G":
+            return effective_ep
+        return display_ep
+
+    def record_main_if_due() -> None:
+        nonlocal next_idx, n_b, sum_rew_g, sum_ent_g, sum_dec_d, sum_step
+        while next_idx < len(targets) and display_ep >= targets[next_idx]:
+            recorded.append(
+                _snapshot_mechanism_point(
+                    pair_state,
+                    cfg,
+                    display_ep=display_ep,
+                    effective_ep=effective_ep,
+                    anneal_ep=cur_anneal_ep(),
+                    batches_in_interval=n_b,
+                    sum_rew_g=sum_rew_g,
+                    sum_ent_g=sum_ent_g,
+                    sum_dec_d=sum_dec_d,
+                    sum_step=sum_step,
+                    return_eval_args=return_eval_args,
+                )
+            )
+            n_b = 0
+            sum_rew_g = 0.0
+            sum_ent_g = 0.0
+            sum_dec_d = 0.0
+            sum_step = 0.0
+            next_idx += 1
+
+    def record_extra_if_due() -> None:
+        nonlocal next_extra_idx
+        while next_extra_idx < len(extra_targets) and display_ep >= extra_targets[next_extra_idx]:
+            extra_recorded.append(
+                _snapshot_mechanism_point(
+                    pair_state,
+                    cfg,
+                    display_ep=display_ep,
+                    effective_ep=effective_ep,
+                    anneal_ep=cur_anneal_ep(),
+                    batches_in_interval=n_b,
+                    sum_rew_g=sum_rew_g,
+                    sum_ent_g=sum_ent_g,
+                    sum_dec_d=sum_dec_d,
+                    sum_step=sum_step,
+                    return_eval_args=return_eval_args,
+                )
+            )
+            next_extra_idx += 1
+
+    # Record display_ep = 0 BEFORE any one-shot shrink or training!
+    record_main_if_due()
+
+    post_shrink_snap = None
+    if arm in ("E", "F"):
+        n_decay_batches = decay_until // batch_size
+        mult = decay_factor ** n_decay_batches
+        sq_delta = 0.0
+        for row in pair_state["sender"]["logits"]:
+            for j in range(len(row)):
+                old = row[j]
+                new = old * mult
+                row[j] = new
+                sq_delta += (new - old) ** 2
+        for row in pair_state["receiver"]["logits"]:
+            for j in range(len(row)):
+                old = row[j]
+                new = old * mult
+                row[j] = new
+                sq_delta += (new - old) ** 2
+        ps_pt = _snapshot_mechanism_point(
+            pair_state,
+            cfg,
+            display_ep=0,
+            effective_ep=0,
+            anneal_ep=0,
+            batches_in_interval=0,
+            sum_rew_g=0.0,
+            sum_ent_g=0.0,
+            sum_dec_d=0.0,
+            sum_step=0.0,
+            return_eval_args=return_eval_args,
+        )
+        ps_pt["oneShotMultiplier"] = mult
+        ps_pt["oneShotShrinkDeltaNorm"] = round(sq_delta ** 0.5, 6)
+        ps_pt["postShrinkFingerprint"] = slp.policy_fingerprint(pair_state["sender"], pair_state["receiver"])
+        post_shrink_snap = ps_pt
+
+    while display_ep < target_ep:
+        if arm in ("G", "G2") and display_ep < delay_ep:
+            # Explicit delayed start: consume aligned batch RNG segment (3*B draws when noiseP=0)
+            # without updating logits, baseline history, or effectiveEpisodes!
+            for _ in range(3 * batch_size):
+                pair_state["trainRng"].next_uint32()
+            display_ep += batch_size
+            record_extra_if_due()
+            record_main_if_due()
+            continue
+
+        # Set pair_state["episodes"] to the exact annealing clock expected by train_batch_instrumented
+        pair_state["episodes"] = cur_anneal_ep()
+        arm_decay = decay_factor if arm in ("B", "D") else 1.0
+        arm_decay_until = decay_until if arm in ("B", "D") else 0
+        res = slp.train_batch_instrumented(pair_state, cfg, decay_factor=arm_decay, decay_until=arm_decay_until)
+        display_ep += batch_size
+        effective_ep += batch_size
+        n_b += 1
+        sum_rew_g += res["rewardGradNorm"]
+        sum_ent_g += res["entropyGradNorm"]
+        sum_dec_d += res["decayDeltaNorm"]
+        sum_step += res["policyStepNorm"]
+        record_extra_if_due()
+        record_main_if_due()
+
+    out: Dict[str, Any] = {
+        "arm": arm,
+        "checkpoints": recorded,
+    }
+    if post_shrink_snap is not None:
+        out["postShrinkBeforeLearning"] = post_shrink_snap
+    if extra_recorded:
+        out["extraCheckpoints"] = extra_recorded
+    return out
+
+
+def run_forgetting_mechanisms(args: argparse.Namespace, manifest: Dict[str, Any], store: Dict[str, Any], run_dir: Path, deadline_mono: float) -> int:
+    """
+    Q34 / Backup Extensions Paired Mechanism & Return-to-Original-Partner Study Runner.
+    Supports any subset of arms (A, B, C, D, E, F, G, G2) with shared pre-scheduled per-batch
+    training RNG per direction, exact frozen-original return evaluation, and full resume safety.
+    """
+    spec = manifest["effectiveSpec"]
+    plan_hash = manifest["planHash"][:12]
+    algo_version = manifest["algoVersion"]
+    K = spec["K"]
+    cfg = slp.merge_config({**spec["trainer"], "K": K, "algoVersion": algo_version})
+    cps = spec["checkpoints"]
+    extra_c_cps = spec.get("extraControlCheckpoints", [])
+    decay_factor = spec["decayFactor"]
+    decay_until = spec["decayUntilEpisodes"]
+    delay_ep = spec["delayEpisodes"]
+    arms = spec["arms"]
+    tag_pfx = spec["rngTagPrefix"]
+    need_pretrain = any(a in rv.MECHANISM_SWAPPED_ARMS for a in arms)
+    need_scratch = any(a in rv.MECHANISM_SCRATCH_ARMS for a in arms)
+
+    completed_this_run = 0
+    skipped = 0
+
+    for idx in range(spec["numSeedPairs"]):
+        seed_a = spec["baseSeedA"] + idx * spec["seedStep"]
+        seed_b = spec["baseSeedB"] + idx * spec["seedStep"]
+        key = f"forgetting_mechanisms|{spec['methodName']}|{algo_version}|{plan_hash}|K{K}|pair{idx}|s{seed_a}_{seed_b}"
+        if args.resume and key in store["records"]:
+            skipped += 1
+            continue
+        stop, reason = should_stop(deadline_mono)
+        if stop:
+            save_store(run_dir, store)
+            print(f"[STOP] {reason}. Completed {completed_this_run}, skipped {skipped}.")
+            return 0
+
+        t0 = time.perf_counter()
+        team_a = team_b = pre_cross = orig_a_fp = orig_b_fp = None
+        if need_pretrain:
+            team_a = slp.create_pair_state(seed_a, "A", cfg)
+            team_b = slp.create_pair_state(seed_b, "B", cfg)
+            slp.train_pair_to_episodes(team_a, spec["pretrainEpisodes"], cfg)
+            slp.train_pair_to_episodes(team_b, spec["pretrainEpisodes"], cfg)
+            pre_cross = slp.compute_cross_team_matrix(team_a, team_b, cfg["noiseP"])
+            orig_a_fp = slp.policy_fingerprint(team_a["sender"], team_a["receiver"])
+            orig_b_fp = slp.policy_fingerprint(team_b["sender"], team_b["receiver"])
+
+        dir_results: Dict[str, Any] = {}
+        for direction in spec["directions"]:
+            dir_seed = (seed_a * 31 + seed_b) if direction == "AB" else (seed_b * 31 + seed_a)
+            shared_rng_tag = f"{tag_pfx}-{direction}-train"
+            shared_init_rng = slp.PRNG(slp.derive_seed(dir_seed, shared_rng_tag)).get_state()
+
+            s_pol = r_pol = ret_eval_args = sw_fp = None
+            if need_pretrain:
+                if direction == "AB":
+                    s_pol, r_pol = team_a["sender"], team_b["receiver"]
+                    ret_eval_args = (team_a["receiver"], team_b["sender"], pre_cross["AA"], pre_cross["BB"])
+                else:
+                    s_pol, r_pol = team_b["sender"], team_a["receiver"]
+                    ret_eval_args = (team_b["receiver"], team_a["sender"], pre_cross["BB"], pre_cross["AA"])
+                sw_fp = slp.policy_fingerprint(s_pol, r_pol)
+
+            sc_tag = f"{tag_pfx}-{direction}-scratch-init"
+            sc_seed = slp.derive_seed(dir_seed, sc_tag)
+            scratch_base = sc_fp = None
+            if need_scratch:
+                scratch_base = slp.create_pair_state(sc_seed, f"Scratch_{direction}", cfg)
+                sc_fp = slp.policy_fingerprint(scratch_base["sender"], scratch_base["receiver"])
+                if sw_fp is not None:
+                    assert sw_fp != sc_fp
+
+            arm_outputs: Dict[str, Any] = {}
+            for arm in arms:
+                if arm in rv.MECHANISM_SWAPPED_ARMS:
+                    p_state = slp.create_readapt_state(s_pol, r_pol, dir_seed, direction, rng_tag=shared_rng_tag)
+                    assert slp.policy_fingerprint(p_state["sender"], p_state["receiver"]) == sw_fp
+                    r_args = ret_eval_args
+                else:
+                    p_state = slp.create_readapt_state(
+                        scratch_base["sender"], scratch_base["receiver"], dir_seed, direction, rng_tag=shared_rng_tag
+                    )
+                    assert slp.policy_fingerprint(p_state["sender"], p_state["receiver"]) == sc_fp
+                    r_args = None
+                assert p_state["trainRng"].get_state() == shared_init_rng
+
+                arm_outputs[arm] = train_mechanism_arm(
+                    arm,
+                    p_state,
+                    spec["readaptEpisodes"],
+                    cfg,
+                    cps,
+                    decay_factor=decay_factor,
+                    decay_until=decay_until,
+                    delay_ep=delay_ep,
+                    extra_checkpoints=(extra_c_cps if arm == "C" else None),
+                    return_eval_args=r_args,
+                )
+
+            # Verify ep=2000 RNG alignment across all noiseless arms (including delayed G/G2!)
+            if cfg["noiseP"] == 0.0 and 2000 in cps:
+                i2k = cps.index(2000)
+                rngs_2k = {arm_outputs[a]["checkpoints"][i2k]["rngState"] for a in arms}
+                assert len(rngs_2k) == 1, f"Noise-free arms diverged in RNG state at ep=2000: {rngs_2k}"
+
+            d_entry: Dict[str, Any] = {
+                "dirSeed": dir_seed,
+                "sharedRngTag": shared_rng_tag,
+                "sharedInitialRngState": shared_init_rng,
+                "arms": arm_outputs,
+            }
+            if sw_fp is not None:
+                d_entry["swappedInitFingerprint"] = sw_fp
+            if sc_fp is not None:
+                d_entry["scratchInitTag"] = sc_tag
+                d_entry["scratchInitSeed"] = sc_seed
+                d_entry["scratchInitFingerprint"] = sc_fp
+            dir_results[direction] = d_entry
+
+        if need_pretrain:
+            assert slp.policy_fingerprint(team_a["sender"], team_a["receiver"]) == orig_a_fp
+            assert slp.policy_fingerprint(team_b["sender"], team_b["receiver"]) == orig_b_fp
+            assert slp.compute_cross_team_matrix(team_a, team_b, cfg["noiseP"])["AA"] == pre_cross["AA"]
+        elapsed = time.perf_counter() - t0
+
+        rec: Dict[str, Any] = {
+            "experiment": "forgetting_mechanisms",
+            "method": spec["methodName"],
+            "protocolVersion": spec["protocolVersion"],
+            "algoVersion": algo_version,
+            "K": K,
+            "pairIndex": idx,
+            "seedA": seed_a,
+            "seedB": seed_b,
+            "pretrainEpisodes": spec["pretrainEpisodes"],
+            "readaptEpisodes": spec["readaptEpisodes"],
+            "decayFactor": decay_factor,
+            "decayUntilEpisodes": decay_until,
+            "delayEpisodes": delay_ep,
+            "arms": arms,
+            "rngTagPrefix": tag_pfx,
+            "checkpoints": cps,
+            "extraControlCheckpoints": extra_c_cps,
+            "pretrainCross": pre_cross,
+            "directions": dir_results,
+            "elapsedSeconds": round(elapsed, 4),
+        }
+        if "E" in arms and "B" in arms and 5000 in cps:
+            i5k = cps.index(5000)
+            eb5k = sum(
+                dir_results[d]["arms"]["E"]["checkpoints"][i5k]["analytical"]
+                - dir_results[d]["arms"]["B"]["checkpoints"][i5k]["analytical"]
+                for d in spec["directions"]
+            ) / len(spec["directions"])
+            rec["primaryDiffEB5000"] = eb5k
+
+        store["records"][key] = rec
+        save_store(run_dir, store)
+        completed_this_run += 1
+
+        # Concise progress readout
+        i5k = cps.index(5000) if 5000 in cps else -1
+        if i5k >= 0 and "E" in arms and "B" in arms:
+            e5 = 50.0 * sum(dir_results[d]["arms"]["E"]["checkpoints"][i5k]["analytical"] for d in spec["directions"])
+            b5 = 50.0 * sum(dir_results[d]["arms"]["B"]["checkpoints"][i5k]["analytical"] for d in spec["directions"])
+            extra_s = ""
+            if "G" in arms:
+                g5 = 50.0 * sum(dir_results[d]["arms"]["G"]["checkpoints"][i5k]["analytical"] for d in spec["directions"])
+                extra_s = f" G={g5:5.1f}%"
+            print(
+                f"[mech:{algo_version}] pair={idx:2d} ({seed_a}/{seed_b}) | "
+                f"@5k B={b5:5.1f}% E={e5:5.1f}% (E-B={e5-b5:+6.2f}pp){extra_s} ({elapsed:.2f}s)"
+            )
+        else:
+            print(f"[mech:{algo_version}] pair={idx:2d} ({seed_a}/{seed_b}) arms={arms} ({elapsed:.2f}s)")
+
+    print(f"[DONE] mode=forgetting_mechanisms algo={algo_version} run_dir={run_dir} | newly_run={completed_this_run}, skipped={skipped}, total={len(store['records'])}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="SignalLab offline experiment runner")
     parser.add_argument("--mode", choices=ALLOWED_MODES, default="smoke")
@@ -975,6 +1404,8 @@ def main() -> int:
         return run_forgetting(args, manifest, store, run_dir, deadline_mono)
     if args.mode == "forgetting_factorial":
         return run_forgetting_factorial(args, manifest, store, run_dir, deadline_mono)
+    if args.mode == "forgetting_mechanisms":
+        return run_forgetting_mechanisms(args, manifest, store, run_dir, deadline_mono)
     return 1
 
 

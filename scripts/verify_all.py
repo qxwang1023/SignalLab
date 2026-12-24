@@ -1,21 +1,22 @@
 """
-SignalLab v0.4.1 Master Acceptance & Verification Runner (Q26).
+SignalLab v0.5.0 Master Acceptance & Verification Runner (Q36).
 
 Runs all automated verification checks sequentially (single compute stream, no concurrency),
 including:
 - Environment check
 - Chrome V8 JS unit tests + Python parity
-- Python core unit tests
-- Q14/Q15/Q16 regression tests
-- Q21/Q22/Q23 regression tests
+- Python core unit tests (incl. Q35 exact finite-diff gradient & noise RMS invariants)
+- Q14/Q15/Q16, Q21/Q22/Q23, and Q28/Q29 (R1-R5) regression tests
 - Isolated STOP_REQUESTED & resume tests
 - Q14 240-entry audit + cross-engine parity
-- Q26 independent runs/009 raw recomputation + true empty-dir mini retrain + stdlib Student-t check
-- Q24/Q25 real-browser QA (desktop + touch mobile + real download/upload + AXTree + HTTP Worker)
-- Portable cross-line-ending archive restore verification (working copy + LF export + CRLF + negative tamper)
-- Real Node.js CLI dispatch (when `node` is installed in PATH; explicitly marked NOT_EXECUTED when absent)
+- Q26 runs/009 raw recomputation + true empty-dir mini retrain + stdlib Student-t check
+- Q34/Q35 independent non-reporter recomputation under `python -S` (stdlib only, no report.py import)
+- Extension B4 leave-one-pair-out sensitivity, noisy RNG alignment audit, and multi-K adversarial matrix
+- Q30/Q31 real-browser QA (desktop 1440x900 + touch mobile 390x844, p=0 & p=0.875 ZH/EN, 5/5 fault-injection meta-checks, Q34/Q35 tab)
+- Q32 paired cross-line-ending archive restore & rebuild on latest archive (and historical v004/v003) + 4 negative checks
+- Real Node.js CLI dispatch across all 8 modes with content inspection (when `node` is installed in PATH; explicitly marked NOT_EXECUTED when absent)
 
-Any failed check exits non-zero; skipped/missing-environment checks are NEVER counted as PASS.
+Any failed mandatory check exits non-zero; skipped/missing-environment checks are NEVER counted as PASS.
 """
 
 from __future__ import annotations
@@ -32,12 +33,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from verify_version_restore import verify_mode_output_content
 
 
 def latest_version_name() -> str:
     v_root = ROOT / "versions"
     nums = sorted(int(d.name) for d in v_root.iterdir() if d.is_dir() and d.name.isdigit())
-    return f"{nums[-1]:03d}" if nums else "003"
+    return f"{nums[-1]:03d}" if nums else "005"
 
 
 def run_step(name: str, cmd: list[str], timeout_sec: int = 360, env_extra: dict[str, str] | None = None) -> dict:
@@ -89,9 +92,9 @@ def run_step(name: str, cmd: list[str], timeout_sec: int = 360, env_extra: dict[
 
 
 def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
-    """When Node.js is installed, verify real Node dispatch across all modes, exit code 2 on unknown args, and complete default report parity."""
+    """When Node.js is installed, verify real Node dispatch across ALL 8 modes with output content inspection, exit 2 guards, and complete report parity."""
     t0 = time.perf_counter()
-    name = "Node.js Real CLI Dispatch (all modes + exit 2 + complete report parity)"
+    name = "Node.js Real CLI Dispatch (all 8 modes + content checks + exit 2 + complete report parity)"
     print(f"\n--- [{name}] ---")
     env = os.environ.copy()
     env["SIGNALLAB_PYTHON"] = py_exe
@@ -99,29 +102,30 @@ def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
     tmp_base.mkdir(parents=True, exist_ok=True)
     tmp_dir = Path(tempfile.mkdtemp(prefix="node_dispatch_", dir=str(tmp_base)))
     try:
-        # 1. Unknown flag & invalid mode must exit 2 before writing
-        p_bad = subprocess.run([node_bin, "experiment.cjs", "--bad-flag"], cwd=str(ROOT), env=env, text=True, capture_output=True)
-        assert p_bad.returncode == 2, f"Expected exit 2 on unknown flag, got {p_bad.returncode}"
-        p_bad_mode = subprocess.run([node_bin, "experiment.cjs", "--mode", "bogus"], cwd=str(ROOT), env=env, text=True, capture_output=True)
-        assert p_bad_mode.returncode == 2, f"Expected exit 2 on unknown mode, got {p_bad_mode.returncode}"
-        p_bad_rep = subprocess.run([node_bin, "report.cjs", "--bad-flag"], cwd=str(ROOT), env=env, text=True, capture_output=True)
-        assert p_bad_rep.returncode == 2, f"Expected exit 2 on unknown report.cjs flag, got {p_bad_rep.returncode}"
+        # 1. Unknown flags, invalid modes & empty report flags must exit 2 before writing
+        for bad_cmd in (
+            [node_bin, "experiment.cjs", "--bad-flag"],
+            [node_bin, "experiment.cjs", "--mode", "bogus"],
+            [node_bin, "report.cjs", "--bad-flag"],
+            [node_bin, "report.cjs", "--forgetting="],
+            [node_bin, "report.cjs", "--forgetting-factorial", "   "],
+        ):
+            p_bad = subprocess.run(bad_cmd, cwd=str(ROOT), env=env, text=True, capture_output=True)
+            assert p_bad.returncode == 2, f"Expected exit 2 on {bad_cmd}, got {p_bad.returncode}"
 
-        # 2. Mini configs across all 7 experiment modes via node experiment.cjs -> Python delegation
+        # 2. Mini configs across ALL 8 experiment modes via node experiment.cjs -> Python delegation + content verification
         base_tr = {"lr": 8.0, "batchSize": 25}
         mode_cfgs = [
-            ("smoke", {"methodName": "nsmk", "episodesPerTeam": 50, "readaptEpisodes": 0, "readaptCheckpoints": [], "trainCheckpoints": [0, 50], "mcEvalEpisodes": 20, "KList": [8], "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "trainer": base_tr}),
-            ("main", {"methodName": "nmain", "episodesPerTeam": 50, "readaptEpisodes": 50, "readaptCheckpoints": [0, 50], "trainCheckpoints": [0, 50], "mcEvalEpisodes": 20, "KList": [8], "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "trainer": base_tr}),
-            ("ablation", {"episodesPerTeam": 50, "trainCheckpoints": [0, 50], "mcEvalEpisodes": 20, "KList": [8], "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "variants": [{"name": "v1", "trainer": base_tr}]}),
-            ("population", {"methodName": "npop", "KList": [4], "modes": ["fixed"], "N": 3, "degree": 2, "episodesPerAgent": 50, "numGroups": 1, "baseSeed": 9901, "trainer": base_tr}),
-            ("noise", {"methodName": "nnoise", "KList": [4], "noiseLevels": [0.0], "episodesPerTeam": 50, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "trainer": base_tr}),
-            ("forgetting", {"methodName": "nfg", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 5000, "checkpoints": [0, 5000, 15000][:2], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "directions": ["AB", "BA"], "trainer": base_tr}),
-            ("forgetting_factorial", {"methodName": "nff", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 15000, "checkpoints": [0, 5000, 15000], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "directions": ["AB", "BA"], "trainer": base_tr}),
+            ("smoke", "pair_swap", 1, {"methodName": "nsmk", "episodesPerTeam": 50, "readaptEpisodes": 0, "readaptCheckpoints": [], "trainCheckpoints": [0, 50], "mcEvalEpisodes": 20, "KList": [8], "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "trainer": base_tr}),
+            ("main", "pair_swap", 1, {"methodName": "nmain", "episodesPerTeam": 50, "readaptEpisodes": 50, "readaptCheckpoints": [0, 50], "trainCheckpoints": [0, 50], "mcEvalEpisodes": 20, "KList": [8], "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "trainer": base_tr}),
+            ("ablation", "ablation", 1, {"episodesPerTeam": 50, "trainCheckpoints": [0, 50], "mcEvalEpisodes": 20, "KList": [8], "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "variants": [{"name": "v1", "trainer": base_tr}]}),
+            ("population", "population", 1, {"methodName": "npop", "KList": [4], "modes": ["fixed"], "N": 3, "degree": 2, "episodesPerAgent": 50, "numGroups": 1, "baseSeed": 9901, "trainer": base_tr}),
+            ("noise", "noise", 1, {"methodName": "nnoise", "KList": [4], "noiseLevels": [0.0], "episodesPerTeam": 50, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "trainer": base_tr}),
+            ("forgetting", "forgetting", 1, {"methodName": "nfg", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 15000, "checkpoints": [0, 5000, 15000], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "directions": ["AB", "BA"], "trainer": base_tr}),
+            ("forgetting_factorial", "forgetting_factorial", 1, {"methodName": "nff", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 15000, "checkpoints": [0, 5000, 15000], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "directions": ["AB", "BA"], "trainer": base_tr}),
+            ("forgetting_mechanisms", "forgetting_mechanisms", 1, {"methodName": "nfm", "K": 8, "numSeedPairs": 1, "baseSeedA": 9701, "baseSeedB": 9801, "seedStep": 10, "pretrainEpisodes": 50, "readaptEpisodes": 5000, "checkpoints": [0, 2000, 5000], "extraControlCheckpoints": [], "arms": ["A", "B", "E"], "decayFactor": 0.96, "decayUntilEpisodes": 2000, "delayEpisodes": 2000, "directions": ["AB", "BA"], "rngTagPrefix": "nfm", "trainer": base_tr}),
         ]
-        # Fix forgetting mini config to include required 5000 & 15000 checkpoints
-        mode_cfgs[5][1]["readaptEpisodes"] = 15000
-        mode_cfgs[5][1]["checkpoints"] = [0, 5000, 15000]
-        for m_name, m_cfg in mode_cfgs:
+        for m_name, exp_type, exp_cnt, m_cfg in mode_cfgs:
             cfg_p = tmp_dir / f"node_{m_name}.json"
             cfg_p.write_text(json.dumps(m_cfg), encoding="utf-8")
             run_p = tmp_dir / f"run_{m_name}"
@@ -130,6 +134,7 @@ def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
                 cwd=str(ROOT), env=env, text=True, capture_output=True,
             )
             assert p_m.returncode == 0, f"node experiment.cjs --mode {m_name} failed: {p_m.stderr}"
+            verify_mode_output_content(run_p, m_name, exp_type, exp_cnt)
 
         # 3. Default node report.cjs vs python report.py parity across all generated files (LF-normalized)
         n_out, n_data = tmp_dir / "n_reports", tmp_dir / "n_data"
@@ -160,7 +165,7 @@ def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="SignalLab v0.4.1 Master Acceptance Runner")
+    parser = argparse.ArgumentParser(description="SignalLab v0.5.0 Master Acceptance Runner")
     parser.add_argument("--with-screenshots", action="store_true", help="Refresh UI screenshots during browser QA")
     parser.add_argument("--archive-ver", type=str, default=None, help="Archive version to restore-verify (default: latest under versions/)")
     parser.add_argument("--json-out", type=str, default=None, help="Optional path to write machine-readable summary")
@@ -173,23 +178,34 @@ def main() -> int:
     mandatory = [
         ("Environment Check", [py, "-u", "scripts/check_env.py"], 60),
         ("Chrome V8 JS Unit Tests + Python Parity", [py, "-u", "scripts/run_browser_tests.py"], 180),
-        ("Python Core Unit Tests", [py, "-u", "-m", "unittest", "tests/test_core.py"], 120),
+        ("Python Core Unit Tests (incl. Q35 Gradient & Noise RMS)", [py, "-u", "-m", "unittest", "tests/test_core.py"], 120),
         ("Q14/Q15/Q16 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q14_q15_q16.py"], 240),
         ("Q21/Q22/Q23 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q21_q22_q23.py"], 300),
+        ("Q28/Q29 Regression Tests (R1-R5)", [py, "-u", "-m", "unittest", "tests/test_regressions_q28_q29.py"], 360),
         ("Isolated STOP_REQUESTED & Resume Tests", [py, "-u", "scripts/test_stop_and_resume.py"], 120),
         ("Q14 Full 60-Pair & Cross-Engine Parity", [py, "-u", "scripts/verify_q14_full.py"], 180),
         ("Q26 runs/009 Recompute + Empty-Dir Retrain + Stdlib t Check", [py, "-u", "scripts/verify_repro_integrity.py"], 180),
+        ("Q34/Q35 Independent Non-Reporter Recompute (python -S)", [py, "-S", "scripts/verify_q34_q35_independent.py"], 120),
+        ("Extension B4 Leave-One-Pair-Out + 015 RNG Audit + Adversarial Matrix", [py, "-u", "scripts/run_b4_sensitivity_and_adversarial.py"], 180),
         (
-            "Q24/Q25 Real Browser QA (Desktop + Touch Mobile + HTTP Worker)",
-            [py, "-u", "scripts/qa_browser_v041.py"] + ([] if args.with_screenshots else ["--no-screenshots"]),
-            240,
+            "Q30/Q31 Real Browser QA (Desktop + Touch Mobile + 5 Fault Meta-Checks + Q34/Q35 Tab)",
+            [py, "-u", "scripts/qa_browser_v050.py"] + ([] if args.with_screenshots else ["--no-screenshots"]),
+            300,
         ),
         (
-            f"Q26 Portable 3-Env Archive Restore & Rebuild (versions/{ver})",
+            f"Q32 Paired 3-Env Archive Restore & Rebuild (versions/{ver})",
             [py, "-u", "scripts/verify_version_restore.py", ver, "--test-line-endings"],
-            240,
+            300,
         ),
     ]
+    if ver != "004" and (ROOT / "versions/004/manifest.json").exists():
+        mandatory.append(
+            ("Q32 Historical Paired Archive Restore (versions/004)", [py, "-u", "scripts/verify_version_restore.py", "004", "--test-line-endings"], 240)
+        )
+    if ver != "003" and (ROOT / "versions/003/manifest.json").exists():
+        mandatory.append(
+            ("Q32 Historical Paired Archive Restore (versions/003)", [py, "-u", "scripts/verify_version_restore.py", "003", "--test-line-endings"], 240)
+        )
 
     for name, cmd, timeout in mandatory:
         steps.append(run_step(name, cmd, timeout))
@@ -206,7 +222,7 @@ def main() -> int:
             ("Node.js CLI Syntax (experiment.cjs)", "node --check experiment.cjs"),
             ("Node.js CLI Syntax (report.cjs)", "node --check report.cjs"),
             ("Node.js Core Tests (core.test.cjs)", "node --test tests/core.test.cjs"),
-            ("Node.js Real CLI Dispatch (smoke & default report)", "node experiment.cjs & node report.cjs"),
+            ("Node.js Real CLI Dispatch (all 8 modes + content checks + default report)", "node experiment.cjs & node report.cjs"),
         ]:
             steps.append(
                 {

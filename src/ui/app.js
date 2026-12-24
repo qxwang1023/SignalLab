@@ -28,8 +28,10 @@
     teamA: null,
     teamB: null,
     activePairing: 'AA', // 'AA' | 'BB' | 'AB' | 'BA'
-    checkpoints: [], // [{ episodes, teamASenderLogits, teamAReceiverLogits, teamBSenderLogits, teamBReceiverLogits }]
-    viewCheckpointIdx: -1, // -1 means latest live state
+    checkpoints: [], // [{ cpId, episodes, teamASenderLogits, teamAReceiverLogits, teamBSenderLogits, teamBReceiverLogits }]
+    nextCpId: 1,
+    viewCheckpointIdx: -1, // legacy mirror index when pinned
+    viewCheckpointPinned: null, // Q30 R6: stable immutable checkpoint snapshot object when viewing history
     selectedSymbol: 0,
     speed: 'normal',
 
@@ -137,9 +139,39 @@
   }
 
   // ==================== Policy View Helpers ====================
+  function stampCheckpoints(list) {
+    return (list || []).map(function (cp) {
+      return Object.assign({}, cp, { cpId: cp.cpId !== undefined ? cp.cpId : (state.nextCpId++) });
+    });
+  }
+
+  function findPinnedCheckpointIndex() {
+    if (!state.viewCheckpointPinned) return -1;
+    for (let i = 0; i < state.checkpoints.length; i++) {
+      if (state.checkpoints[i].cpId === state.viewCheckpointPinned.cpId) return i;
+    }
+    return -1;
+  }
+
   function getViewedTeams() {
-    if (state.viewCheckpointIdx >= 0 && state.viewCheckpointIdx < state.checkpoints.length) {
-      const cp = state.checkpoints[state.viewCheckpointIdx];
+    if (state.viewCheckpointPinned) {
+      // Optional Q31 C2 fault-injection hook (off by default) to prove thinning drift is caught by normal R6 check
+      if (root.__SIGNALLAB_QA_FAULT_THINNING_DRIFT__ && state.viewCheckpointIdx >= 0 && state.viewCheckpointIdx < state.checkpoints.length) {
+        const drifted = state.checkpoints[state.viewCheckpointIdx];
+        return {
+          isHistorical: true,
+          episodes: drifted.episodes,
+          teamA: {
+            sender: { role: 'sender', id: 'S_A', K: state.config.K, logits: drifted.teamASenderLogits },
+            receiver: { role: 'receiver', id: 'R_A', K: state.config.K, logits: drifted.teamAReceiverLogits }
+          },
+          teamB: {
+            sender: { role: 'sender', id: 'S_B', K: state.config.K, logits: drifted.teamBSenderLogits },
+            receiver: { role: 'receiver', id: 'R_B', K: state.config.K, logits: drifted.teamBReceiverLogits }
+          }
+        };
+      }
+      const cp = state.viewCheckpointPinned;
       return {
         isHistorical: true,
         episodes: cp.episodes,
@@ -197,6 +229,19 @@
     };
   }
 
+  function makeEvalRng(tag) {
+    // Q30 R8: Deterministic state-keyed evaluation stream (strictly decoupled from playback speed,
+    // render cadence, and training RNG; identical state + pairing + noise + episode always yields identical sampled score).
+    return SL.createPRNG(SL.deriveSeed('ui-eval-det|' + tag, 'mc'));
+  }
+
+  function computeReadaptSampledDeterministic(pair, pairingLabel) {
+    const S = SL.softmaxMatrix(pair.sender.logits);
+    const R = SL.softmaxMatrix(pair.receiver.logits);
+    const tag = 'ra|' + state.seedA + '|' + state.seedB + '|K' + state.config.K + '|' + pairingLabel + '|ep' + pair.episodes + '|p' + state.config.noiseP;
+    return SL.sampleAccuracy(S, R, 400, makeEvalRng(tag), state.config.noiseP).sampledAccuracy;
+  }
+
   function refreshSampledMatrixCache() {
     const viewed = getViewedTeams();
     const SA = SL.softmaxMatrix(viewed.teamA.sender.logits);
@@ -205,11 +250,13 @@
     const RB = SL.softmaxMatrix(viewed.teamB.receiver.logits);
     const N = 400;
     const p = state.config.noiseP;
+    const scope = viewed.isHistorical ? ('cp' + viewed.episodes) : ('live' + viewed.episodes);
+    const rng = makeEvalRng('mat|' + state.seedA + '|' + state.seedB + '|K' + state.config.K + '|' + scope + '|p' + p);
     state.sampledMatrixCache = {
-      AA: SL.sampleAccuracy(SA, RA, N, state.evalSampleRng, p).sampledAccuracy,
-      BB: SL.sampleAccuracy(SB, RB, N, state.evalSampleRng, p).sampledAccuracy,
-      AB: SL.sampleAccuracy(SA, RB, N, state.evalSampleRng, p).sampledAccuracy,
-      BA: SL.sampleAccuracy(SB, RA, N, state.evalSampleRng, p).sampledAccuracy,
+      AA: SL.sampleAccuracy(SA, RA, N, rng, p).sampledAccuracy,
+      BB: SL.sampleAccuracy(SB, RB, N, rng, p).sampledAccuracy,
+      AB: SL.sampleAccuracy(SA, RB, N, rng, p).sampledAccuracy,
+      BA: SL.sampleAccuracy(SB, RA, N, rng, p).sampledAccuracy,
       n: N
     };
   }
@@ -226,13 +273,25 @@
     if (!force && last && ep - last.episodes < 250 && state.checkpoints.length > 2) return;
     if (last && last.episodes === ep) return;
     if (state.checkpoints.length >= 80) {
-      // Thin older intermediate points while preserving first and recent points
+      // Thin older intermediate points while preserving first, recent, AND any currently pinned checkpoint!
+      const pinnedId = (state.viewCheckpointPinned && !root.__SIGNALLAB_QA_FAULT_THINNING_DRIFT__)
+        ? state.viewCheckpointPinned.cpId
+        : null;
       const keep = [state.checkpoints[0]];
-      for (let i = 1; i < state.checkpoints.length - 1; i += 2) keep.push(state.checkpoints[i]);
+      for (let i = 1; i < state.checkpoints.length - 1; i++) {
+        const cp = state.checkpoints[i];
+        if ((i % 2 === 1) || (pinnedId !== null && cp.cpId === pinnedId)) {
+          keep.push(cp);
+        }
+      }
       keep.push(state.checkpoints[state.checkpoints.length - 1]);
       state.checkpoints = keep;
+      if (pinnedId !== null) {
+        state.viewCheckpointIdx = findPinnedCheckpointIndex();
+      }
     }
     state.checkpoints.push({
+      cpId: state.nextCpId++,
       episodes: ep,
       teamASenderLogits: SL.cloneMatrix(state.teamA.sender.logits),
       teamAReceiverLogits: SL.cloneMatrix(state.teamA.receiver.logits),
@@ -265,6 +324,7 @@
     exitGuessMode(true);
     clearReadaptState();
     state.viewCheckpointIdx = -1;
+    state.viewCheckpointPinned = null;
 
     if (root.SIGNALLAB_DEMO_SNAPSHOT) {
       try {
@@ -275,7 +335,7 @@
         state.teamA = imported.teamA;
         state.teamB = imported.teamB;
         state.activePairing = imported.activePairing || 'AA';
-        state.checkpoints = imported.checkpoints || [];
+        state.checkpoints = stampCheckpoints(imported.checkpoints || []);
         state.sourceMode = 'snapshot';
         state.selectedSymbol = 0;
         syncControlsFromState();
@@ -296,6 +356,7 @@
     exitGuessMode(true);
     clearReadaptState();
     state.viewCheckpointIdx = -1;
+    state.viewCheckpointPinned = null;
     state.config = SL.mergeConfig({ K: K, noiseP: noiseP });
     state.seedA = seedA;
     state.seedB = seedB;
@@ -318,13 +379,17 @@
     if (state.isTraining) return;
     stopBrowserBatch();
     exitGuessMode(true);
+    const hadReadapt = Boolean(state.readaptPair);
     state.isReadapting = false;
     clearReadaptState();
-    const wasHistorical = state.viewCheckpointIdx >= 0;
+    const wasHistorical = state.viewCheckpointPinned !== null;
     state.viewCheckpointIdx = -1;
-    if (wasHistorical) {
+    state.viewCheckpointPinned = null;
+    if (wasHistorical || hadReadapt) {
       refreshSampledMatrixCache();
-      sampleLiveBenchEpisode();
+      if (!root.__SIGNALLAB_QA_FAULT_STALE_LIVE_EP__) {
+        sampleLiveBenchEpisode();
+      }
     }
     state.isTraining = true;
     renderAll();
@@ -345,8 +410,12 @@
       state.teamA = res.teamA;
       state.teamB = res.teamB;
       recordCheckpointIfNeeded(false);
-      refreshSampledMatrixCache();
-      sampleLiveBenchEpisode();
+      // Q30 R6: When user is pinned to a historical checkpoint during background training,
+      // DO NOT re-sample sampledMatrixCache or currentEpisode — keep viewed history 100% frozen!
+      if (!state.viewCheckpointPinned) {
+        refreshSampledMatrixCache();
+        sampleLiveBenchEpisode();
+      }
       renderAll();
       if (state.isTraining) {
         state.loopTimer = setTimeout(scheduleTrainTick, cadence.delayMs);
@@ -356,23 +425,22 @@
 
   function startReadaptation() {
     if (state.activePairing !== 'AB' && state.activePairing !== 'BA') return;
-    // Q24: Reject batchSize values that cannot land cleanly on all exact milestones
+    // Q24 + Q30 R8: Validate batchSize BEFORE stopping any active normal training!
     const bSize = state.config.batchSize;
     const allMilestonesDivisible = READAPT_NODES.every(function (n) {
       return n % bSize === 0;
     });
     if (!allMilestonesDivisible) {
-      stopAllCompute();
       showToast(tr('readaptBatchIncompatible') + ' (batchSize=' + bSize + ')', false);
-      renderAll();
       return;
     }
 
     stopAllCompute();
     stopBrowserBatch();
     exitGuessMode(true);
-    const wasHistorical = state.viewCheckpointIdx >= 0;
+    const wasHistorical = state.viewCheckpointPinned !== null;
     state.viewCheckpointIdx = -1;
+    state.viewCheckpointPinned = null;
     if (wasHistorical) {
       refreshSampledMatrixCache();
       sampleLiveBenchEpisode();
@@ -399,7 +467,7 @@
       state.readaptPairingLabel = state.activePairing;
       const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
       const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
-      state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, state.config.noiseP).sampledAccuracy;
+      state.readaptSampledCache = computeReadaptSampledDeterministic(state.readaptPair, state.readaptPairingLabel);
       state.readaptHistory = [{
         episodes: 0,
         analytical: SL.computeAnalyticalAccuracy(S, R, state.config.noiseP),
@@ -440,7 +508,7 @@
       state.readaptPair = res.pair;
       const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
       const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
-      state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, state.config.noiseP).sampledAccuracy;
+      state.readaptSampledCache = computeReadaptSampledDeterministic(state.readaptPair, state.readaptPairingLabel);
       state.readaptHistory.push({
         episodes: state.readaptPair.episodes,
         analytical: SL.computeAnalyticalAccuracy(S, R, state.config.noiseP),
@@ -549,6 +617,9 @@
     if (classId === state.guessRound.target) {
       state.guessScore += 1;
     }
+    if (root.__SIGNALLAB_QA_FAULT_WRONG_SCORE__ && state.guessIndex === 0) {
+      state.guessScore += 1;
+    }
     if (state.guessIndex + 1 >= state.guessTotalQuiz) {
       state.guessPhase = 'done';
       const hist = loadGuessHistory();
@@ -644,6 +715,7 @@
     $('tab-readapt').textContent = tr('tabReadapt');
     if ($('tab-forgetting')) $('tab-forgetting').textContent = tr('tabForgetting');
     if ($('tab-factorial')) $('tab-factorial').textContent = tr('tabFactorial');
+    if ($('tab-mechanisms')) $('tab-mechanisms').textContent = tr('tabMechanisms');
     $('tab-pop').textContent = tr('tabPop');
     $('tab-noise').textContent = tr('tabNoise');
     $('tab-browser-batch').textContent = tr('tabBrowserBatch');
@@ -950,15 +1022,23 @@
     const K = state.config.K;
     if (state.selectedSymbol >= K) state.selectedSymbol = 0;
 
-    // Checkpoint slider
+    // Checkpoint slider (pinned by stable cpId + snapshot, showing live background progress when training)
     const slider = $('checkpoint-slider');
     const maxIdx = state.checkpoints.length; // maxIdx represents live latest
     slider.max = String(maxIdx);
-    slider.value = String(state.viewCheckpointIdx < 0 ? maxIdx : state.viewCheckpointIdx);
+    const pinnedIdx = findPinnedCheckpointIndex();
+    slider.value = String(state.viewCheckpointPinned ? (pinnedIdx >= 0 ? pinnedIdx : 0) : maxIdx);
     const viewed = getViewedTeams();
-    $('cp-slider-val').textContent = viewed.isHistorical
-      ? (state.lang === 'en' ? 'Checkpoint ep ' : '历史检查点 ') + viewed.episodes
-      : tr('liveLatest') + ' (' + viewed.episodes + ')';
+    if (viewed.isHistorical) {
+      const liveEp = state.teamA ? state.teamA.episodes : 0;
+      const bgNote = state.isTraining
+        ? (state.lang === 'en' ? ' (Live ' + liveEp + ')' : '（后台实时 ' + liveEp + '）')
+        : '';
+      $('cp-slider-val').textContent =
+        (state.lang === 'en' ? 'Checkpoint ep ' : '历史检查点 ') + viewed.episodes + bgNote;
+    } else {
+      $('cp-slider-val').textContent = tr('liveLatest') + ' (' + viewed.episodes + ')';
+    }
 
     const SA = SL.softmaxMatrix(viewed.teamA.sender.logits);
     const RA = SL.softmaxMatrix(viewed.teamA.receiver.logits);
@@ -1126,7 +1206,7 @@
     if (histPts.length === 0 || histPts[histPts.length - 1].episodes !== state.teamA.episodes) {
       histPts.push({ episodes: state.teamA.episodes, ownMean: liveCross.ownMean, crossMean: liveCross.crossMean });
     }
-    const selIdx = state.viewCheckpointIdx >= 0 ? state.viewCheckpointIdx : histPts.length - 1;
+    const selIdx = state.viewCheckpointPinned ? Math.max(0, findPinnedCheckpointIndex()) : histPts.length - 1;
     $('learning-curve-wrap').innerHTML = Render.renderLearningCurveSVG(
       histPts,
       state.config.K,
@@ -1375,18 +1455,47 @@
         });
         mechHtml =
           '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.9rem;">' +
-          (state.lang === 'en' ? 'Direct Measured Gradient Norms & Policy Entropy (Interval Means Across n=' + ff.nPairs + ' Pairs)' : '直接测量的梯度范数、衰减更新量与策略熵（n=' + ff.nPairs + ' 对区间均值）') +
+          (state.lang === 'en'
+            ? 'Direct Measured State (Instantaneous at Ep) & Previous-Interval Batch Means (n=' + ff.nPairs + ' Pairs; ||lr·g||₂ Excludes Pre-Batch Decay)'
+            : '直接测量的节点瞬时状态与前一区间批均值（n=' + ff.nPairs + ' 对；||lr·g||₂ 为梯度步长且不含批前衰减）') +
           '</h4>' +
+          '<p class="muted" style="margin:0 0 0.45rem;font-size:0.82rem;">' +
+          (state.lang === 'en'
+            ? 'Note: ||logits||₂ and H(S) are instantaneous values at the checkpoint; ||g_rew||₂, ||g_ent||₂, ||Δ_dec||₂, and ||lr·g||₂ (reward+entropy step excluding decay) are means across all batches in the preceding interval. Early ||g_rew||₂ is largely sampling noise (see 7-Arm Mechanisms tab for exact expected signal vs conditional noise RMS).'
+            : '口径说明：||logits||₂ 与 H(S) 为检查点瞬时值；||g_rew||₂、||g_ent||₂、||Δ_dec||₂ 与 ||lr·g||₂（仅含奖励与熵梯度步长，不含批前衰减）均为前一区间各批的均值。早期 ||g_rew||₂ 主要受单批抽样噪声支配（精确期望信号与噪声 RMS 拆分见「7 组机制对照」标签页）。') +
+          '</p>' +
           '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
           '<th>Ep</th>' +
           '<th>' + (state.lang === 'en' ? 'Condition' : '实验组') + '</th>' +
-          '<th>||logits||₂</th>' +
-          '<th>H(S) nats</th>' +
-          '<th>||g_rew||₂</th>' +
-          '<th>||g_ent||₂</th>' +
-          '<th>||Δ_dec||₂</th>' +
-          '<th>||lr·g||₂</th>' +
+          '<th>' + (state.lang === 'en' ? '||logits||₂ (inst.)' : '||logits||₂ (瞬时)') + '</th>' +
+          '<th>' + (state.lang === 'en' ? 'H(S) nats (inst.)' : 'H(S) nats (瞬时)') + '</th>' +
+          '<th>' + (state.lang === 'en' ? '||g_rew||₂ (int. mean)' : '||g_rew||₂ (区间均值)') + '</th>' +
+          '<th>' + (state.lang === 'en' ? '||g_ent||₂ (int. mean)' : '||g_ent||₂ (区间均值)') + '</th>' +
+          '<th>' + (state.lang === 'en' ? '||Δ_dec||₂ (int. mean)' : '||Δ_dec||₂ (区间均值)') + '</th>' +
+          '<th>' + (state.lang === 'en' ? '||lr·g||₂ excl. dec.' : '||lr·g||₂ (不含衰减)') + '</th>' +
           '</tr></thead><tbody>' + mRows + '</tbody></table></div>';
+      }
+      let tail010Html = '';
+      if (exp.gradientDiagnostics && exp.gradientDiagnostics.run010 && exp.gradientDiagnostics.run010.nonStandardTails7of8) {
+        const tails = exp.gradientDiagnostics.run010.nonStandardTails7of8;
+        const tRows = tails.map(function (tc) {
+          return '<tr>' +
+            '<td>pair ' + tc.pairIndex + ' (' + tc.seedA + '/' + tc.seedB + ')</td>' +
+            '<td>' + tc.direction + '</td>' +
+            '<td>' + tc.condition + '</td>' +
+            '<td>' + fmtPct(tc.analyticalAccuracy) + '</td>' +
+            '<td>' + fmtPct(tc.greedyAccuracy, 1) + '</td>' +
+            '<td>' + tc.activeSymbols + '/8 (&gt;2% usage)</td>' +
+            '<td>' + (tc.minSymbolUsage * 100).toFixed(2) + '%</td>' +
+            '</tr>';
+        }).join('');
+        tail010Html =
+          '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.9rem;">' +
+          (state.lang === 'en' ? 'Read-Only Replay Audit of All 3 Non-Standard 7/8 Tail Cases in runs/010 (15,000 Ep)' : 'runs/010 全部 3 例非标准 7/8 尾例的独立只读重放核查（15,000 回合）') +
+          '</h4>' +
+          '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Pair</th><th>Dir</th><th>Condition</th><th>Analytical</th><th>Greedy</th><th>Active Symbols</th><th>Min Usage</th>' +
+          '</tr></thead><tbody>' + tRows + '</tbody></table></div>';
       }
       body.innerHTML =
         '<div class="chart-img-frame"><img src="reports/charts/forgetting_factorial.svg" alt="Paired 2x2 Factorial Study of Early Logit Decay at K = 8" /></div>' +
@@ -1405,7 +1514,243 @@
         '<th>' + (state.lang === 'en' ? 'Scratch Effect' : '从零衰减效应') + '</th>' +
         '<th>' + (state.lang === 'en' ? '2×2 Interaction' : '2×2 交互差') + '</th>' +
         '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        mechHtml;
+        mechHtml +
+        tail010Html;
+      return;
+    }
+
+    if (tab === 'mechanisms') {
+      const fm = exp.forgettingMechanisms;
+      if (!fm || !fm.byArm) {
+        body.innerHTML = '<p class="muted">7-arm mechanisms study not loaded yet. Run report.py --forgetting-mechanisms runs/011.</p>';
+        return;
+      }
+      if (state.mechSelectedEp === undefined || fm.checkpoints.indexOf(state.mechSelectedEp) < 0) {
+        state.mechSelectedEp = fm.checkpoints.indexOf(5000) >= 0 ? 5000 : fm.checkpoints[fm.checkpoints.length - 1];
+      }
+      const selIdx = fm.checkpoints.indexOf(state.mechSelectedEp);
+      const isEn = state.lang === 'en';
+      const fmtPp = function (stat) {
+        return (stat.mean * 100 >= 0 ? '+' : '') + (stat.mean * 100).toFixed(2) + ' ± ' + (stat.halfCi95 * 100).toFixed(2) + ' pp';
+      };
+      const fmtCiRange = function (stat) {
+        return '[' + (stat.ci95Low * 100 >= 0 ? '+' : '') + (stat.ci95Low * 100).toFixed(2) + ', ' + (stat.ci95High * 100 >= 0 ? '+' : '') + (stat.ci95High * 100).toFixed(2) + '] pp';
+      };
+
+      const eb5 = fm.primaryDiffEB5000;
+      const verdictTxt = fm.primaryPracticalVerdict === 'CLEAR_IMPROVEMENT'
+        ? (isEn ? 'CLEAR PRACTICAL IMPROVEMENT (> +2.0 pp)' : '明确实际改善（95% 区间整体超过 +2.0 pp）')
+        : (fm.primaryPracticalVerdict === 'CLEAR_REGRESSION'
+          ? (isEn ? 'CLEAR REGRESSION (< -2.0 pp)' : '明确退步（95% 区间整体低于 −2.0 pp）')
+          : (isEn ? 'UNCERTAIN (CI crosses ±2.0 pp)' : '不确定（区间跨过 ±2.0 pp 界限）'));
+
+      const armLabels = {
+        A: isEn ? 'A · Swapped Standard' : 'A · 旧策略标准更新',
+        B: isEn ? 'B · Swapped Continuous Decay (0.96×80)' : 'B · 旧策略持续衰减 (0.96×80)',
+        C: isEn ? 'C · From-Scratch Standard' : 'C · 从零标准更新',
+        D: isEn ? 'D · From-Scratch Continuous Decay' : 'D · 从零持续衰减',
+        E: isEn ? 'E · Swapped One-Shot Shrink (0.96^80)' : 'E · 旧策略一次收缩 (0.96^80)',
+        F: isEn ? 'F · From-Scratch One-Shot Shrink' : 'F · 从零一次收缩 (0.96^80)',
+        G: isEn ? 'G · From-Scratch Delayed 2000 Ep' : 'G · 从零显式延迟 2000 回合'
+      };
+
+      const epButtons = fm.checkpoints.map(function (ep) {
+        const act = ep === state.mechSelectedEp ? ' btn-primary' : '';
+        return '<button type="button" class="btn btn-sm mech-ep-btn' + act + '" data-ep="' + ep + '">' + ep + '</button>';
+      }).join(' ');
+
+      const armRows = fm.arms.map(function (a) {
+        const st = fm.byArm[a][selIdx];
+        const ret = fm.returnToOriginal && fm.returnToOriginal[a] ? fm.returnToOriginal[a] : null;
+        const nc = fm.nonConvergence15k && fm.nonConvergence15k[a] ? fm.nonConvergence15k[a] : null;
+        return '<tr>' +
+          '<td><strong>' + (armLabels[a] || a) + '</strong></td>' +
+          '<td class="tabular">' + fmtPct(st.mean) + ' ± ' + fmtPct(st.halfCi95) + '</td>' +
+          '<td class="tabular">[' + fmtPct(st.ci95Low) + ', ' + fmtPct(st.ci95High) + ']</td>' +
+          '<td class="tabular">' + (ret ? fmtPct(ret.meanRetention[selIdx].mean) + ' (±' + fmtPct(ret.meanRetention[selIdx].halfCi95) + ')' : (isEn ? 'N/A (scratch)' : '不适用（从零）')) + '</td>' +
+          '<td class="tabular">' + (ret ? '-' + fmtPct(ret.lossFromStart[selIdx].mean) : '—') + '</td>' +
+          '<td class="tabular">' + (nc ? (nc.belowThresholdCount + '/' + nc.totalDirections) : '—') + '</td>' +
+          '</tr>';
+      }).join('');
+
+      const keyContrasts = [
+        ['E_minus_B', isEn ? 'E − B (One-Shot vs Continuous, Swapped) [PRIMARY @5k]' : 'E − B（旧策略一次收缩 − 持续衰减）[5k 主指标]'],
+        ['B_minus_A', isEn ? 'B − A (Continuous Decay Benefit on Swapped)' : 'B − A（旧策略持续衰减收益）'],
+        ['D_minus_C', isEn ? 'D − C (Continuous Decay Tax on Scratch)' : 'D − C（从零持续衰减代价）'],
+        ['interaction_BD_AC', isEn ? '(B−A) − (D−C) (Continuous Decay Interaction)' : '(B−A) − (D−C)（持续衰减 2×2 交互）'],
+        ['E_minus_A', isEn ? 'E − A (One-Shot Shrink Benefit on Swapped)' : 'E − A（旧策略一次收缩收益）'],
+        ['F_minus_C', isEn ? 'F − C (One-Shot Shrink on Scratch Control)' : 'F − C（从零一次收缩对照）'],
+        ['B_minus_C', isEn ? 'B − C (Swapped Continuous vs Scratch Std)' : 'B − C（旧策略持续衰减 − 从零标准）'],
+        ['E_minus_C', isEn ? 'E − C (Swapped One-Shot vs Scratch Std)' : 'E − C（旧策略一次收缩 − 从零标准）'],
+        ['D_minus_G', isEn ? 'D − G (Scratch Decay vs Explicit 2k Delay)' : 'D − G（从零衰减 − 显式延迟 2k）'],
+        ['B_minus_D', isEn ? 'B − D (Old-Policy Reuse Under Equal Decay)' : 'B − D（同等衰减下旧策略优势）']
+      ];
+      const contrastRows = keyContrasts.map(function (item) {
+        const ser = fm.contrasts[item[0]];
+        if (!ser) return '';
+        const st = ser[selIdx];
+        return '<tr>' +
+          '<td>' + item[1] + '</td>' +
+          '<td class="tabular"><strong>' + fmtPp(st) + '</strong></td>' +
+          '<td class="tabular">' + fmtCiRange(st) + '</td>' +
+          '<td class="tabular">+' + st.posCount + ' / -' + st.negCount + ' / =' + st.eqCount + '</td>' +
+          '</tr>';
+      }).join('');
+
+      // Return-to-original-partner breakdown (sender vs receiver side + E vs B retention diff)
+      let retHtml = '';
+      if (fm.returnToOriginal && fm.returnToOriginal.A && fm.returnToOriginal.B && fm.returnToOriginal.E) {
+        const retRows = ['A', 'B', 'E'].map(function (a) {
+          const r = fm.returnToOriginal[a];
+          return '<tr>' +
+            '<td><strong>' + (armLabels[a] || a) + '</strong></td>' +
+            '<td class="tabular">' + fmtPct(r.senderBack[selIdx].mean) + '</td>' +
+            '<td class="tabular">' + fmtPct(r.receiverBack[selIdx].mean) + '</td>' +
+            '<td class="tabular"><strong>' + fmtPct(r.meanRetention[selIdx].mean) + ' ± ' + fmtPct(r.meanRetention[selIdx].halfCi95) + '</strong></td>' +
+            '<td class="tabular">-' + fmtPct(r.lossFromStart[selIdx].mean) + '</td>' +
+            '</tr>';
+        }).join('');
+        const ebRet = fm.returnToOriginalContrasts && fm.returnToOriginalContrasts.E_minus_B ? fm.returnToOriginalContrasts.E_minus_B[selIdx] : null;
+        const psE = fm.postShrinkBeforeLearning && fm.postShrinkBeforeLearning.E ? fm.postShrinkBeforeLearning.E : null;
+        retHtml =
+          '<h4 style="margin:0.9rem 0 0.35rem;font-size:0.92rem;">' +
+          (isEn ? 'Return-to-Original-Partner Retention (Read-Only Cross-Check Against Frozen Originals at Ep ' + state.mechSelectedEp + ')' : '换回原搭档只读保留率测试（相对冻结原策略，回合 ' + state.mechSelectedEp + '）') +
+          '</h4>' +
+          '<p class="muted" style="margin:0 0 0.4rem;font-size:0.82rem;">' +
+          (isEn
+            ? ('Right after one-shot shrink before step 1, Arm E original-partner accuracy drops immediately from 99.27% to ' + (psE && psE.returnToOriginalMean ? fmtPct(psE.returnToOriginalMean.mean) : '16.4%') + '. At ep ' + state.mechSelectedEp + ', E − B original-partner retention is ' + (ebRet ? fmtPp(ebRet) + ' (' + ebRet.posCount + '+/' + ebRet.negCount + '-)' : '—') + '.')
+            : ('一次收缩后、首次学习前，E 组换回原搭档正确率即从 99.27% 降至 ' + (psE && psE.returnToOriginalMean ? fmtPct(psE.returnToOriginalMean.mean) : '16.4%') + '。在回合 ' + state.mechSelectedEp + '，E − B 原搭档保留率差为 ' + (ebRet ? fmtPp(ebRet) + '（+' + ebRet.posCount + '/−' + ebRet.negCount + '）' : '—') + '。')) +
+          '</p>' +
+          '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Arm</th>' +
+          '<th>' + (isEn ? 'Updated Sender → Frozen Orig Receiver' : '更新后发送者 → 原冻结接收者') + '</th>' +
+          '<th>' + (isEn ? 'Frozen Orig Sender → Updated Receiver' : '原冻结发送者 → 更新后接收者') + '</th>' +
+          '<th>' + (isEn ? 'Mean Retention (95% CI)' : '原搭档均值保留率 (95% CI)') + '</th>' +
+          '<th>' + (isEn ? 'Loss From Start' : '相对起点损失') + '</th>' +
+          '</tr></thead><tbody>' + retRows + '</tbody></table></div>';
+      }
+
+      // Q35 Exact expected reward gradient signal vs conditional noise RMS & split-branch deltaJ
+      let gradHtml = '';
+      const g11 = exp.gradientDiagnostics && exp.gradientDiagnostics.run011 ? exp.gradientDiagnostics.run011 : null;
+      if (g11 && g11.byArmAndEpisode) {
+        const probeEp = g11.byArmAndEpisode.A[String(state.mechSelectedEp)] ? String(state.mechSelectedEp) : '1000';
+        const gRows = ['A', 'B', 'C', 'D', 'E', 'F'].map(function (a) {
+          const st = g11.byArmAndEpisode[a] && g11.byArmAndEpisode[a][probeEp];
+          if (!st) return '';
+          return '<tr>' +
+            '<td><strong>' + a + '</strong> <span class="muted" style="font-size:0.75rem;">(' + st.timing + ')</span></td>' +
+            '<td class="tabular">' + st.exactRewardGradNorm.toFixed(5) + '</td>' +
+            '<td class="tabular">' + st.sampledRewardGradNorm.toFixed(5) + '</td>' +
+            '<td class="tabular">' + st.condNoiseRms.toFixed(5) + '</td>' +
+            '<td class="tabular">' + (st.snr !== null ? st.snr.toFixed(3) : 'N/A') + '</td>' +
+            '<td class="tabular">' + (st.cosineSignalSampled !== null ? (st.cosineSignalSampled >= 0 ? '+' : '') + st.cosineSignalSampled.toFixed(3) : 'N/A') + '</td>' +
+            '<td class="tabular">' + (st.deltaJ_shrinkOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_shrinkOnly * 100).toFixed(3) + ' pp</td>' +
+            '<td class="tabular">' + (st.deltaJ_rewardOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_rewardOnly * 100).toFixed(3) + ' pp</td>' +
+            '<td class="tabular">' + (st.deltaJ_entropyOnly * 100 >= 0 ? '+' : '') + (st.deltaJ_entropyOnly * 100).toFixed(3) + ' pp</td>' +
+            '<td class="tabular"><strong>' + (st.deltaJ_fullStep * 100 >= 0 ? '+' : '') + (st.deltaJ_fullStep * 100).toFixed(3) + ' pp</strong></td>' +
+            '</tr>';
+        }).join('');
+        gradHtml =
+          '<h4 style="margin:0.9rem 0 0.35rem;font-size:0.92rem;">' +
+          (isEn ? 'Q35 Read-Only Exact Reward Gradient Signal vs Conditional Batch Noise RMS & Single-Step ΔJ (Pre-Update Probe Ep ' + probeEp + ')' : 'Q35 独立只读诊断：精确期望梯度信号、条件批噪声 RMS 与单步分支 ΔJ（更新前探针回合 ' + probeEp + '）') +
+          '</h4>' +
+          '<div class="chart-img-frame"><img src="reports/charts/gradient_signal_noise.svg" alt="Exact Expected Reward Gradient Signal and Batch Sampling Noise RMS" /></div>' +
+          '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Arm & Timing</th><th>||E[g_rew]||</th><th>||g_samp||</th><th>Cond Noise RMS</th><th>SNR</th><th>Cosine</th><th>ΔJ Shrink</th><th>ΔJ Reward</th><th>ΔJ Entropy</th><th>ΔJ Full Step</th>' +
+          '</tr></thead><tbody>' + gRows + '</tbody></table></div>';
+      }
+
+      // 20-pair traceable raw table
+      const pairRows = (fm.pairScatter || []).map(function (ps) {
+        return '<tr>' +
+          '<td class="tabular">' + ps.pairIndex + ' (' + ps.seedA + '/' + ps.seedB + ')</td>' +
+          '<td class="tabular">' + (ps.preCrossMean !== null ? fmtPct(ps.preCrossMean) : '—') + '</td>' +
+          '<td class="tabular">' + fmtPct(ps.arms5000.A) + '</td>' +
+          '<td class="tabular">' + fmtPct(ps.arms5000.B) + '</td>' +
+          '<td class="tabular">' + fmtPct(ps.arms5000.C) + '</td>' +
+          '<td class="tabular">' + fmtPct(ps.arms5000.D) + '</td>' +
+          '<td class="tabular">' + fmtPct(ps.arms5000.E) + '</td>' +
+          '<td class="tabular">' + fmtPct(ps.arms5000.G) + '</td>' +
+          '<td class="tabular"><strong>' + (ps.E_minus_B_5000 >= 0 ? '+' : '') + (ps.E_minus_B_5000 * 100).toFixed(2) + ' pp</strong></td>' +
+          '<td class="tabular">' + fmtPct(ps.orig5000.B) + ' / ' + fmtPct(ps.orig5000.E) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      // Separate backup extensions addendum (never merged with discovery runs/011!)
+      let extHtml = '';
+      if (exp.forgettingExtensions && Object.keys(exp.forgettingExtensions).length > 0) {
+        const extLabels = {
+          g2Anneal: isEn ? 'Addendum B1 · Delayed Annealing Clock (runs/012: G2 vs G)' : '附加实验 B1 · 延迟对照退火时钟（runs/012：G2 对 G）',
+          replication: isEn ? 'Addendum B2 · Independent Replication (runs/013: Fresh Seeds 17001/18001)' : '附加实验 B2 · 独立新种子重复验证（runs/013：17001/18001）',
+          k4Boundary: isEn ? 'Addendum B3a · Capacity Boundary K=4, p=0 (runs/014: 19001/20001)' : '附加实验 B3a · 低容量边界 K=4, p=0（runs/014：19001/20001）',
+          noiseP02: isEn ? 'Addendum B3b · Noisy Channel K=8, p=0.2 (runs/015: 21001/22001)' : '附加实验 B3b · 带噪信道 K=8, p=0.2（runs/015：21001/22001）'
+        };
+        const extCards = Object.keys(exp.forgettingExtensions).map(function (ek) {
+          const ex = exp.forgettingExtensions[ek];
+          const i5 = ex.checkpoints.indexOf(5000);
+          let detail = '';
+          if (ek === 'g2Anneal' && ex.contrasts.G2_minus_G) {
+            const g2g = ex.contrasts.G2_minus_G[i5];
+            detail = '5k G=' + fmtPct(ex.byArm.G[i5].mean) + ', G2=' + fmtPct(ex.byArm.G2[i5].mean) + ', G2−G=' + fmtPp(g2g) + ' (' + g2g.posCount + '+/' + g2g.negCount + '-)';
+          } else if (ex.primaryDiffEB5000) {
+            const retB = ex.returnToOriginal && ex.returnToOriginal.B ? fmtPct(ex.returnToOriginal.B.meanRetention[i5].mean) : '—';
+            const retE = ex.returnToOriginal && ex.returnToOriginal.E ? fmtPct(ex.returnToOriginal.E.meanRetention[i5].mean) : '—';
+            detail = 'K=' + ex.K + ', p=' + ex.noiseP + ' (bound ' + fmtPct(ex.exactUpperBound, 0) + ') · 5k: A=' + fmtPct(ex.byArm.A[i5].mean) +
+              ', B=' + fmtPct(ex.byArm.B[i5].mean) + ', C=' + fmtPct(ex.byArm.C[i5].mean) + ', D=' + fmtPct(ex.byArm.D[i5].mean) +
+              ', E=' + fmtPct(ex.byArm.E[i5].mean) + ' · E−B=' + fmtPp(ex.primaryDiffEB5000) + ' [' + ex.primaryPracticalVerdict + '] · Orig@5k B=' + retB + ', E=' + retE;
+          }
+          return '<tr><td><strong>' + (extLabels[ek] || ek) + '</strong></td><td class="tabular">n=' + ex.nPairs + '</td><td>' + detail + '</td></tr>';
+        }).join('');
+        extHtml =
+          '<h4 style="margin:0.9rem 0 0.35rem;font-size:0.92rem;">' +
+          (isEn ? 'Separate Pre-Registered Extension Addenda (Reported Separately From Discovery Set runs/011)' : '独立附加延伸实验（与发现集 runs/011 严格分列报告，不合并）') +
+          '</h4>' +
+          '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Extension</th><th>Sample</th><th>5,000-Episode Results</th></tr></thead><tbody>' + extCards + '</tbody></table></div>';
+      }
+
+      const corrTxt = fm.earlyReuseCorrelation
+        ? (isEn
+          ? (' Early 1,000-ep B − D = ' + fmtPp(fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)]) + ' (' + fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)].posCount + '/20 positive); observational correlation with initial cross compatibility r = ' + fm.earlyReuseCorrelation.pairLevelR_BD_1k.toFixed(3) + ' (n=20 pairs) / ' + fm.earlyReuseCorrelation.dirLevelR_BD_1k.toFixed(3) + ' (n=40 dirs), vs E − F r = ' + (fm.earlyReuseCorrelation.pairLevelR_EF_1k || 0).toFixed(3) + ' (observational only).')
+          : (' 第 1,000 回合 B − D = ' + fmtPp(fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)]) + '（' + fm.contrasts.B_minus_D[fm.checkpoints.indexOf(1000)].posCount + '/20 对正向）；与初始跨队兼容度的观察性相关 r = ' + fm.earlyReuseCorrelation.pairLevelR_BD_1k.toFixed(3) + '（n=20 对）/ ' + fm.earlyReuseCorrelation.dirLevelR_BD_1k.toFixed(3) + '（n=40 方向），而 E − F 仅 r = ' + (fm.earlyReuseCorrelation.pairLevelR_EF_1k || 0).toFixed(3) + '（仅为观察性相关，非因果操纵）。'))
+        : '';
+
+      body.innerHTML =
+        '<div class="chart-img-frame"><img src="reports/charts/forgetting_mechanisms.svg" alt="Seven-Arm Re-Adaptation Comparison at K = 8" /></div>' +
+        '<div class="chart-img-frame" style="margin-top:0.6rem;"><img src="reports/charts/partner_retention.svg" alt="New-Partner Gain and Original-Partner Retention Trade-Off at K = 8" /></div>' +
+        '<p class="muted" style="margin:0.55rem 0;">' +
+        (isEn
+          ? ('Pre-registered primary endpoint (runs/011, n=' + fm.nPairs + ' fresh pairs 15001/16001, K=8, p=0): 5,000-ep E − B = <strong>' + fmtPp(eb5) + '</strong> ' + fmtCiRange(eb5) + ' (' + eb5.posCount + '/20 positive) → <strong>' + verdictTxt + '</strong>. C at 3,000 ep = ' + fmtPct(fm.cExtra3000.mean) + ' vs G at 5,000 ep = ' + fmtPct(fm.byArm.G[fm.checkpoints.indexOf(5000)].mean) + ' (G5k−C3k ' + fmtPp(fm.G5k_minus_C3k) + ').' + corrTxt)
+          : ('预注册唯一主指标（runs/011，n=' + fm.nPairs + ' 对全新种子 15001/16001，K=8，p=0）：5,000 回合 E − B = <strong>' + fmtPp(eb5) + '</strong> ' + fmtCiRange(eb5) + '（' + eb5.posCount + '/20 对正向）→ <strong>' + verdictTxt + '</strong>。C 在 3,000 回合为 ' + fmtPct(fm.cExtra3000.mean) + '，G 在 5,000 回合（有效学习 3,000）为 ' + fmtPct(fm.byArm.G[fm.checkpoints.indexOf(5000)].mean) + '（G5k−C3k ' + fmtPp(fm.G5k_minus_C3k) + '）。' + corrTxt)) +
+        '</p>' +
+        '<div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;margin:0.55rem 0;">' +
+        '<strong style="font-size:0.86rem;">' + (isEn ? 'Inspect Checkpoint Episode:' : '按回合切换查看：') + '</strong>' + epButtons +
+        '</div>' +
+        '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>' + (isEn ? 'Arm (Ep ' + state.mechSelectedEp + ')' : '实验组（回合 ' + state.mechSelectedEp + '）') + '</th>' +
+        '<th>' + (isEn ? 'New Partner (95% CI)' : '新搭档解析正确率') + '</th>' +
+        '<th>95% CI</th>' +
+        '<th>' + (isEn ? 'Orig Partner Retention' : '原搭档保留率') + '</th>' +
+        '<th>' + (isEn ? 'Orig Loss' : '原搭档损失') + '</th>' +
+        '<th>' + (isEn ? '15k <98% Dirs' : '15k 未达 98%') + '</th>' +
+        '</tr></thead><tbody>' + armRows + '</tbody></table></div>' +
+        '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.92rem;">' + (isEn ? 'Paired Contrasts at Ep ' + state.mechSelectedEp + ' (n=' + fm.nPairs + ' Independent Seed Pairs)' : '回合 ' + state.mechSelectedEp + ' 配对差值与 95% 区间（n=' + fm.nPairs + ' 独立种子对）') + '</h4>' +
+        '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Contrast</th><th>Mean ± Half-CI</th><th>95% CI</th><th>Pairs (+ / − / =)</th></tr></thead><tbody>' + contrastRows + '</tbody></table></div>' +
+        retHtml +
+        gradHtml +
+        extHtml +
+        '<details style="margin-top:0.8rem;"><summary style="cursor:pointer;font-weight:700;font-size:0.88rem;">' +
+        (isEn ? 'Traceable 20-Pair Raw Table (5,000 Ep & Original-Partner Retention)' : '展开 20 对原始样本明细表（5,000 回合与原搭档保留率，可逐对溯源）') +
+        '</summary><div class="data-table-wrap" style="margin-top:0.45rem;"><table class="data-table"><thead><tr>' +
+        '<th>Pair (Seeds)</th><th>PreCross</th><th>A@5k</th><th>B@5k</th><th>C@5k</th><th>D@5k</th><th>E@5k</th><th>G@5k</th><th>E−B@5k</th><th>Orig@5k B / E</th>' +
+        '</tr></thead><tbody>' + pairRows + '</tbody></table></div></details>';
+
+      body.querySelectorAll('.mech-ep-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.mechSelectedEp = Number(btn.getAttribute('data-ep'));
+          renderBatchPanel();
+        });
+      });
       return;
     }
 
@@ -1678,13 +2023,14 @@
       exitGuessMode(true);
       clearReadaptState();
       state.viewCheckpointIdx = -1;
+      state.viewCheckpointPinned = null;
       state.config = restored.config;
       state.seedA = restored.seedA;
       state.seedB = restored.seedB;
       state.teamA = restored.teamA;
       state.teamB = restored.teamB;
       state.activePairing = restored.activePairing;
-      state.checkpoints = restored.checkpoints || [];
+      state.checkpoints = stampCheckpoints(restored.checkpoints || []);
       state.sourceMode = 'imported';
       state.selectedSymbol = 0;
       syncControlsFromState();
@@ -1784,10 +2130,17 @@
       renderScreen1();
     });
 
-    // Checkpoint slider (synchronizes BOTH Screen 1 & Screen 2 cleanly)
+    // Checkpoint slider (pins immutable checkpoint by stable cpId; switching back to live syncs all fields!)
     $('checkpoint-slider').addEventListener('input', function (ev) {
       const idx = Number(ev.target.value);
-      state.viewCheckpointIdx = idx >= state.checkpoints.length ? -1 : idx;
+      if (idx >= state.checkpoints.length) {
+        state.viewCheckpointIdx = -1;
+        state.viewCheckpointPinned = null;
+      } else {
+        const clamped = Math.max(0, Math.min(state.checkpoints.length - 1, idx));
+        state.viewCheckpointIdx = clamped;
+        state.viewCheckpointPinned = state.checkpoints[clamped];
+      }
       refreshSampledMatrixCache();
       sampleLiveBenchEpisode();
       renderAll();
@@ -1959,12 +2312,26 @@
     },
     getActivePolicyDiagnostics: function () {
       const act = getActivePolicies(true);
+      let epMatches = false;
+      if (state.currentEpisode) {
+        const S = SL.softmaxMatrix(act.sender.logits);
+        const R = SL.softmaxMatrix(act.receiver.logits);
+        const expS = S[state.currentEpisode.target];
+        const expR = R[state.currentEpisode.received];
+        epMatches =
+          expS && expR &&
+          expS.length === state.currentEpisode.senderProbs.length &&
+          expR.length === state.currentEpisode.receiverProbs.length &&
+          expS.every(function (v, i) { return Math.abs(v - state.currentEpisode.senderProbs[i]) < 1e-12; }) &&
+          expR.every(function (v, i) { return Math.abs(v - state.currentEpisode.receiverProbs[i]) < 1e-12; });
+      }
       return {
         activePairing: state.activePairing,
         senderId: act.sender.id,
         receiverId: act.receiver.id,
         isReadapt: act.isReadapt,
         isHistorical: act.isHistorical,
+        currentEpisodeMatchesActivePolicy: epMatches,
         senderMatchesFrozenA: matricesEqual(act.sender.logits, state.teamA.sender.logits),
         receiverMatchesFrozenA: matricesEqual(act.receiver.logits, state.teamA.receiver.logits),
         senderMatchesFrozenB: matricesEqual(act.sender.logits, state.teamB.sender.logits),
@@ -1986,11 +2353,14 @@
       enterGuessMode(seed);
     },
     getGuessAudit: function () {
+      const answered = state.guessRound ? !!state.guessRound.answered : false;
       return {
         active: state.guessActive,
         phase: state.guessPhase,
-        answered: state.guessRound ? !!state.guessRound.answered : false,
-        corrupted: state.guessRound ? !!state.guessRound.corrupted : false
+        answered: answered,
+        corrupted: state.guessRound ? !!state.guessRound.corrupted : false,
+        userChoice: answered && state.guessRound ? state.guessRound.userChoice : undefined,
+        target: answered && state.guessRound ? state.guessRound.target : undefined
       };
     },
     getBrowserBatchStatus: function () {

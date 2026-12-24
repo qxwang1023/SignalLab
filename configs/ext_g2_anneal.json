@@ -1,0 +1,33 @@
+{
+  "methodName": "ext_g2_anneal_clock_k8_v1",
+  "protocolVersion": "v0.5.0-ext-b1-g2",
+  "description": "Pre-registered Extension B1 (runs/012): Delayed annealing-clock control comparing G (annealing clock starts from 0 after 2,000-ep delay, exact parity check against runs/011) vs G2 (same 2,000-ep delay, same RNG segment, same scratch init and baseline, annealing clock follows display episodes 2,000..15,000). Separately reported addendum.",
+  "K": 8,
+  "numSeedPairs": 20,
+  "baseSeedA": 15001,
+  "baseSeedB": 16001,
+  "seedStep": 10,
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "checkpoints": [0, 50, 200, 1000, 2000, 5000, 10000, 15000],
+  "extraControlCheckpoints": [],
+  "decayFactor": 0.96,
+  "decayUntilEpisodes": 2000,
+  "delayEpisodes": 2000,
+  "arms": ["G", "G2"],
+  "directions": ["AB", "BA"],
+  "rngTagPrefix": "mech",
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

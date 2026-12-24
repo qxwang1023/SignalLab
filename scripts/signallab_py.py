@@ -7,6 +7,7 @@ remaining 100% compatible with src/core/*.js and signallab.v1 JSON snapshots.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import math
 import platform
@@ -40,16 +41,43 @@ DEFAULT_CONFIG: Dict[str, Any] = {
 }
 
 
+def get_kernel_lf_sha256(algo_version: str = DEFAULT_ALGO_VERSION) -> str:
+    """Stable LF-normalized hash of the canonical training kernel symbols (invariant to doc/helper additions)."""
+    if algo_version not in SUPPORTED_ALGO_VERSIONS:
+        raise ValueError(f"Unsupported algoVersion '{algo_version}'")
+    kernel_objs = (
+        hash_seed,
+        derive_seed,
+        PRNG,
+        softmax_row,
+        softmax_matrix,
+        linear_anneal,
+        compute_baseline,
+        compute_batch_gradients_and_sample,
+        apply_simultaneous_update,
+        train_batch,
+    )
+    chunks = [algo_version]
+    for obj in kernel_objs:
+        src = inspect.getsource(obj).replace("\r\n", "\n")
+        chunks.append(src)
+    return hashlib.sha256("\n---\n".join(chunks).encode("utf-8")).hexdigest()
+
+
 def get_engine_provenance(algo_version: str = DEFAULT_ALGO_VERSION) -> Dict[str, Any]:
     if algo_version not in SUPPORTED_ALGO_VERSIONS:
         raise ValueError(f"Unsupported algoVersion '{algo_version}'; expected one of {SUPPORTED_ALGO_VERSIONS}")
     core_path = Path(__file__).resolve()
-    core_sha = hashlib.sha256(core_path.read_bytes()).hexdigest()
+    raw = core_path.read_bytes()
+    core_sha = hashlib.sha256(raw).hexdigest()
+    core_lf_sha = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()
     return {
         "engine": "python",
         "algoVersion": algo_version,
         "coreFile": "scripts/signallab_py.py",
         "coreSha256": core_sha,
+        "coreLfSha256": core_lf_sha,
+        "coreKernelLfSha256": get_kernel_lf_sha256(algo_version),
         "pythonVersion": platform.python_version(),
         "platform": platform.system(),
         "seedDerivationRule": SEED_DERIVATION_RULE,

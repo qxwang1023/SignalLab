@@ -299,9 +299,14 @@ class CDPSession:
         raise RuntimeError(f"Timed out waiting for downloaded .json file in {self.download_dir}")
 
     def clear_downloads(self):
-        for p in self.download_dir.glob("*"):
+        for p in self.download_dir.glob("*.json"):
             if p.is_file():
-                p.unlink()
+                for _ in range(5):
+                    try:
+                        p.unlink()
+                        break
+                    except PermissionError:
+                        time.sleep(0.05)
 
     def screenshot(self, out_path: Path):
         res = self.call("Page.captureScreenshot", {"format": "png"})

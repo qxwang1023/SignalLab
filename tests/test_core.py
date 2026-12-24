@@ -143,6 +143,69 @@ class TestSignalLabCore(unittest.TestCase):
                         prior_seeds.add(r[fld])
         self.assertEqual(q27_seeds & prior_seeds, set(), f"Seed overlap found: {q27_seeds & prior_seeds}")
 
+    def test_q35_exact_gradient_finite_difference_and_noise_rms(self):
+        import gradient_diagnostics as gd
+
+        # 1. Exact uniform analytical identities (K=8, b=1/8, B=25, p=0 -> J=0.125, ||E[g]||=0, RMS=0.0875)
+        zS = [[0.0] * 8 for _ in range(8)]
+        zR = [[0.0] * 8 for _ in range(8)]
+        u = gd.exact_expected_reward_gradient_and_noise_rms(zS, zR, baseline=0.125, batch_size=25, noise_p=0.0)
+        self.assertAlmostEqual(u["J"], 0.125, places=15)
+        self.assertAlmostEqual(u["exactRewardGradNorm"], 0.0, places=15)
+        self.assertAlmostEqual(u["condNoiseRms"], 0.0875, places=12)
+
+        # 2. Central finite-difference verification of E[g_rew] across K in (2, 4, 8) and noiseP in (0.0, 0.2)
+        eps = 1e-6
+        for K in (2, 4, 8):
+            for noise_p in (0.0, 0.2):
+                rng = slp.PRNG(7700 + K * 10 + int(noise_p * 100))
+                s_logits = [[(rng.next_float() - 0.5) * 3.0 for _ in range(K)] for _ in range(8)]
+                r_logits = [[(rng.next_float() - 0.5) * 3.0 for _ in range(8)] for _ in range(K)]
+                res = gd.exact_expected_reward_gradient_and_noise_rms(
+                    s_logits, r_logits, baseline=0.2, batch_size=25, noise_p=noise_p
+                )
+                J_ref = slp.compute_analytical_accuracy(
+                    slp.softmax_matrix(s_logits), slp.softmax_matrix(r_logits), noise_p
+                )
+                self.assertAlmostEqual(res["J"], J_ref, places=14)
+                max_diff = 0.0
+                for t in range(8):
+                    for m in range(K):
+                        orig = s_logits[t][m]
+                        s_logits[t][m] = orig + eps
+                        jp = slp.compute_analytical_accuracy(slp.softmax_matrix(s_logits), slp.softmax_matrix(r_logits), noise_p)
+                        s_logits[t][m] = orig - eps
+                        jm = slp.compute_analytical_accuracy(slp.softmax_matrix(s_logits), slp.softmax_matrix(r_logits), noise_p)
+                        s_logits[t][m] = orig
+                        fd = (jp - jm) / (2.0 * eps)
+                        max_diff = max(max_diff, abs(fd - res["egS"][t][m]))
+                for m in range(K):
+                    for c in range(8):
+                        orig = r_logits[m][c]
+                        r_logits[m][c] = orig + eps
+                        jp = slp.compute_analytical_accuracy(slp.softmax_matrix(s_logits), slp.softmax_matrix(r_logits), noise_p)
+                        r_logits[m][c] = orig - eps
+                        jm = slp.compute_analytical_accuracy(slp.softmax_matrix(s_logits), slp.softmax_matrix(r_logits), noise_p)
+                        r_logits[m][c] = orig
+                        fd = (jp - jm) / (2.0 * eps)
+                        max_diff = max(max_diff, abs(fd - res["egR"][m][c]))
+                self.assertLess(max_diff, 1e-9, f"Finite-diff mismatch for K={K}, noise_p={noise_p}: {max_diff}")
+
+        # 3. Zero RNG / state perturbation when calling diagnose_pre_update_step
+        cfg = slp.merge_config({"K": 8, "algoVersion": "py-ref-v1", "noiseP": 0.0})
+        st_a = slp.create_pair_state(4242, "A", cfg)
+        st_b = slp.create_pair_state(4242, "A", cfg)
+        for _ in range(10):
+            rng_before = st_a["trainRng"].get_state()
+            diag = gd.diagnose_pre_update_step(st_a, cfg, anneal_ep=st_a["episodes"], step_decay_factor=0.96)
+            self.assertEqual(st_a["trainRng"].get_state(), rng_before)
+            self.assertGreaterEqual(diag["condNoiseRms"], 0.0)
+            slp.train_batch_instrumented(st_a, cfg, decay_factor=0.96, decay_until=2000)
+            slp.train_batch_instrumented(st_b, cfg, decay_factor=0.96, decay_until=2000)
+        self.assertEqual(st_a["sender"]["logits"], st_b["sender"]["logits"])
+        self.assertEqual(st_a["receiver"]["logits"], st_b["receiver"]["logits"])
+        self.assertEqual(st_a["trainRng"].get_state(), st_b["trainRng"].get_state())
+
 
 if __name__ == "__main__":
     unittest.main()

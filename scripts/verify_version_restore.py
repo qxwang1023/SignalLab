@@ -1,11 +1,12 @@
 """
-Portable Clean-Room Archive Restore, Full Artifact Rebuild, Cross-Line-Ending (LF/CRLF/Git Export)
-Verification, Negative Tamper Guard, Privacy Audit, and Real Browser Smoke Check (Q26).
+Portable Clean-Room Archive Restore, Full Artifact Rebuild, Paired Baseline Verification,
+Cross-Line-Ending (Working Copy / Git LF / Candidate LF / Candidate CRLF) Verification,
+4 Negative-Detection Self-Tests, Privacy Audit, and Real Browser Smoke Check (Q26 + Q32).
 
 Usage:
-    python -u scripts/verify_version_restore.py 003
-    python -u scripts/verify_version_restore.py 003 --test-line-endings
     python -u scripts/verify_version_restore.py 004 --test-line-endings
+    python -u scripts/verify_version_restore.py 003 --test-line-endings
+    python -u scripts/verify_version_restore.py 005 --test-line-endings
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -20,6 +22,7 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -33,6 +36,8 @@ FORBIDDEN_FILENAMES = {
     "05_SignalLab_Review.md",
     "06_SignalLab.md",
     "06_SignalLab_Review.md",
+    "07_SignalLab.md",
+    "07_SignalLab_Review.md",
     "NIGHT.md",
     "STATE.json",
     "QUEUE.md",
@@ -50,6 +55,9 @@ FORBIDDEN_SUBSTRINGS = [x for x in [
     "05_SignalLab_Review" + ".md",
     "06_SignalLab" + ".md",
     "06_SignalLab_Review" + ".md",
+    "07_SignalLab" + ".md",
+    "07_SignalLab_Review" + ".md",
+    "review-night-",
 ] if x]
 
 BASELINE_16_FILES = [
@@ -76,6 +84,13 @@ Q27_EXTRA_FILES = [
     "reports/charts/forgetting_factorial.svg",
 ]
 
+Q34_EXTRA_FILES = [
+    "reports/forgetting_mechanisms_pairs.csv",
+    "reports/charts/forgetting_mechanisms.svg",
+    "reports/charts/partner_retention.svg",
+    "reports/charts/gradient_signal_noise.svg",
+]
+
 
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
@@ -89,16 +104,57 @@ def is_text_path(rel: str) -> bool:
     return Path(rel).suffix.lower() in TEXT_EXTENSIONS
 
 
+def parse_experiment_data_js(js_text: str) -> dict:
+    """Strictly parse window.SIGNALLAB_EXPERIMENTS JSON payload from data/experiment_data.js."""
+    marker = "window.SIGNALLAB_EXPERIMENTS ="
+    idx = js_text.find(marker)
+    if idx < 0:
+        raise AssertionError("data/experiment_data.js missing 'window.SIGNALLAB_EXPERIMENTS =' assignment!")
+    body = js_text[idx + len(marker):].strip()
+    if body.endswith(";"):
+        body = body[:-1].strip()
+    obj = json.loads(body)
+    if not isinstance(obj, dict) or "provenance" not in obj:
+        raise AssertionError("Parsed SIGNALLAB_EXPERIMENTS is not a valid summary object!")
+    return obj
+
+
+def strip_raw_results_sha(summary_obj: dict) -> dict:
+    """Return deep copy stripping ONLY raw-byte resultsSha256 (keeping resultsLfSha256 & all stats intact!)."""
+    cp = json.loads(json.dumps(summary_obj))
+    for pinfo in cp.get("provenance", {}).values():
+        if isinstance(pinfo, dict):
+            pinfo.pop("resultsSha256", None)
+    return cp
+
+
+def assert_json_equal_with_tol(a: Any, b: Any, *, float_tol: float = 0.0, path: str = "<root>") -> None:
+    if isinstance(a, bool) or isinstance(b, bool):
+        assert type(a) is type(b) and a == b, f"Mismatch at {path}: {a!r} != {b!r}"
+        return
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        if float_tol <= 0.0:
+            assert a == b, f"Exact mismatch at {path}: {a!r} != {b!r}"
+        else:
+            assert math.isfinite(a) and math.isfinite(b) and abs(float(a) - float(b)) <= float_tol, (
+                f"Float mismatch at {path}: {a!r} vs {b!r} (tol={float_tol})"
+            )
+        return
+    if type(a) is not type(b):
+        raise AssertionError(f"Type mismatch at {path}: {type(a).__name__} != {type(b).__name__}")
+    if isinstance(a, dict):
+        assert set(a.keys()) == set(b.keys()), f"Key set mismatch at {path}: {sorted(a.keys())} != {sorted(b.keys())}"
+        for k in sorted(a.keys()):
+            assert_json_equal_with_tol(a[k], b[k], float_tol=float_tol, path=f"{path}.{k}")
+    elif isinstance(a, list):
+        assert len(a) == len(b), f"List length mismatch at {path}: {len(a)} != {len(b)}"
+        for i in range(len(a)):
+            assert_json_equal_with_tol(a[i], b[i], float_tol=float_tol, path=f"{path}[{i}]")
+    else:
+        assert a == b, f"Value mismatch at {path}: {a!r} != {b!r}"
+
+
 def verify_portable_hash(path: Path, rel: str, expected_raw: str, expected_lf: str | None = None) -> str:
-    """
-    Verify file integrity:
-    1. Exact raw-byte SHA-256 match -> 'EXACT_RAW'
-    2. For explicitly declared UTF-8 text files:
-       - If manifest records `lfSha256` (v2 archive): check LF-normalized SHA-256 == expected_lf.
-       - If read-only legacy archive (e.g. versions/003 without lfSha256): prove difference is
-         STRICTLY CRLF <-> LF by matching SHA-256 of LF or CRLF form against expected_raw!
-    3. Any actual content / numeric alteration fails immediately with AssertionError!
-    """
     raw = path.read_bytes()
     actual_raw = sha256_bytes(raw)
     if actual_raw == expected_raw:
@@ -111,7 +167,6 @@ def verify_portable_hash(path: Path, rel: str, expected_raw: str, expected_lf: s
             if actual_lf == expected_lf:
                 return "LF_NORMALIZED_MATCH"
         else:
-            # Read-only legacy manifest compatibility: prove diff is strictly CRLF<->LF only
             if actual_lf == expected_raw:
                 return "LEGACY_LF_ONLY_DIFF"
             crlf_bytes = lf_bytes.replace(b"\n", b"\r\n")
@@ -134,23 +189,89 @@ def convert_tree_line_endings(tree_root: Path, to_crlf: bool) -> None:
                 p.write_bytes(converted)
 
 
-def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str, compare_against_root: bool = True) -> None:
+def verify_rebuilt_outputs_against_bundle(
+    restore_dir: Path,
+    bundled_snapshot_dir: Path,
+    expected_outputs: list[str],
+    env_label: str,
+    *,
+    allow_cross_eol_raw_sha: bool,
+    float_tol: float = 1e-13,
+) -> None:
+    """
+    Strictly verify ALL expected_outputs exist (NEVER silently skip missing files!),
+    parse the ENTIRE data/experiment_data.js JSON object, verify it equals rebuilt
+    reports/summary.json AND matches the archive's own paired bundled baseline!
+    """
+    for rel in expected_outputs:
+        rebuilt = restore_dir / rel
+        assert rebuilt.exists(), f"[{env_label}] Missing expected rebuilt artifact: {rel}"
+
+    # 1. Full JSON parse of rebuilt data/experiment_data.js vs rebuilt reports/summary.json
+    rebuilt_summary = json.loads((restore_dir / "reports/summary.json").read_text(encoding="utf-8"))
+    rebuilt_exp_js = parse_experiment_data_js((restore_dir / "data/experiment_data.js").read_text(encoding="utf-8"))
+    assert_json_equal_with_tol(rebuilt_summary, rebuilt_exp_js, float_tol=0.0, path="summary_vs_exp_js")
+
+    # 2. Paired comparison against THIS archive's own bundled baseline (never borrowing a newer version!)
+    bundled_exp_path = bundled_snapshot_dir / "data/experiment_data.js"
+    assert bundled_exp_path.exists(), f"[{env_label}] Archive bundle missing paired reference data/experiment_data.js!"
+    bundled_exp_js = parse_experiment_data_js(bundled_exp_path.read_text(encoding="utf-8"))
+    if allow_cross_eol_raw_sha:
+        assert_json_equal_with_tol(
+            strip_raw_results_sha(rebuilt_exp_js),
+            strip_raw_results_sha(bundled_exp_js),
+            float_tol=float_tol,
+            path="rebuilt_vs_bundled_exp_js",
+        )
+    else:
+        assert_json_equal_with_tol(rebuilt_exp_js, bundled_exp_js, float_tol=float_tol, path="rebuilt_vs_bundled_exp_js")
+
+    # 3. Compare EVERY bundled chart SVG & demo_snapshot.js byte-for-byte (LF-normalized) against archive's own baseline
+    for rel in expected_outputs:
+        ref_file = bundled_snapshot_dir / rel
+        if rel in ("reports/summary.json", "data/experiment_data.js"):
+            continue
+        if ref_file.exists():
+            t_reb = (restore_dir / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
+            t_ref = ref_file.read_text(encoding="utf-8").replace("\r\n", "\n")
+            assert t_reb == t_ref, f"[{env_label}] Rebuilt artifact '{rel}' differs from archive's bundled baseline!"
+
+
+def verify_mode_output_content(run_dir: Path, expected_mode: str, expected_experiment: str, expected_count: int) -> None:
+    """Prevent 'exit code 0 with wrong mode/content': inspect results.json & manifest directly."""
+    res_p = run_dir / "results.json"
+    man_p = run_dir / "run_manifest.json"
+    assert res_p.exists() and man_p.exists(), f"Missing results/manifest in {run_dir}"
+    man = json.loads(man_p.read_text(encoding="utf-8"))
+    res = json.loads(res_p.read_text(encoding="utf-8"))
+    assert man.get("mode") == expected_mode, f"Manifest mode mismatch: got {man.get('mode')!r}, expected {expected_mode!r}"
+    assert res.get("mode") == expected_mode, f"Results mode mismatch: got {res.get('mode')!r}, expected {expected_mode!r}"
+    recs = res.get("records") or {}
+    assert len(recs) == expected_count, f"Record count mismatch: got {len(recs)}, expected {expected_count}"
+    for k, r in recs.items():
+        assert r.get("experiment") == expected_experiment, (
+            f"Record {k!r} experiment mismatch: got {r.get('experiment')!r}, expected {expected_experiment!r}"
+        )
+
+
+def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str) -> None:
     v_dir = source_root / "versions" / ver_name
     manifest_path = v_dir / "manifest.json"
     zip_path = v_dir / "source_bundle.zip"
     assert manifest_path.exists() and zip_path.exists(), f"[{env_label}] Missing version archive {v_dir}"
 
     meta = json.loads(manifest_path.read_text(encoding="utf-8"))
-    # Always verify raw binary integrity of source_bundle.zip!
+    # Binary ZIP archive ALWAYS verified by raw-byte SHA-256!
     assert sha256_file(zip_path) == meta["bundleSha256"], f"[{env_label}] Bundle ZIP binary SHA-256 mismatch!"
 
     tmp_base = ROOT / ".tmp"
     tmp_base.mkdir(parents=True, exist_ok=True)
     restore_dir = Path(tempfile.mkdtemp(prefix=f"restore_v{ver_name}_{env_label}_", dir=str(tmp_base)))
+    bundled_ref = Path(tempfile.mkdtemp(prefix=f"bundle_ref_v{ver_name}_{env_label}_", dir=str(tmp_base)))
     try:
-        # 1. Extract ZIP bundle and verify every file + privacy audit
         with zipfile.ZipFile(zip_path, "r") as zf:
             zf.extractall(restore_dir)
+            zf.extractall(bundled_ref)
 
         lf_map = meta.get("filesLfSha256", {})
         for rel, expected_hash in meta["files"].items():
@@ -168,12 +289,12 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str,
                     "scripts/qa_browser.py",
                     "scripts/qa_browser_v04.py",
                     "scripts/qa_browser_v041.py",
+                    "scripts/qa_browser_v050.py",
                     "scripts/run_browser_tests.py",
                 }:
                     for bad in FORBIDDEN_SUBSTRINGS:
                         assert bad not in txt, f"[{env_label}] Forbidden string {bad!r} leaked in public file {rel}"
 
-        # 2. Copy ONLY runsIndex files from source_root and verify portable hash (exact raw OR proven line-ending-only diff!)
         runs_index = meta.get("runsIndex", {})
         assert len(runs_index) >= 8, f"[{env_label}] Expected >= 8 indexed run inputs, got {len(runs_index)}"
         hash_modes: dict[str, int] = {}
@@ -186,9 +307,13 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str,
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
-        # 3. Clear pre-bundled reports/data in clean dir and REBUILD from scratch
         has_q27 = "runs/010/results.json" in runs_index
-        expected_outputs = list(BASELINE_16_FILES) + (list(Q27_EXTRA_FILES) if has_q27 else [])
+        has_q34 = "runs/011/results.json" in runs_index
+        expected_outputs = (
+            list(BASELINE_16_FILES)
+            + (list(Q27_EXTRA_FILES) if has_q27 else [])
+            + (list(Q34_EXTRA_FILES) if has_q34 else [])
+        )
         for rel in expected_outputs:
             p = restore_dir / rel
             if p.exists():
@@ -206,84 +331,158 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str,
         ]
         if has_q27:
             cmd.extend(["--forgetting-factorial", "runs/010"])
+        if has_q34:
+            cmd.extend(["--forgetting-mechanisms", "runs/011"])
+            for flag_name, run_rel in [
+                ("--ext-g2", "runs/012"),
+                ("--ext-repl", "runs/013"),
+                ("--ext-k4", "runs/014"),
+                ("--ext-noise", "runs/015"),
+            ]:
+                if f"{run_rel}/results.json" in runs_index:
+                    cmd.extend([flag_name, run_rel])
 
         proc = subprocess.run(cmd, cwd=str(restore_dir), text=True, capture_output=True, check=False)
         assert proc.returncode == 0, f"[{env_label}] report.py rebuild failed:\n{proc.stdout}\n{proc.stderr}"
 
-        for rel in expected_outputs:
-            rebuilt = restore_dir / rel
-            assert rebuilt.exists(), f"[{env_label}] Missing rebuilt artifact: {rel}"
-            if compare_against_root and (ROOT / rel).exists():
-                b_reb = rebuilt.read_text(encoding="utf-8").replace("\r\n", "\n")
-                b_ori = (ROOT / rel).read_text(encoding="utf-8").replace("\r\n", "\n")
-                # Allow summary.json provenance.resultsSha256 to differ only when source_root has different line endings,
-                # while provenance.resultsLfSha256 and ALL statistical metrics must match 100% identically!
-                if rel in ("reports/summary.json", "data/experiment_data.js") and env_label != "working_copy":
-                    if rel == "reports/summary.json":
-                        j_reb = json.loads(b_reb)
-                        j_ori = json.loads(b_ori)
-                        for pinfo in j_reb.get("provenance", {}).values():
-                            pinfo.pop("resultsSha256", None)
-                        for pinfo in j_ori.get("provenance", {}).values():
-                            pinfo.pop("resultsSha256", None)
-                        assert j_reb == j_ori, f"[{env_label}] Rebuilt summary.json stats/LF provenance differ!"
-                    else:
-                        assert "window.SIGNALLAB_EXPERIMENTS" in b_reb and '"forgetting"' in b_reb
-                else:
-                    assert b_reb == b_ori, f"[{env_label}] Rebuilt artifact differs from root: {rel}"
+        verify_rebuilt_outputs_against_bundle(
+            restore_dir,
+            bundled_ref,
+            expected_outputs,
+            env_label,
+            allow_cross_eol_raw_sha=(env_label != "working_copy"),
+        )
 
-        # 4. Open restored index.html in real Headless Chrome and verify demo + Q19 tab (+ Q27 if present)
+        # Open restored index.html in real Headless Chrome & check rendered values match parsed summary!
+        rebuilt_summary = json.loads((restore_dir / "reports/summary.json").read_text(encoding="utf-8"))
         browser = find_browser()
         with CDPSession(browser, (restore_dir / "index.html").as_uri(), 1440, 900) as cdp:
             cdp.wait_ui_ready()
             st = cdp.eval_js("window.__SIGNALLAB_UI__.getStateSummary()")
+            assert st["episodesA"] == 15000 and st["K"] == 8 and st["cross"]["AA"] > 0.99
             cdp.eval_js("document.querySelector('#batch-tabs [data-tab=\"forgetting\"]').click();")
-            fg_html = cdp.eval_js("document.getElementById('batch-panel-body').innerHTML")
-            assert st["episodesA"] == 15000 and st["K"] == 8 and st["cross"]["AA"] > 0.99, f"[{env_label}] Bad demo state: {st}"
-            assert "forgetting_paired.svg" in fg_html and "20/20" in fg_html, f"[{env_label}] Missing Q19 forgetting tab data"
+            fg_txt = cdp.eval_js("document.getElementById('batch-panel-body').textContent")
+            exp_fg_5k = f"{rebuilt_summary['forgetting']['primaryDiff5000']['mean']*100:+.1f}"
+            assert exp_fg_5k in fg_txt and "20/20" in fg_txt, f"[{env_label}] Q19 tab missing {exp_fg_5k}"
             if has_q27:
                 cdp.eval_js("document.querySelector('#batch-tabs [data-tab=\"factorial\"]').click();")
-                q27_html = cdp.eval_js("document.getElementById('batch-panel-body').innerHTML")
-                assert "forgetting_factorial.svg" in q27_html, f"[{env_label}] Missing Q27 factorial tab data"
+                ff_txt = cdp.eval_js("document.getElementById('batch-panel-body').textContent")
+                exp_ff_5k = f"{rebuilt_summary['forgettingFactorial']['primaryInteraction5000']['mean']*100:+.2f}"
+                assert exp_ff_5k in ff_txt, f"[{env_label}] Q27 tab missing {exp_ff_5k}"
+            if has_q34:
+                cdp.eval_js("document.querySelector('#batch-tabs [data-tab=\"mechanisms\"]').click();")
+                fm_txt = cdp.eval_js("document.getElementById('batch-panel-body').textContent")
+                exp_fm_5k = f"{rebuilt_summary['forgettingMechanisms']['primaryDiffEB5000']['mean']*100:+.2f}"
+                assert exp_fm_5k in fm_txt, f"[{env_label}] Q34 tab missing {exp_fm_5k}"
             assert len(cdp.console_errors) == 0 and len(cdp.exceptions) == 0, f"[{env_label}] Browser errors: {cdp.console_errors} {cdp.exceptions}"
 
         print(
             f"[RESTORE:{env_label}] PASS — v{ver_name} ({len(meta['files'])} bundled, "
-            f"{len(runs_index)} runs verified via {hash_modes}, {len(expected_outputs)}/{len(expected_outputs)} rebuilt, Chrome 0 errors)"
+            f"{len(runs_index)} runs verified via {hash_modes}, {len(expected_outputs)}/{len(expected_outputs)} paired & parsed, Chrome 0 errors)"
         )
     finally:
         shutil.rmtree(restore_dir, ignore_errors=True)
+        shutil.rmtree(bundled_ref, ignore_errors=True)
 
 
-def run_negative_tamper_test(ver_name: str) -> None:
-    """Confirm that modifying a single digit in a text run file is ALWAYS caught (never bypassed!)."""
-    meta = json.loads((ROOT / "versions" / ver_name / "manifest.json").read_text(encoding="utf-8"))
-    target_rel = "runs/009/results.json"
-    info = meta["runsIndex"][target_rel]
+def run_negative_detection_tests(ver_name: str) -> None:
+    """
+    Q32 4 Negative-Detection Self-Tests proving false-green cannot slip past our verifier:
+      1. Deleting 1 expected rebuilt artifact -> MUST FAIL
+      2. Altering 1 numeric value in data/experiment_data.js (keeping all keywords) -> MUST FAIL
+      3. Altering 1 digit in runs/009/results.json -> MUST FAIL
+      4. Simulated exit-0 run with wrong mode/experiment type -> MUST FAIL
+    """
+    v_dir = ROOT / "versions" / ver_name
+    meta = json.loads((v_dir / "manifest.json").read_text(encoding="utf-8"))
+    zip_path = v_dir / "source_bundle.zip"
     tmp_base = ROOT / ".tmp"
     tmp_base.mkdir(parents=True, exist_ok=True)
-    tmp_dir = Path(tempfile.mkdtemp(prefix="tamper_test_", dir=str(tmp_base)))
+    tmp_dir = Path(tempfile.mkdtemp(prefix="q32_negatives_", dir=str(tmp_base)))
     try:
-        tampered = tmp_dir / "results.json"
+        # Prepare a valid extracted copy + summary.json
+        base_ok = tmp_dir / "base_ok"
+        ref_ok = tmp_dir / "ref_ok"
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            zf.extractall(base_ok)
+            zf.extractall(ref_ok)
+        exp_obj = parse_experiment_data_js((base_ok / "data/experiment_data.js").read_text(encoding="utf-8"))
+        (base_ok / "reports/summary.json").write_text(json.dumps(exp_obj, indent=2), encoding="utf-8")
+        # Populate minimal placeholder CSVs for expected_outputs list check
+        expected_outputs = list(BASELINE_16_FILES)
+        for rel in expected_outputs:
+            p = base_ok / rel
+            if not p.exists():
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("placeholder\n", encoding="utf-8")
+
+        # Negative 1: Delete 1 expected file -> MUST FAIL
+        neg1 = tmp_dir / "neg1"
+        shutil.copytree(base_ok, neg1)
+        (neg1 / "reports/forgetting_pairs.csv").unlink()
+        caught1 = False
+        try:
+            verify_rebuilt_outputs_against_bundle(neg1, ref_ok, expected_outputs, "neg1", allow_cross_eol_raw_sha=False)
+        except AssertionError:
+            caught1 = True
+        assert caught1, "Negative 1 FAILED: deleted expected file was not detected!"
+
+        # Negative 2: Alter 1 numeric value in data/experiment_data.js (preserving ALL keywords!) -> MUST FAIL
+        neg2 = tmp_dir / "neg2"
+        shutil.copytree(base_ok, neg2)
+        js_txt = (neg2 / "data/experiment_data.js").read_text(encoding="utf-8")
+        tampered_obj = parse_experiment_data_js(js_txt)
+        tampered_obj["forgetting"]["primaryDiff5000"]["mean"] = 0.123456
+        (neg2 / "data/experiment_data.js").write_text(
+            "/* tampered */\nwindow.SIGNALLAB_EXPERIMENTS = " + json.dumps(tampered_obj) + ";\n",
+            encoding="utf-8",
+        )
+        (neg2 / "reports/summary.json").write_text(json.dumps(tampered_obj, indent=2), encoding="utf-8")
+        caught2 = False
+        try:
+            verify_rebuilt_outputs_against_bundle(neg2, ref_ok, expected_outputs, "neg2", allow_cross_eol_raw_sha=True)
+        except AssertionError:
+            caught2 = True
+        assert caught2, "Negative 2 FAILED: altered numeric value inside experiment_data.js was not detected!"
+
+        # Negative 3: Alter 1 digit in runs/009/results.json -> MUST FAIL
+        target_rel = "runs/009/results.json"
+        info = meta["runsIndex"][target_rel]
+        tampered_run = tmp_dir / "tampered_009.json"
         txt = (ROOT / target_rel).read_text(encoding="utf-8")
-        # Flip one digit in a real numeric value
         idx = txt.find("0.99")
         assert idx > 0
-        tampered.write_text(txt[:idx] + "0.98" + txt[idx + 4:], encoding="utf-8")
-        caught = False
+        tampered_run.write_text(txt[:idx] + "0.98" + txt[idx + 4:], encoding="utf-8")
+        caught3 = False
         try:
-            verify_portable_hash(tampered, target_rel, info["sha256"], info.get("lfSha256"))
+            verify_portable_hash(tampered_run, target_rel, info["sha256"], info.get("lfSha256"))
         except AssertionError:
-            caught = True
-        assert caught, "Negative tamper test FAILED: modified numeric value was not rejected!"
-        print(f"[RESTORE:negative_tamper] PASS — 1-digit numeric tamper in {target_rel} rejected cleanly")
+            caught3 = True
+        assert caught3, "Negative 3 FAILED: 1-digit input tamper was not rejected!"
+
+        # Negative 4: Simulated command exit-0 that wrote wrong mode/experiment type -> MUST FAIL
+        wrong_mode_dir = tmp_dir / "wrong_mode"
+        wrong_mode_dir.mkdir()
+        (wrong_mode_dir / "run_manifest.json").write_text(json.dumps({"mode": "smoke"}), encoding="utf-8")
+        (wrong_mode_dir / "results.json").write_text(
+            json.dumps({"mode": "smoke", "records": {"k0": {"experiment": "pair_swap"}}}),
+            encoding="utf-8",
+        )
+        caught4 = False
+        try:
+            verify_mode_output_content(wrong_mode_dir, "forgetting", "forgetting", 1)
+        except AssertionError:
+            caught4 = True
+        assert caught4, "Negative 4 FAILED: wrong-mode exit-0 output was not detected!"
+
+        print(f"[RESTORE:negatives] PASS — all 4 negative-detection checks caught (missing file, altered web number, 1-digit input tamper, wrong-mode exit-0)")
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def run_three_env_verification(ver_name: str) -> int:
-    # 1. Current working copy
-    verify_restore_from_source(ROOT, ver_name, "working_copy", compare_against_root=(ver_name != "003" or not (ROOT / "runs" / "010").exists()))
+    # 1. Working copy
+    verify_restore_from_source(ROOT, ver_name, "working_copy")
 
     tmp_base = ROOT / ".tmp"
     tmp_base.mkdir(parents=True, exist_ok=True)
@@ -306,7 +505,7 @@ def run_three_env_verification(ver_name: str) -> int:
             git_dir = env_tmp / "git_lf_export"
             with zipfile.ZipFile(git_zip, "r") as zf:
                 zf.extractall(git_dir)
-            verify_restore_from_source(git_dir, ver_name, "git_lf_export", compare_against_root=False)
+            verify_restore_from_source(git_dir, ver_name, "git_lf_export")
 
         # 2b. Candidate working copy converted strictly to LF
         cand_lf = env_tmp / "candidate_lf"
@@ -317,30 +516,30 @@ def run_three_env_verification(ver_name: str) -> int:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dst)
         convert_tree_line_endings(cand_lf / "runs", to_crlf=False)
-        verify_restore_from_source(cand_lf, ver_name, "candidate_lf", compare_against_root=(ver_name != "003" or not (ROOT / "runs" / "010").exists()))
+        verify_restore_from_source(cand_lf, ver_name, "candidate_lf")
 
         # 3. Simulated CRLF checkout of candidate working copy
         cand_crlf = env_tmp / "candidate_crlf"
         shutil.copytree(cand_lf, cand_crlf)
         convert_tree_line_endings(cand_crlf / "runs", to_crlf=True)
-        verify_restore_from_source(cand_crlf, ver_name, "candidate_crlf", compare_against_root=(ver_name != "003" or not (ROOT / "runs" / "010").exists()))
+        verify_restore_from_source(cand_crlf, ver_name, "candidate_crlf")
 
-        # 4. Negative tamper guard
-        run_negative_tamper_test(ver_name)
+        # 4. All 4 negative-detection checks
+        run_negative_detection_tests(ver_name)
         return 0
     finally:
         shutil.rmtree(env_tmp, ignore_errors=True)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Clean-room archive restore & cross-line-ending verifier")
-    parser.add_argument("version", nargs="?", default="003")
-    parser.add_argument("--test-line-endings", action="store_true", help="Verify working copy, Git/candidate LF export, simulated CRLF checkout, and negative tamper")
+    parser = argparse.ArgumentParser(description="Clean-room archive restore & cross-line-ending verifier (Q32)")
+    parser.add_argument("version", nargs="?", default="004")
+    parser.add_argument("--test-line-endings", action="store_true")
     args = parser.parse_args()
     if args.test_line_endings:
         return run_three_env_verification(args.version)
-    verify_restore_from_source(ROOT, args.version, "working_copy", compare_against_root=True)
-    run_negative_tamper_test(args.version)
+    verify_restore_from_source(ROOT, args.version, "working_copy")
+    run_negative_detection_tests(args.version)
     return 0
 
 

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "signallab.run.v2",
+  "createdAt": "2026-12-24T14:00:27+08:00",
+  "mode": "forgetting_mechanisms",
+  "engine": "python",
+  "algoVersion": "py-ref-v1",
+  "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+  "provenance": {
+    "engine": "python",
+    "algoVersion": "py-ref-v1",
+    "coreFile": "scripts/signallab_py.py",
+    "coreSha256": "69d2fb7faca5df4a1fcbc40717ca69f4c773e50389964565baba9ed1c6a75302",
+    "coreLfSha256": "69d2fb7faca5df4a1fcbc40717ca69f4c773e50389964565baba9ed1c6a75302",
+    "coreKernelLfSha256": "b32464e62db73ed4b5fc05bd4963bd27f2c1fc1a34ad282f0ad1b41e3704facc",
+    "pythonVersion": "3.14.6",
+    "platform": "Windows",
+    "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1"
+  },
+  "planHash": "b0bf8af0c4c1d4f05af0dd2d3e6bde978d5eb5cc21dbe767214d9ed79b99e64d",
+  "expectedRecordCount": 20,
+  "effectiveSpec": {
+    "methodName": "paired_forgetting_mechanisms_k8_v2",
+    "protocolVersion": "v0.5.0-q34-7arm",
+    "K": 8,
+    "numSeedPairs": 20,
+    "baseSeedA": 15001,
+    "baseSeedB": 16001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000,
+      10000,
+      15000
+    ],
+    "extraControlCheckpoints": [
+      3000
+    ],
+    "decayFactor": 0.96,
+    "decayUntilEpisodes": 2000,
+    "delayEpisodes": 2000,
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G"
+    ],
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "rngTagPrefix": "mech",
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  }
+}

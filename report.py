@@ -1248,7 +1248,7 @@ def process_forgetting_factorial(run_data: Dict[str, Any]) -> Tuple[Dict[str, An
     by_cp["scratchEffect"] = [summarize([rc["scratchEffect"][i] for rc in recomp_list]) for i in range(len(cps))]
     by_cp["interaction"] = [summarize([rc["interaction"][i] for rc in recomp_list]) for i in range(len(cps))]
 
-    # Direct measured mechanism diagnostics (averaged AB & BA within each pair, then summarized across n=20 pairs)
+    # Direct measured mechanism diagnostics (required on every node; never silently drop table!)
     mech_fields = (
         "senderEntropyNats",
         "receiverEntropyNats",
@@ -1259,22 +1259,27 @@ def process_forgetting_factorial(run_data: Dict[str, Any]) -> Tuple[Dict[str, An
         "policyStepNorm",
     )
     mechanism: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
-    sample_pt = records[0]["directions"]["AB"]["swapped_standard"][0]
-    if all(f in sample_pt for f in mech_fields):
-        for cond in rv.FACTORIAL_CONDITIONS:
-            mechanism[cond] = {}
-            for mf in mech_fields:
-                cp_stats = []
-                for ci in range(len(cps)):
-                    pair_vals = [
+    for cond in rv.FACTORIAL_CONDITIONS:
+        mechanism[cond] = {}
+        for mf in mech_fields:
+            cp_stats = []
+            for ci in range(len(cps)):
+                pair_vals = []
+                for r in records:
+                    for dir_k in ("AB", "BA"):
+                        pt = r["directions"][dir_k][cond][ci]
+                        if mf not in pt:
+                            raise rv.RunValidationError(
+                                f"Missing required mechanism field '{mf}' at pair {r['pairIndex']} {dir_k}.{cond}[{ci}]"
+                            )
+                    pair_vals.append(
                         0.5 * (
                             float(r["directions"]["AB"][cond][ci][mf])
                             + float(r["directions"]["BA"][cond][ci][mf])
                         )
-                        for r in records
-                    ]
-                    cp_stats.append(summarize(pair_vals))
-                mechanism[cond][mf] = cp_stats
+                    )
+                cp_stats.append(summarize(pair_vals))
+            mechanism[cond][mf] = cp_stats
 
     return (
         {
@@ -1308,6 +1313,630 @@ def process_forgetting_factorial(run_data: Dict[str, Any]) -> Tuple[Dict[str, An
     )
 
 
+def build_forgetting_mechanisms_svg(fm_summary: Dict[str, Any]) -> str:
+    title = "Seven-Arm Re-Adaptation Comparison at K = 8"
+    arm_specs = [
+        ("E", "Arm E Swapped One-Shot Shrink", PALETTE["sage"], "", 2.8, True),
+        ("B", "Arm B Swapped Continuous Decay", PALETTE["ochre"], "", 2.5, True),
+        ("A", "Arm A Swapped Standard", PALETTE["terracotta"], "", 2.3, True),
+        ("C", "Arm C Scratch Standard", PALETTE["teal"], "6 3", 2.3, False),
+        ("D", "Arm D Scratch Continuous Decay", PALETTE["plum"], "6 3", 2.2, False),
+        ("F", "Arm F Scratch One-Shot Shrink", PALETTE["slate"], "2 3", 2.0, False),
+        ("G", "Arm G Scratch Delayed 2000 Ep", "#8B5A2B", "8 3 2 3", 2.3, True),
+    ]
+    assert_clean_label(title)
+    for _, lbl, _, _, _, _ in arm_specs:
+        assert_clean_label(lbl)
+
+    cps = fm_summary["checkpoints"]
+    W, H = 780, 468
+    ml, mr, mt, mb = 68, 30, 122, 68
+    pw, ph = W - ml - mr, H - mt - mb
+
+    def x_px(idx: int) -> float:
+        return ml + pw * (idx / max(1, len(cps) - 1))
+
+    def y_px(pct: float) -> float:
+        return mt + ph * (1.0 - pct / 100.0)
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>',
+        f'<text x="{ml}" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    for idx, (arm, lbl, col, dash, sw, _) in enumerate(arm_specs):
+        if arm not in fm_summary["byArm"]:
+            continue
+        row = idx // 2
+        col_i = idx % 2
+        lx = ml + col_i * 340
+        ly = 48 + row * 18
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<line x1="{lx}" y1="{ly}" x2="{lx+20}" y2="{ly}" stroke="{col}" stroke-width="{sw}"{dash_attr}/>')
+        parts.append(f'<circle cx="{lx+10}" cy="{ly}" r="3.3" fill="{col}"/>')
+        parts.append(f'<text x="{lx+26}" y="{ly+4}" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_px(pct)
+        parts.append(f'<line x1="{ml}" y1="{yp:.1f}" x2="{ml+pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{ml-10}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    y_ch = y_px(12.5)
+    parts.append(f'<line x1="{ml}" y1="{y_ch:.1f}" x2="{ml+pw}" y2="{y_ch:.1f}" stroke="{PALETTE["axis"]}" stroke-dasharray="2 3"/>')
+    parts.append(f'<text x="20" y="{mt + ph/2:.1f}" transform="rotate(-90 20 {mt + ph/2:.1f})" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">Analytical Accuracy %</text>')
+
+    eb5 = fm_summary["primaryDiffEB5000"]
+    sub = (
+        f'Training Checkpoint Episodes · n = {fm_summary["nPairs"]} Independent Seed Pairs · '
+        f'Primary 5k E Minus B {eb5["mean"]*100:+.2f} ± {eb5["halfCi95"]*100:.2f} pp · Practical Threshold 2.0 pp'
+    )
+    parts.append(f'<text x="{ml + pw/2:.1f}" y="{H - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="{PALETTE["ink"]}">{svg_escape(sub)}</text>')
+
+    for idx, ep in enumerate(cps):
+        xp = x_px(idx)
+        parts.append(f'<line x1="{xp:.1f}" y1="{mt}" x2="{xp:.1f}" y2="{mt+ph}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        parts.append(f'<text x="{xp:.1f}" y="{mt+ph+20:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["ink"]}">{ep}</text>')
+
+    # Plot curves (dashed reference first, solid foreground last)
+    draw_order = [s for s in arm_specs if s[3]] + [s for s in arm_specs if not s[3]]
+    for arm, _, col, dash, sw, show_ci in draw_order:
+        series = fm_summary["byArm"].get(arm)
+        if not series:
+            continue
+        up, lo, ln = [], [], []
+        for idx, stat in enumerate(series):
+            xp = x_px(idx)
+            ym = y_px(stat["mean"] * 100.0)
+            yhi = y_px(min(100.0, stat["ci95High"] * 100.0))
+            ylo = y_px(max(0.0, stat["ci95Low"] * 100.0))
+            up.append(f"{xp:.1f},{yhi:.1f}")
+            lo.append(f"{xp:.1f},{ylo:.1f}")
+            ln.append(f"{xp:.1f},{ym:.1f}")
+        if show_ci:
+            parts.append(f'<polygon points="{" ".join(up + list(reversed(lo)))}" fill="{col}" fill-opacity="0.10"/>')
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<polyline points="{" ".join(ln)}" fill="none" stroke="{col}" stroke-width="{sw}"{dash_attr}/>')
+        for idx, stat in enumerate(series):
+            xp = x_px(idx)
+            ym = y_px(stat["mean"] * 100.0)
+            parts.append(f'<circle cx="{xp:.1f}" cy="{ym:.1f}" r="3.4" fill="{col}" stroke="#FFFFFF" stroke-width="1.1"/>')
+
+    # Diamond marker for C at 3,000 effective episodes aligned above G at 5,000 display episodes
+    if fm_summary.get("cExtra3000") and 5000 in cps:
+        x5 = x_px(cps.index(5000))
+        yc3 = y_px(fm_summary["cExtra3000"]["mean"] * 100.0)
+        parts.append(
+            f'<polygon points="{x5:.1f},{yc3-6:.1f} {x5+6:.1f},{yc3:.1f} {x5:.1f},{yc3+6:.1f} {x5-6:.1f},{yc3:.1f}" '
+            f'fill="{PALETTE["teal"]}" stroke="#FFFFFF" stroke-width="1.4"/>'
+        )
+        parts.append(
+            f'<text x="{x5+9:.1f}" y="{yc3+4:.1f}" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" font-weight="600" fill="{PALETTE["teal"]}">'
+            f'C at 3k: {fm_summary["cExtra3000"]["mean"]*100:.1f}%</text>'
+        )
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def build_partner_retention_svg(fm_summary: Dict[str, Any]) -> str:
+    title = "New-Partner Gain and Original-Partner Retention Trade-Off at K = 8"
+    legend_items = [
+        ("Arm A Swapped Standard", PALETTE["terracotta"]),
+        ("Arm B Swapped Continuous Decay", PALETTE["ochre"]),
+        ("Arm E Swapped One-Shot Shrink", PALETTE["sage"]),
+    ]
+    assert_clean_label(title)
+    for lbl, _ in legend_items:
+        assert_clean_label(lbl)
+
+    cps = fm_summary["checkpoints"]
+    W, H = 780, 420
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<text x="28" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    lx = 28
+    for lbl, col in legend_items:
+        parts.append(f'<circle cx="{lx+6}" cy="50" r="4.5" fill="{col}"/>')
+        parts.append(f'<text x="{lx+16}" y="54" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+        lx += 16 + len(lbl) * 6.8 + 20
+
+    # Left panel: Original-Partner Retention over episodes
+    l_ml, l_mt, l_pw, l_ph = 58, 86, 326, 260
+    parts.append(f'<rect x="{l_ml}" y="{l_mt}" width="{l_pw}" height="{l_ph}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>')
+    parts.append(f'<text x="{l_ml + l_pw/2:.1f}" y="{l_mt - 10}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="{PALETTE["ink"]}">Original-Partner Retention Across Episodes</text>')
+
+    def lx_px(idx: int) -> float:
+        return l_ml + l_pw * (idx / max(1, len(cps) - 1))
+
+    def ly_px(pct: float) -> float:
+        return l_mt + l_ph * (1.0 - pct / 100.0)
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = ly_px(pct)
+        parts.append(f'<line x1="{l_ml}" y1="{yp:.1f}" x2="{l_ml+l_pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{l_ml-8}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">{pct}%</text>')
+    parts.append(f'<line x1="{l_ml}" y1="{ly_px(12.5):.1f}" x2="{l_ml+l_pw}" y2="{ly_px(12.5):.1f}" stroke="{PALETTE["axis"]}" stroke-dasharray="2 3"/>')
+    for idx, ep in enumerate(cps):
+        xp = lx_px(idx)
+        parts.append(f'<line x1="{xp:.1f}" y1="{l_mt}" x2="{xp:.1f}" y2="{l_mt+l_ph}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        lbl_ep = f"{ep//1000}k" if ep >= 1000 else str(ep)
+        parts.append(f'<text x="{xp:.1f}" y="{l_mt+l_ph+18:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="{PALETTE["ink"]}">{lbl_ep}</text>')
+    parts.append(f'<text x="16" y="{l_mt+l_ph/2:.1f}" transform="rotate(-90 16 {l_mt+l_ph/2:.1f})" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="{PALETTE["ink"]}">Original-Partner Accuracy %</text>')
+    parts.append(f'<text x="{l_ml+l_pw/2:.1f}" y="{l_mt+l_ph+38:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">Training Checkpoint Episodes</text>')
+
+    for arm, col in (("A", PALETTE["terracotta"]), ("B", PALETTE["ochre"]), ("E", PALETTE["sage"])):
+        series = fm_summary["returnToOriginal"][arm]["meanRetention"]
+        pts = [f"{lx_px(i):.1f},{ly_px(st['mean']*100.0):.1f}" for i, st in enumerate(series)]
+        parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="2.5"/>')
+        for i, st in enumerate(series):
+            parts.append(f'<circle cx="{lx_px(i):.1f}" cy="{ly_px(st["mean"]*100.0):.1f}" r="3.4" fill="{col}" stroke="#FFFFFF" stroke-width="1.1"/>')
+
+    # Right panel: 5,000-Episode Trade-Off Scatter (New Partner X vs Original Partner Y)
+    r_ml, r_mt, r_pw, r_ph = 442, 86, 308, 260
+    parts.append(f'<rect x="{r_ml}" y="{r_mt}" width="{r_pw}" height="{r_ph}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>')
+    parts.append(f'<text x="{r_ml + r_pw/2:.1f}" y="{r_mt - 10}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="{PALETTE["ink"]}">5000-Episode Trade-Off Across 20 Seed Pairs</text>')
+
+    def rx_px(pct: float) -> float:
+        return r_ml + r_pw * (pct / 100.0)
+
+    def ry_px(pct: float) -> float:
+        return r_mt + r_ph * (1.0 - pct / 100.0)
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = ry_px(pct)
+        xp = rx_px(pct)
+        parts.append(f'<line x1="{r_ml}" y1="{yp:.1f}" x2="{r_ml+r_pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<line x1="{xp:.1f}" y1="{r_mt}" x2="{xp:.1f}" y2="{r_mt+r_ph}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{r_ml-7}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">{pct}%</text>')
+        parts.append(f'<text x="{xp:.1f}" y="{r_mt+r_ph+18:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="{PALETTE["muted"]}">{pct}%</text>')
+    parts.append(f'<text x="{r_ml+r_pw/2:.1f}" y="{r_mt+r_ph+38:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">New-Partner Accuracy at 5000 Ep %</text>')
+
+    i5k = cps.index(5000)
+    for arm, col in (("A", PALETTE["terracotta"]), ("B", PALETTE["ochre"]), ("E", PALETTE["sage"])):
+        for ps in fm_summary["pairScatter"]:
+            px = rx_px(ps["arms5000"][arm] * 100.0)
+            py = ry_px(ps["orig5000"][arm] * 100.0)
+            parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.0" fill="{col}" fill-opacity="0.38"/>')
+        mx = fm_summary["byArm"][arm][i5k]["mean"] * 100.0
+        my = fm_summary["returnToOriginal"][arm]["meanRetention"][i5k]["mean"] * 100.0
+        parts.append(f'<circle cx="{rx_px(mx):.1f}" cy="{ry_px(my):.1f}" r="6.5" fill="{col}" stroke="{PALETTE["ink"]}" stroke-width="1.6"/>')
+        lbl_dx = 10 if arm == "A" else (-54 if arm == "E" else -52)
+        lbl_dy = 4 if arm == "A" else (-11 if arm == "B" else 16)
+        parts.append(
+            f'<text x="{rx_px(mx)+lbl_dx:.1f}" y="{ry_px(my)+lbl_dy:.1f}" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="{PALETTE["ink"]}">'
+            f'{arm}: {mx:.1f}% / {my:.1f}%</text>'
+        )
+
+    parts.append(f'<text x="{W/2:.1f}" y="{H - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">5k Original-Partner Retention · A {fm_summary["returnToOriginal"]["A"]["meanRetention"][i5k]["mean"]*100:.1f}% · B {fm_summary["returnToOriginal"]["B"]["meanRetention"][i5k]["mean"]*100:.1f}% · E {fm_summary["returnToOriginal"]["E"]["meanRetention"][i5k]["mean"]*100:.1f}%</text>')
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def build_gradient_signal_noise_svg(g11: Dict[str, Any]) -> str:
+    title = "Exact Expected Reward Gradient Signal and Batch Sampling Noise RMS"
+    legend_items = [
+        ("Arm E Exact Signal", PALETTE["sage"], ""),
+        ("Arm C Exact Signal", PALETTE["teal"], ""),
+        ("Arm B Exact Signal", PALETTE["ochre"], ""),
+        ("Arm D Exact Signal", PALETTE["plum"], ""),
+        ("Arm A Exact Signal", PALETTE["terracotta"], ""),
+        ("Conditional Batch Noise RMS Dashed", PALETTE["slate"], "5 3"),
+    ]
+    assert_clean_label(title)
+    for lbl, _, _ in legend_items:
+        assert_clean_label(lbl)
+
+    eps = [int(e) for e in g11["probeEpisodes"]]
+    W, H = 780, 445
+    ml, mr, mt, mb = 74, 30, 102, 62
+    pw, ph = W - ml - mr, H - mt - mb
+
+    log_min, log_max = -3.8, -0.8  # ~1.6e-4 to 1.6e-1
+
+    def x_px(idx: int) -> float:
+        return ml + pw * (idx / max(1, len(eps) - 1))
+
+    def y_px(val: float) -> float:
+        lv = math.log10(max(val, 10 ** log_min))
+        frac = (lv - log_min) / (log_max - log_min)
+        frac = max(0.0, min(1.0, frac))
+        return mt + ph * (1.0 - frac)
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>',
+        f'<text x="{ml}" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    for idx, (lbl, col, dash) in enumerate(legend_items):
+        row = idx // 3
+        col_i = idx % 3
+        lx = ml + col_i * 228
+        ly = 50 + row * 20
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<line x1="{lx}" y1="{ly}" x2="{lx+18}" y2="{ly}" stroke="{col}" stroke-width="2.6"{dash_attr}/>')
+        parts.append(f'<text x="{lx+24}" y="{ly+4}" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+
+    for tick_v, tick_lbl in [(1e-3, "0.001"), (3e-3, "0.003"), (1e-2, "0.010"), (3e-2, "0.030"), (1e-1, "0.100")]:
+        yp = y_px(tick_v)
+        parts.append(f'<line x1="{ml}" y1="{yp:.1f}" x2="{ml+pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{ml-10}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{tick_lbl}</text>')
+
+    # Uniform exact noise RMS reference line 0.0875
+    y_unif = y_px(0.0875)
+    parts.append(f'<line x1="{ml}" y1="{y_unif:.1f}" x2="{ml+pw}" y2="{y_unif:.1f}" stroke="{PALETTE["axis"]}" stroke-dasharray="2 3"/>')
+    parts.append(f'<text x="{ml+pw-6}" y="{y_unif-5:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="10.2" fill="{PALETTE["muted"]}">Uniform Noise RMS 0.0875</text>')
+
+    parts.append(f'<text x="20" y="{mt + ph/2:.1f}" transform="rotate(-90 20 {mt + ph/2:.1f})" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="{PALETTE["ink"]}">L2 Gradient Norm Log Scale</text>')
+    parts.append(f'<text x="{ml + pw/2:.1f}" y="{H - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="{PALETTE["ink"]}">Pre-Update Probe Episodes · Solid Exact Signal · Dashed Batch Noise RMS · n = {g11["nPairs"]} Pairs</text>')
+
+    for idx, ep in enumerate(eps):
+        xp = x_px(idx)
+        parts.append(f'<line x1="{xp:.1f}" y1="{mt}" x2="{xp:.1f}" y2="{mt+ph}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        parts.append(f'<text x="{xp:.1f}" y="{mt+ph+20:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["ink"]}">{ep}</text>')
+
+    # Conditional batch noise RMS dashed lines for A, B, E
+    for arm, col in (("A", PALETTE["terracotta"]), ("B", PALETTE["ochre"]), ("E", PALETTE["sage"])):
+        arm_d = g11["byArmAndEpisode"].get(arm, {})
+        pts = [f"{x_px(i):.1f},{y_px(arm_d[str(ep)]['condNoiseRms']):.1f}" for i, ep in enumerate(eps)]
+        parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="1.6" stroke-dasharray="5 3" stroke-opacity="0.72"/>')
+
+    # Solid exact expected reward gradient norm lines for A, B, C, D, E
+    for arm, col, sw in [
+        ("C", PALETTE["teal"], 2.3),
+        ("D", PALETTE["plum"], 2.3),
+        ("B", PALETTE["ochre"], 2.5),
+        ("A", PALETTE["terracotta"], 2.5),
+        ("E", PALETTE["sage"], 2.8),
+    ]:
+        arm_d = g11["byArmAndEpisode"].get(arm, {})
+        if not arm_d:
+            continue
+        pts = [f"{x_px(i):.1f},{y_px(arm_d[str(ep)]['exactRewardGradNorm']):.1f}" for i, ep in enumerate(eps)]
+        parts.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="{sw}"/>')
+        for i, ep in enumerate(eps):
+            v = arm_d[str(ep)]["exactRewardGradNorm"]
+            parts.append(f'<circle cx="{x_px(i):.1f}" cy="{y_px(v):.1f}" r="3.4" fill="{col}" stroke="#FFFFFF" stroke-width="1.1"/>')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
+def _pearson_r(xs: Sequence[float], ys: Sequence[float]) -> float:
+    n = len(xs)
+    if n < 2:
+        return 0.0
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    num = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+    dx = sum((a - mx) ** 2 for a in xs)
+    dy = sum((b - my) ** 2 for b in ys)
+    return num / math.sqrt(dx * dy) if dx > 0 and dy > 0 else 0.0
+
+
+def process_forgetting_mechanisms(
+    run_data: Dict[str, Any],
+    source_run: str,
+    *,
+    make_csv: bool = True,
+) -> Tuple[Dict[str, Any], Optional[str]]:
+    """
+    Single statistical source for Q34 7-arm forgetting mechanism study (and optional extensions):
+    Recomputes ALL arm trajectories, paired contrasts, practical threshold verdict (+/- 2 pp),
+    return-to-original-partner retention/loss, C(3k) control comparison, observational early reuse
+    correlation, 15k non-convergence tails, and per-pair scatter/CSV strictly from raw AB & BA arrays.
+    """
+    man_path = resolve_path(source_run) / "run_manifest.json"
+    man_spec = json.loads(man_path.read_text(encoding="utf-8"))["effectiveSpec"]
+    trainer_spec = man_spec.get("trainer") or {}
+    items = sorted(run_data["records"].items(), key=lambda kv: kv[1]["pairIndex"])
+    records = [r for _, r in items]
+    arms = list(records[0]["arms"])
+    cps = list(records[0]["checkpoints"])
+    has_extra_c = "C" in arms and bool(records[0]["directions"]["AB"]["arms"]["C"].get("extraCheckpoints"))
+    expected_extra_c = [3000] if has_extra_c else []
+    recomp_list = [
+        rv.validate_mechanisms_record_and_recompute(
+            k,
+            r,
+            expected_cps=cps,
+            expected_dirs=["AB", "BA"],
+            expected_arms=arms,
+            expected_extra_c_cps=expected_extra_c,
+            trainer_spec=trainer_spec,
+        )
+        for k, r in items
+    ]
+
+    by_arm = {
+        a: [summarize([rc["pairArm"][a][ci] for rc in recomp_list]) for ci in range(len(cps))]
+        for a in arms
+    }
+
+    contrast_pairs = [
+        ("E_minus_B", "E", "B"),
+        ("E_minus_A", "E", "A"),
+        ("E_minus_C", "E", "C"),
+        ("E_minus_F", "E", "F"),
+        ("B_minus_A", "B", "A"),
+        ("B_minus_C", "B", "C"),
+        ("B_minus_D", "B", "D"),
+        ("D_minus_C", "D", "C"),
+        ("F_minus_C", "F", "C"),
+        ("D_minus_G", "D", "G"),
+        ("G2_minus_G", "G2", "G"),
+    ]
+    contrasts: Dict[str, List[Dict[str, Any]]] = {}
+    for cname, hi, lo in contrast_pairs:
+        if hi in arms and lo in arms:
+            series = []
+            for ci in range(len(cps)):
+                vals = [
+                    0.5 * (
+                        (rc["rawAcc"][hi]["AB"][ci] - rc["rawAcc"][lo]["AB"][ci])
+                        + (rc["rawAcc"][hi]["BA"][ci] - rc["rawAcc"][lo]["BA"][ci])
+                    )
+                    for rc in recomp_list
+                ]
+                st = summarize(vals)
+                st["posCount"] = sum(1 for v in vals if v > 1e-12)
+                st["negCount"] = sum(1 for v in vals if v < -1e-12)
+                st["eqCount"] = len(vals) - st["posCount"] - st["negCount"]
+                series.append(st)
+            contrasts[cname] = series
+
+    if all(a in arms for a in ("A", "B", "C", "D")):
+        series = []
+        for ci in range(len(cps)):
+            vals = [rc["diffs"]["interaction_BD_AC"][ci] for rc in recomp_list]
+            st = summarize(vals)
+            st["posCount"] = sum(1 for v in vals if v > 1e-12)
+            st["negCount"] = sum(1 for v in vals if v < -1e-12)
+            st["eqCount"] = len(vals) - st["posCount"] - st["negCount"]
+            series.append(st)
+        contrasts["interaction_BD_AC"] = series
+
+    if all(a in arms for a in ("A", "C", "E", "F")):
+        series = []
+        for ci in range(len(cps)):
+            vals = [rc["diffs"]["interaction_EF_AC"][ci] for rc in recomp_list]
+            st = summarize(vals)
+            st["posCount"] = sum(1 for v in vals if v > 1e-12)
+            st["negCount"] = sum(1 for v in vals if v < -1e-12)
+            st["eqCount"] = len(vals) - st["posCount"] - st["negCount"]
+            series.append(st)
+        contrasts["interaction_EF_AC"] = series
+
+    i5k = cps.index(5000) if 5000 in cps else -1
+    i15k = cps.index(15000) if 15000 in cps else -1
+    i1k = cps.index(1000) if 1000 in cps else -1
+
+    primary_eb5 = contrasts["E_minus_B"][i5k] if ("E_minus_B" in contrasts and i5k >= 0) else None
+    verdict = None
+    if primary_eb5 is not None:
+        if primary_eb5["ci95Low"] > 0.02:
+            verdict = "CLEAR_IMPROVEMENT"
+        elif primary_eb5["ci95High"] < -0.02:
+            verdict = "CLEAR_REGRESSION"
+        else:
+            verdict = "UNCERTAIN"
+
+    # Return-to-original-partner retention & paired retention contrasts for swapped arms present
+    sw_present = [a for a in ("A", "B", "E") if a in arms]
+    ret_summary: Dict[str, Any] = {}
+    for a in sw_present:
+        ret_summary[a] = {}
+        for fld in ("meanRetention", "senderBack", "receiverBack", "lossFromStart"):
+            ret_summary[a][fld] = [
+                summarize([0.5 * (rc["rawRet"][a]["AB"][ci][fld] + rc["rawRet"][a]["BA"][ci][fld]) for rc in recomp_list])
+                for ci in range(len(cps))
+            ]
+    ret_contrasts: Dict[str, Any] = {}
+    for cname, hi, lo in (("E_minus_B", "E", "B"), ("E_minus_A", "E", "A"), ("B_minus_A", "B", "A")):
+        if hi in sw_present and lo in sw_present:
+            c_ser = []
+            for ci in range(len(cps)):
+                vals = [
+                    0.5 * (
+                        (rc["rawRet"][hi]["AB"][ci]["meanRetention"] - rc["rawRet"][lo]["AB"][ci]["meanRetention"])
+                        + (rc["rawRet"][hi]["BA"][ci]["meanRetention"] - rc["rawRet"][lo]["BA"][ci]["meanRetention"])
+                    )
+                    for rc in recomp_list
+                ]
+                st = summarize(vals)
+                st["posCount"] = sum(1 for v in vals if v > 1e-12)
+                st["negCount"] = sum(1 for v in vals if v < -1e-12)
+                c_ser.append(st)
+            ret_contrasts[cname] = c_ser
+
+    # Post-shrink pre-learning snapshots (E and F)
+    ps_summary: Dict[str, Any] = {}
+    for a in ("E", "F"):
+        if a in arms:
+            entry: Dict[str, Any] = {}
+            for fld in ("analytical", "logitL2Norm", "senderEntropyNats", "oneShotShrinkDeltaNorm"):
+                vals = [
+                    0.5 * (
+                        float(r["directions"]["AB"]["arms"][a]["postShrinkBeforeLearning"][fld])
+                        + float(r["directions"]["BA"]["arms"][a]["postShrinkBeforeLearning"][fld])
+                    )
+                    for r in records
+                ]
+                entry[fld] = summarize(vals)
+            if a == "E":
+                vals_rto = [
+                    0.5 * (
+                        float(r["directions"]["AB"]["arms"][a]["postShrinkBeforeLearning"]["returnToOriginal"]["meanRetention"])
+                        + float(r["directions"]["BA"]["arms"][a]["postShrinkBeforeLearning"]["returnToOriginal"]["meanRetention"])
+                    )
+                    for r in records
+                ]
+                entry["returnToOriginalMean"] = summarize(vals_rto)
+            ps_summary[a] = entry
+
+    # C_extra(3000) and G(5k)-C(3k), D(5k)-C(3k)
+    c_extra_3k = None
+    g5_c3 = None
+    d5_c3 = None
+    if has_extra_c:
+        c3_vals = [rc["cExtra"][3000] for rc in recomp_list]
+        c_extra_3k = summarize(c3_vals)
+        if "G" in arms and i5k >= 0:
+            v_gc = [rc["pairArm"]["G"][i5k] - rc["cExtra"][3000] for rc in recomp_list]
+            g5_c3 = summarize(v_gc)
+            g5_c3["posCount"] = sum(1 for v in v_gc if v > 1e-12)
+            g5_c3["negCount"] = sum(1 for v in v_gc if v < -1e-12)
+        if "D" in arms and i5k >= 0:
+            v_dc = [rc["pairArm"]["D"][i5k] - rc["cExtra"][3000] for rc in recomp_list]
+            d5_c3 = summarize(v_dc)
+            d5_c3["posCount"] = sum(1 for v in v_dc if v > 1e-12)
+            d5_c3["negCount"] = sum(1 for v in v_dc if v < -1e-12)
+
+    # Observational correlation between initial cross-team compatibility and 1k reuse advantage
+    reuse_corr = None
+    if "B" in arms and "D" in arms and i1k >= 0 and records[0].get("pretrainCross"):
+        ic_pair = [0.5 * (float(r["pretrainCross"]["AB"]) + float(r["pretrainCross"]["BA"])) for r in records]
+        bd_pair = [rc["diffs"]["B_minus_D"][i1k] for rc in recomp_list]
+        ic_dir = [float(r["pretrainCross"][d]) for r in records for d in ("AB", "BA")]
+        bd_dir = [rc["rawAcc"]["B"][d][i1k] - rc["rawAcc"]["D"][d][i1k] for rc in recomp_list for d in ("AB", "BA")]
+        reuse_corr = {
+            "pairLevelN": len(ic_pair),
+            "pairLevelR_BD_1k": round(_pearson_r(ic_pair, bd_pair), 6),
+            "dirLevelN": len(ic_dir),
+            "dirLevelR_BD_1k": round(_pearson_r(ic_dir, bd_dir), 6),
+            "observationalNote": "Observational correlation only; initial cross-team compatibility arises naturally from random seeds and was not experimentally manipulated.",
+        }
+        if "E" in arms and "F" in arms:
+            ef_pair = [rc["pairArm"]["E"][i1k] - rc["pairArm"]["F"][i1k] for rc in recomp_list]
+            ef_dir = [rc["rawAcc"]["E"][d][i1k] - rc["rawAcc"]["F"][d][i1k] for rc in recomp_list for d in ("AB", "BA")]
+            reuse_corr["pairLevelR_EF_1k"] = round(_pearson_r(ic_pair, ef_pair), 6)
+            reuse_corr["dirLevelR_EF_1k"] = round(_pearson_r(ic_dir, ef_dir), 6)
+
+    # 15k non-convergence / tail audit (analytical < exact_bound - 0.02 or greedy < exact_bound)
+    K_val = int(records[0]["K"])
+    noise_p = float(trainer_spec.get("noiseP", 0.0))
+    theo_bound = (min(K_val, 8) / 8.0) * (1.0 - noise_p) + ((1.0 - min(K_val, 8) / 8.0) if False else (noise_p / max(1, K_val - 1)) * (min(K_val, 8) / 8.0 if False else 0.0))
+    # Exact symmetric-noise single-symbol bound for K<=8: ((1 - p) + p/(K-1)*0) * (K/8) = (K/8)*(1-p) + (1/8)*p*(K-1)/(K-1)? No:
+    # For optimal bijection/partition, exact analytical ceiling with noise p is (min(K,8)/8)*(1 - p * K / (K - 1)) + 1/8 * (p * K / (K - 1)) = (1-p)*min(K,8)/8 + p*(min(K,8) - 1)/(8*(K-1))? Actually:
+    # Exact ceiling for deterministic bijection at K=8: (1 - p)*1.0 + p*(0) = 1 - p! For K=4 optimal 2-to-1: (1-p)*0.5 + p*(1/3)*0.5 = 0.5*(1 - 2p/3).
+    exact_bound = (min(K_val, 8) / 8.0) * (1.0 - noise_p)
+    tail_thresh = exact_bound - 0.02
+    non_conv: Dict[str, Any] = {}
+    if i15k >= 0:
+        for a in arms:
+            cases = []
+            greedy_low = 0
+            for r in records:
+                for d in ("AB", "BA"):
+                    pt = r["directions"][d]["arms"][a]["checkpoints"][i15k]
+                    if pt["greedy"] < exact_bound - 1e-6:
+                        greedy_low += 1
+                    if pt["analytical"] < tail_thresh:
+                        cases.append({
+                            "pairIndex": r["pairIndex"],
+                            "direction": d,
+                            "analytical": round(float(pt["analytical"]), 6),
+                            "greedy": round(float(pt["greedy"]), 6),
+                            "activeSymbols": int(pt["activeSymbols"]),
+                        })
+            non_conv[a] = {
+                "thresholdAnalytical": round(tail_thresh, 4),
+                "belowThresholdCount": len(cases),
+                "greedyBelowBoundCount": greedy_low,
+                "totalDirections": len(records) * 2,
+                "cases": cases if len(cases) <= 10 else cases[:10],
+            }
+
+    # Per-pair scatter & CSV
+    pair_scatter = []
+    csv_rows = []
+    for r, rc in zip(records, recomp_list):
+        pre = r.get("pretrainCross")
+        pre_own = 0.5 * (float(pre["AA"]) + float(pre["BB"])) if pre else None
+        pre_cross = 0.5 * (float(pre["AB"]) + float(pre["BA"])) if pre else None
+        row: Dict[str, Any] = {
+            "pairIndex": r["pairIndex"],
+            "seedA": r["seedA"],
+            "seedB": r["seedB"],
+            "preOwnMean": round(pre_own, 6) if pre_own is not None else "",
+            "preCrossMean": round(pre_cross, 6) if pre_cross is not None else "",
+        }
+        sc_entry: Dict[str, Any] = {
+            "pairIndex": r["pairIndex"],
+            "seedA": r["seedA"],
+            "seedB": r["seedB"],
+            "preCrossMean": round(pre_cross, 6) if pre_cross is not None else None,
+            "arms5000": {},
+            "arms15000": {},
+            "orig5000": {},
+            "orig15000": {},
+        }
+        for a in arms:
+            if i5k >= 0:
+                row[f"{a}_5000"] = round(rc["pairArm"][a][i5k], 6)
+                sc_entry["arms5000"][a] = round(rc["pairArm"][a][i5k], 6)
+            if i15k >= 0:
+                row[f"{a}_15000"] = round(rc["pairArm"][a][i15k], 6)
+                sc_entry["arms15000"][a] = round(rc["pairArm"][a][i15k], 6)
+        if "E_minus_B" in contrasts and i5k >= 0:
+            eb5_v = rc["diffs"]["E_minus_B"][i5k]
+            row["E_minus_B_5000"] = round(eb5_v, 6)
+            sc_entry["E_minus_B_5000"] = round(eb5_v, 6)
+        if "B_minus_D" in contrasts and i1k >= 0:
+            bd1_v = rc["diffs"]["B_minus_D"][i1k]
+            row["B_minus_D_1000"] = round(bd1_v, 6)
+            sc_entry["B_minus_D_1000"] = round(bd1_v, 6)
+        for a in sw_present:
+            if i5k >= 0:
+                r5 = 0.5 * (rc["rawRet"][a]["AB"][i5k]["meanRetention"] + rc["rawRet"][a]["BA"][i5k]["meanRetention"])
+                row[f"{a}_origRet_5000"] = round(r5, 6)
+                sc_entry["orig5000"][a] = round(r5, 6)
+            if i15k >= 0:
+                r15 = 0.5 * (rc["rawRet"][a]["AB"][i15k]["meanRetention"] + rc["rawRet"][a]["BA"][i15k]["meanRetention"])
+                row[f"{a}_origRet_15000"] = round(r15, 6)
+                sc_entry["orig15000"][a] = round(r15, 6)
+        csv_rows.append(row)
+        pair_scatter.append(sc_entry)
+
+    csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows) if make_csv else None
+
+    out: Dict[str, Any] = {
+        "sourceRun": source_run,
+        "unit": "independent seed pair (AB and BA averaged within pair; never 40)",
+        "sourceRule": "Recomputed strictly from raw directions.AB and directions.BA per-arm arrays",
+        "consistencyTolerance": rv.CONSISTENCY_TOL,
+        "K": K_val,
+        "noiseP": noise_p,
+        "exactUpperBound": round(exact_bound, 6),
+        "nPairs": len(records),
+        "algoVersion": records[0].get("algoVersion"),
+        "decayFactor": records[0].get("decayFactor"),
+        "decayUntilEpisodes": records[0].get("decayUntilEpisodes"),
+        "delayEpisodes": records[0].get("delayEpisodes"),
+        "oneShotMultiplier": records[0].get("oneShotMultiplier"),
+        "arms": arms,
+        "checkpoints": cps,
+        "byArm": by_arm,
+        "contrasts": contrasts,
+        "primaryDiffEB5000": primary_eb5,
+        "primaryPracticalThreshold": 0.02,
+        "primaryPracticalVerdict": verdict,
+        "returnToOriginal": ret_summary,
+        "returnToOriginalContrasts": ret_contrasts,
+        "postShrinkBeforeLearning": ps_summary,
+        "cExtra3000": c_extra_3k,
+        "G5k_minus_C3k": g5_c3,
+        "D5k_minus_C3k": d5_c3,
+        "earlyReuseCorrelation": reuse_corr,
+        "nonConvergence15k": non_conv,
+        "pairScatter": pair_scatter,
+    }
+    return out, csv_text
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate validated SignalLab reports, CSVs, SVG charts, and static browser data")
     parser.add_argument("--ablation-lr", type=str, default="runs/002")
@@ -1318,43 +1947,111 @@ def main() -> int:
     parser.add_argument("--noise", type=str, default="runs/006")
     parser.add_argument("--forgetting", type=str, default="runs/009")
     parser.add_argument("--forgetting-factorial", type=str, default="runs/010")
-    parser.add_argument("--slim", action="store_true", help="Explicitly omit forgetting/factorial outputs (requires non-default --out-dir and --data-dir)")
+    parser.add_argument("--forgetting-mechanisms", type=str, default="runs/011")
+    parser.add_argument("--grad-010", type=str, default="reports/run010_gradient_and_tails.json")
+    parser.add_argument("--grad-011", type=str, default="reports/run011_gradient_diagnostics.json")
+    parser.add_argument("--ext-g2", type=str, default="runs/012")
+    parser.add_argument("--ext-repl", type=str, default="runs/013")
+    parser.add_argument("--ext-k4", type=str, default="runs/014")
+    parser.add_argument("--ext-noise", type=str, default="runs/015")
+    parser.add_argument("--grad-015", type=str, default="reports/run015_gradient_diagnostics.json")
+    parser.add_argument("--slim", action="store_true", help="Explicitly omit forgetting/factorial/mechanisms outputs (requires non-default --out-dir and --data-dir)")
     parser.add_argument("--out-dir", type=str, default="reports")
     parser.add_argument("--data-dir", type=str, default="data")
     args = parser.parse_args()
 
-    reports_dir = resolve_path(args.out_dir)
-    charts_dir = reports_dir / "charts"
-    data_dir = resolve_path(args.data_dir)
+    def require_nonempty_flag(flag_name: str, val: Optional[str]) -> str:
+        if val is None or not isinstance(val, str) or val.strip() == "":
+            raise ValueError(
+                f"CLI flag {flag_name} cannot be empty or whitespace (got {val!r}). "
+                f"Use --slim with separate --out-dir/--data-dir to omit optional study inputs."
+            )
+        return val.strip()
 
     # STAGE 1: Strict validation & in-memory generation (ZERO disk writes until 100% validated!)
     try:
+        out_dir_str = require_nonempty_flag("--out-dir", args.out_dir)
+        data_dir_str = require_nonempty_flag("--data-dir", args.data_dir)
+        reports_dir = resolve_path(out_dir_str)
+        charts_dir = reports_dir / "charts"
+        data_dir = resolve_path(data_dir_str)
+
+        abl_lr_arg = require_nonempty_flag("--ablation-lr", args.ablation_lr)
+        abl_ac_arg = require_nonempty_flag("--ablation-ac", args.ablation_ac)
+        abl_ac_ex_arg = require_nonempty_flag("--ablation-ac-extra", args.ablation_ac_extra)
+        main_arg = require_nonempty_flag("--main", args.main)
+        pop_arg = require_nonempty_flag("--pop", args.pop)
+        noise_arg = require_nonempty_flag("--noise", args.noise)
+
         if args.slim:
             if reports_dir.resolve() == (ROOT / "reports").resolve() or data_dir.resolve() == (ROOT / "data").resolve():
                 raise ValueError("--slim report mode cannot overwrite default 'reports/' or 'data/'; specify separate --out-dir and --data-dir.")
+        else:
+            fg_arg = require_nonempty_flag("--forgetting", args.forgetting)
+            ff_arg = require_nonempty_flag("--forgetting-factorial", args.forgetting_factorial)
+            fm_arg = require_nonempty_flag("--forgetting-mechanisms", args.forgetting_mechanisms)
+            g10_arg = require_nonempty_flag("--grad-010", args.grad_010)
+            g11_arg = require_nonempty_flag("--grad-011", args.grad_011)
+
+        # Validate extension flags unless --slim (always reject empty/whitespace!)
+        opt_exts: Dict[str, str] = {}
+        opt_g15_arg: Optional[str] = None
+        if not args.slim:
+            for opt_key, flag_name, raw_val in [
+                ("g2Anneal", "--ext-g2", args.ext_g2),
+                ("replication", "--ext-repl", args.ext_repl),
+                ("k4Boundary", "--ext-k4", args.ext_k4),
+                ("noiseP02", "--ext-noise", args.ext_noise),
+            ]:
+                if raw_val is not None:
+                    opt_exts[opt_key] = require_nonempty_flag(flag_name, raw_val)
+            opt_g15_arg = require_nonempty_flag("--grad-015", args.grad_015) if args.grad_015 is not None else None
 
         # Pre-check ablation directories do not alias the same path
-        if resolve_path(args.ablation_ac).resolve() == resolve_path(args.ablation_ac_extra).resolve():
+        if resolve_path(abl_ac_arg).resolve() == resolve_path(abl_ac_ex_arg).resolve():
             raise ValueError(
-                f"--ablation-ac and --ablation-ac-extra point to the same directory ('{args.ablation_ac}'). Refusing duplicate merge."
+                f"--ablation-ac and --ablation-ac-extra point to the same directory ('{abl_ac_arg}'). Refusing duplicate merge."
             )
 
-        lr_run, lr_prov = load_and_validate_run(args.ablation_lr, "ablation", allow_multiple_methods=True)
-        ac_run, ac_prov = load_and_validate_run(args.ablation_ac, "ablation", allow_multiple_methods=True)
-        ac_extra, ac_extra_prov = load_and_validate_run(args.ablation_ac_extra, "ablation", allow_multiple_methods=True)
-        main_run, main_prov = load_and_validate_run(args.main, "pair_swap", allow_multiple_methods=False)
-        pop_run, pop_prov = load_and_validate_run(args.pop, "population", allow_multiple_methods=False)
-        noise_run, noise_prov = load_and_validate_run(args.noise, "noise", allow_multiple_methods=False)
+        lr_run, lr_prov = load_and_validate_run(abl_lr_arg, "ablation", allow_multiple_methods=True)
+        ac_run, ac_prov = load_and_validate_run(abl_ac_arg, "ablation", allow_multiple_methods=True)
+        ac_extra, ac_extra_prov = load_and_validate_run(abl_ac_ex_arg, "ablation", allow_multiple_methods=True)
+        main_run, main_prov = load_and_validate_run(main_arg, "pair_swap", allow_multiple_methods=False)
+        pop_run, pop_prov = load_and_validate_run(pop_arg, "population", allow_multiple_methods=False)
+        noise_run, noise_prov = load_and_validate_run(noise_arg, "noise", allow_multiple_methods=False)
 
         fg_run = None
         fg_prov = None
-        if not args.slim and args.forgetting:
-            fg_run, fg_prov = load_and_validate_run(args.forgetting, "forgetting", allow_multiple_methods=False)
-
         ff_run = None
         ff_prov = None
-        if not args.slim and args.forgetting_factorial:
-            ff_run, ff_prov = load_and_validate_run(args.forgetting_factorial, "forgetting_factorial", allow_multiple_methods=False)
+        fm_run = None
+        fm_prov = None
+        g10_doc = None
+        g11_doc = None
+        if not args.slim:
+            fg_run, fg_prov = load_and_validate_run(fg_arg, "forgetting", allow_multiple_methods=False)
+            ff_run, ff_prov = load_and_validate_run(ff_arg, "forgetting_factorial", allow_multiple_methods=False)
+            fm_run, fm_prov = load_and_validate_run(fm_arg, "forgetting_mechanisms", allow_multiple_methods=False)
+            p_g10 = resolve_path(g10_arg)
+            p_g11 = resolve_path(g11_arg)
+            if not p_g10.exists():
+                raise ValueError(f"Missing Q35 010 gradient/tail diagnostic file: '{g10_arg}'. Run scripts/gradient_diagnostics.py first.")
+            if not p_g11.exists():
+                raise ValueError(f"Missing Q35 011 gradient diagnostic file: '{g11_arg}'. Run scripts/gradient_diagnostics.py first.")
+            g10_doc = json.loads(p_g10.read_text(encoding="utf-8"))
+            g11_doc = json.loads(p_g11.read_text(encoding="utf-8"))
+
+        loaded_exts: Dict[str, Tuple[str, Dict[str, Any], Dict[str, Any]]] = {}
+        for opt_key, ext_arg in opt_exts.items():
+            ext_run, ext_prov = load_and_validate_run(ext_arg, "forgetting_mechanisms", allow_multiple_methods=False)
+            loaded_exts[opt_key] = (ext_arg, ext_run, ext_prov)
+
+        g15_doc = None
+        if opt_g15_arg is not None:
+            p_g15 = resolve_path(opt_g15_arg)
+            if not p_g15.exists():
+                raise ValueError(f"Missing noisy gradient diagnostic file: '{opt_g15_arg}'")
+            g15_doc = json.loads(p_g15.read_text(encoding="utf-8"))
 
         # Merge ablation_ac + ablation_ac_extra: detect duplicate keys & duplicate (K, method, pairIndex/seedPair) BEFORE merging!
         overlap_keys = sorted(set(ac_run["records"].keys()) & set(ac_extra["records"].keys()))
@@ -1446,6 +2143,40 @@ def main() -> int:
             summary["forgettingFactorial"] = ff_sum
             staged_writes.append((reports_dir / "forgetting_factorial_pairs.csv", ff_csv))
             staged_writes.append((charts_dir / "forgetting_factorial.svg", build_forgetting_factorial_svg(ff_sum)))
+
+        if fm_run is not None:
+            summary["provenance"]["forgettingMechanisms"] = fm_prov
+            fm_sum, fm_csv = process_forgetting_mechanisms(fm_run, fm_arg, make_csv=True)
+            summary["forgettingMechanisms"] = fm_sum
+            assert fm_csv is not None
+            staged_writes.append((reports_dir / "forgetting_mechanisms_pairs.csv", fm_csv))
+            staged_writes.append((charts_dir / "forgetting_mechanisms.svg", build_forgetting_mechanisms_svg(fm_sum)))
+            staged_writes.append((charts_dir / "partner_retention.svg", build_partner_retention_svg(fm_sum)))
+
+        if g10_doc is not None and g11_doc is not None:
+            g_block: Dict[str, Any] = {
+                "run010": {
+                    "sourceRun": g10_doc["sourceRun"],
+                    "initialScratch40Dirs": g10_doc["initialScratch40Dirs"],
+                    "nonStandardTails7of8": [
+                        tc for tc in g10_doc.get("tailCases7of8", [])
+                        if tc.get("condition") != "swapped_standard"
+                    ],
+                },
+                "run011": g11_doc,
+            }
+            if g15_doc is not None:
+                g_block["run015"] = g15_doc
+            summary["gradientDiagnostics"] = g_block
+            staged_writes.append((charts_dir / "gradient_signal_noise.svg", build_gradient_signal_noise_svg(g11_doc)))
+
+        if loaded_exts:
+            ext_out: Dict[str, Any] = {}
+            for opt_key, (ext_arg, ext_run, ext_prov) in loaded_exts.items():
+                summary["provenance"][f"ext_{opt_key}"] = ext_prov
+                ext_sum, _ = process_forgetting_mechanisms(ext_run, ext_arg, make_csv=False)
+                ext_out[opt_key] = ext_sum
+            summary["forgettingExtensions"] = ext_out
 
         staged_writes.append((reports_dir / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2)))
         exp_js = (

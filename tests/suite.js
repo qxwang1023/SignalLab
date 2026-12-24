@@ -388,6 +388,35 @@
         const zeroRaw = SL.exportExperimentJSON({ seedA: 0, seedB: 0, config: cfg, activePairing: 'AA', teamA: zeroA, teamB: zeroB, checkpoints: [] });
         const zeroRestored = SL.importExperimentJSON(zeroRaw);
         assert(zeroRestored.seedA === 0 && zeroRestored.seedB === 0, 'Legal seed 0 round-trip');
+
+        // Q30 R7: Omitted teamA.seed normalizes to seedA and closes export -> re-import round-trip!
+        const omitSeed = JSON.parse(raw);
+        delete omitSeed.teamA.seed;
+        const rOmit = SL.importExperimentJSON(JSON.stringify(omitSeed));
+        assert(rOmit.seedA === 11 && rOmit.teamA.seed === 11, 'Omitted teamA.seed normalized to top-level seedA');
+        const reExp = SL.exportExperimentJSON(rOmit);
+        const rOmit2 = SL.importExperimentJSON(reExp);
+        assert(rOmit2.seedA === 11 && rOmit2.teamA.seed === 11, 'Normalized export re-imports cleanly');
+
+        // Q30 R7: Reject mixed progress (A=125, B=25), swapped A/B IDs, null seed, and null checkpoint
+        const mixedProg = JSON.parse(raw);
+        mixedProg.teamB.episodes = 25;
+        mixedProg.teamB.batches = 1;
+        mixedProg.checkpoints = [];
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(mixedProg)); }, 'Mixed teamA/teamB episodes');
+
+        const swappedIds = JSON.parse(raw);
+        swappedIds.teamA.teamId = 'B';
+        swappedIds.teamB.teamId = 'A';
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(swappedIds)); }, 'Swapped teamA/teamB IDs');
+
+        const nullSeed = JSON.parse(raw);
+        nullSeed.teamA.seed = null;
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(nullSeed)); }, 'Null teamA.seed');
+
+        const nullCp = JSON.parse(raw);
+        nullCp.checkpoints = [null];
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(nullCp)); }, 'Null checkpoint entry');
       }
     },
     {
