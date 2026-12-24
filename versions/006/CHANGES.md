@@ -1,9 +1,9 @@
 # Version 006
 
-- Created: `2026-12-24T17:40:15+08:00`
+- Created: `2026-12-24T17:57:18+08:00`
 - Summary: v0.6.0: Q37-Q39 N1-N5 & R1/R4/R6/R7/R8 closures, Q40 confidence-vs-rewriting separation, Q41-Q43 13-arm retention screening (runs/016) & independent confirmation of locked UL_S (runs/017, single-side disclosure), Q44 real return-retraining & switch-back (runs/018), and exploratory extensions X1-X5 (runs/019-023 + X4 adversarial audit)
 - Files bundled: 134
-- Bundle SHA-256: `4a83a41719f3ab07839161e74e1a5d4629c3332be66a319c31a2d36218fc6fc5`
+- Bundle SHA-256: `ad206bffd574f71946e6a741589fd3139ec05c1988411287271aa85a2d9c7233`
 - Referenced runs:
   - `runs/001/config_used.json` (880 bytes, sha256 `84e7f6aa1ada012f...`, lfSha256 `1cb37887a026f7a0...`)
   - `runs/001/results.json` (142281 bytes, sha256 `d22ebf356c38f70d...`, lfSha256 `2147ff530b451761...`)

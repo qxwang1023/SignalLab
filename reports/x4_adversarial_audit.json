@@ -1,7 +1,7 @@
 {
   "schemaVersion": "signallab.x4.adversarial_audit.v1",
-  "generatedAt": "2026-12-24T17:39:45+08:00",
-  "elapsedSeconds": 155.633,
+  "generatedAt": "2026-12-24T17:49:41+08:00",
+  "elapsedSeconds": 161.499,
   "allPassed": true,
   "pillar1_faultInjections": [
     {
@@ -49,31 +49,31 @@
         "step": "rebuild_diagnostics",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 126.7
+        "elapsedSec": 129.18
       },
       {
         "step": "analyze_q42_screening",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 1.1
+        "elapsedSec": 1.18
       },
       {
         "step": "verify_q43_confirmation_independent",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 0.49
+        "elapsedSec": 0.54
       },
       {
         "step": "report_py",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 5.17
+        "elapsedSec": 5.47
       },
       {
         "step": "verify_q34_q35_independent",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 1.72
+        "elapsedSec": 2.27
       }
     ],
     "parityChecks": [

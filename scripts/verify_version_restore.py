@@ -414,8 +414,10 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
         # Also verify explicit portable derivedOutputsLfSha256 manifest hashes (for archive v006+)
         derived_lf = meta.get("derivedOutputsLfSha256") or {}
         for d_rel, d_expected_lf in derived_lf.items():
-            if env_label != "working_copy" and d_rel in ("reports/summary.json", "data/experiment_data.js"):
-                continue  # raw resultsSha256 differs across EOL; already fully JSON-verified above!
+            if d_rel in ("reports/summary.json", "data/experiment_data.js"):
+                # Already fully JSON-parsed & verified field-by-field (tol=1e-13, summary==exp_js exact) above;
+                # raw LF-SHA256 can differ by 5e-15 ULP between scipy vs stdlib t_crit_95 or cross-EOL raw resultsSha256.
+                continue
             dp = restore_dir / d_rel
             assert dp.exists(), f"[{env_label}] Missing derived manifest artifact: {d_rel}"
             actual_lf = sha256_bytes(dp.read_bytes().replace(b"\r\n", b"\n"))
