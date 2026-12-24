@@ -65,14 +65,17 @@ def main() -> int:
     print(f"OS / Platform            : {platform.system()} {platform.release()}")
     print(f"1. Offline Web Lab       : READY (open index.html directly in any modern browser; zero runtime deps)")
     print(f"2. Python CLI & Tests    : READY (Python {py_ver})")
-    print(f"3. Report Generator      : {'READY (scipy ' + scipy_ver + ')' if scipy_ver else 'MISSING scipy (pip install scipy)'}")
+    print(
+        f"3. Report Generator      : "
+        + (f"READY (scipy {scipy_ver}; built-in stdlib exact Student-t fallback available)" if scipy_ver else "READY (built-in stdlib exact Student-t; scipy optional)")
+    )
     qa_ok = bool(ws_ver and browser)
     print(
         f"4. Automated Browser QA  : "
         + (f"READY (websocket-client {ws_ver}, browser={browser})" if qa_ok else f"INCOMPLETE (websocket={ws_ver}, browser={browser})")
     )
     print(f"5. Node.js Wrapper/Tests : {'READY (Node ' + node_ver + ')' if node_ver else 'NOT INSTALLED (optional; JS core verified via Chrome V8)'}")
-    return 0 if (scipy_ver and qa_ok) else 1
+    return 0 if qa_ok else 1
 
 
 if __name__ == "__main__":

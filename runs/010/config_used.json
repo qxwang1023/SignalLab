@@ -1,0 +1,82 @@
+{
+  "methodName": "paired_forgetting_factorial_k8",
+  "description": "Independent 2x2 factorial paired forgetting study (Q27): K=8, 20 fresh non-overlapping seed pairs (13001..13191 / 14001..14191), bidirectional AB and BA. Within each (pair, direction), 4 conditions (swapped_standard, swapped_decay, scratch_standard, scratch_decay) share the exact same pre-scheduled training RNG stream (method name excluded from seed derivation); matched initializations start from bit-identical clones; scratch initialization uses an independent substream. Records policy entropy and interval-mean L2 norms of reward gradient, entropy-regularization gradient, logit-decay update, and total policy step at all 8 checkpoints.",
+  "K": 8,
+  "numSeedPairs": 20,
+  "baseSeedA": 13001,
+  "baseSeedB": 14001,
+  "seedStep": 10,
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "checkpoints": [
+    0,
+    50,
+    200,
+    1000,
+    2000,
+    5000,
+    10000,
+    15000
+  ],
+  "decayFactor": 0.96,
+  "decayUntilEpisodes": 2000,
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  },
+  "_effectiveSpec": {
+    "methodName": "paired_forgetting_factorial_k8",
+    "K": 8,
+    "numSeedPairs": 20,
+    "baseSeedA": 13001,
+    "baseSeedB": 14001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000,
+      10000,
+      15000
+    ],
+    "decayFactor": 0.96,
+    "decayUntilEpisodes": 2000,
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  },
+  "_algoVersion": "py-ref-v1",
+  "_planHash": "1ce61fd92dbd94245d388cf2d96537ac370b9f19809196fa9be285fe90932e1e"
+}

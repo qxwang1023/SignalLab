@@ -320,7 +320,12 @@
     exitGuessMode(true);
     state.isReadapting = false;
     clearReadaptState();
+    const wasHistorical = state.viewCheckpointIdx >= 0;
     state.viewCheckpointIdx = -1;
+    if (wasHistorical) {
+      refreshSampledMatrixCache();
+      sampleLiveBenchEpisode();
+    }
     state.isTraining = true;
     renderAll();
     scheduleTrainTick();
@@ -351,10 +356,27 @@
 
   function startReadaptation() {
     if (state.activePairing !== 'AB' && state.activePairing !== 'BA') return;
+    // Q24: Reject batchSize values that cannot land cleanly on all exact milestones
+    const bSize = state.config.batchSize;
+    const allMilestonesDivisible = READAPT_NODES.every(function (n) {
+      return n % bSize === 0;
+    });
+    if (!allMilestonesDivisible) {
+      stopAllCompute();
+      showToast(tr('readaptBatchIncompatible') + ' (batchSize=' + bSize + ')', false);
+      renderAll();
+      return;
+    }
+
     stopAllCompute();
     stopBrowserBatch();
     exitGuessMode(true);
+    const wasHistorical = state.viewCheckpointIdx >= 0;
     state.viewCheckpointIdx = -1;
+    if (wasHistorical) {
+      refreshSampledMatrixCache();
+      sampleLiveBenchEpisode();
+    }
 
     if (
       state.readaptPair &&
@@ -621,6 +643,7 @@
     $('tab-swap').textContent = tr('tabSwap');
     $('tab-readapt').textContent = tr('tabReadapt');
     if ($('tab-forgetting')) $('tab-forgetting').textContent = tr('tabForgetting');
+    if ($('tab-factorial')) $('tab-factorial').textContent = tr('tabFactorial');
     $('tab-pop').textContent = tr('tabPop');
     $('tab-noise').textContent = tr('tabNoise');
     $('tab-browser-batch').textContent = tr('tabBrowserBatch');
@@ -1292,6 +1315,100 @@
       return;
     }
 
+    if (tab === 'factorial') {
+      const ff = exp.forgettingFactorial;
+      if (!ff || !ff.byCheckpoint) {
+        body.innerHTML = '<p class="muted">2×2 factorial forgetting study not loaded yet. Run report.py --forgetting-factorial runs/010.</p>';
+        return;
+      }
+      const fmtPp = function (stat) {
+        return (stat.mean * 100 >= 0 ? '+' : '') + (stat.mean * 100).toFixed(2) + ' ± ' + (stat.halfCi95 * 100).toFixed(2) + ' pp';
+      };
+      let rows = '';
+      ff.checkpoints.forEach(function (ep, i) {
+        const swD = ff.byCheckpoint.swapped_decay[i];
+        const swS = ff.byCheckpoint.swapped_standard[i];
+        const scD = ff.byCheckpoint.scratch_decay[i];
+        const scS = ff.byCheckpoint.scratch_standard[i];
+        const swE = ff.byCheckpoint.swappedEffect[i];
+        const scE = ff.byCheckpoint.scratchEffect[i];
+        const inter = ff.byCheckpoint.interaction[i];
+        rows +=
+          '<tr>' +
+          '<td>' + ep + '</td>' +
+          '<td>' + fmtPct(swD.mean) + ' ± ' + fmtPct(swD.halfCi95) + '</td>' +
+          '<td>' + fmtPct(swS.mean) + ' ± ' + fmtPct(swS.halfCi95) + '</td>' +
+          '<td>' + fmtPct(scD.mean) + ' ± ' + fmtPct(scD.halfCi95) + '</td>' +
+          '<td>' + fmtPct(scS.mean) + ' ± ' + fmtPct(scS.halfCi95) + '</td>' +
+          '<td>' + fmtPp(swE) + '</td>' +
+          '<td>' + fmtPp(scE) + '</td>' +
+          '<td><strong>' + fmtPp(inter) + '</strong></td>' +
+          '</tr>';
+      });
+      let mechHtml = '';
+      if (ff.mechanismByCondition && ff.mechanismByCondition.swapped_standard) {
+        const showEps = [50, 200, 2000, 5000];
+        const condMeta = [
+          ['swapped_standard', state.lang === 'en' ? 'Swapped Std' : '旧策略·标准'],
+          ['swapped_decay', state.lang === 'en' ? 'Swapped Decay' : '旧策略·衰减'],
+          ['scratch_standard', state.lang === 'en' ? 'Scratch Std' : '从零·标准'],
+          ['scratch_decay', state.lang === 'en' ? 'Scratch Decay' : '从零·衰减']
+        ];
+        let mRows = '';
+        showEps.forEach(function (ep) {
+          const ci = ff.checkpoints.indexOf(ep);
+          if (ci < 0) return;
+          condMeta.forEach(function (cm) {
+            const m = ff.mechanismByCondition[cm[0]];
+            mRows +=
+              '<tr>' +
+              '<td>' + ep + '</td>' +
+              '<td>' + cm[1] + '</td>' +
+              '<td>' + m.logitL2Norm[ci].mean.toFixed(2) + '</td>' +
+              '<td>' + m.senderEntropyNats[ci].mean.toFixed(3) + '</td>' +
+              '<td>' + m.rewardGradNorm[ci].mean.toFixed(3) + '</td>' +
+              '<td>' + m.entropyGradNorm[ci].mean.toFixed(3) + '</td>' +
+              '<td>' + m.decayDeltaNorm[ci].mean.toFixed(3) + '</td>' +
+              '<td>' + m.policyStepNorm[ci].mean.toFixed(3) + '</td>' +
+              '</tr>';
+          });
+        });
+        mechHtml =
+          '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.9rem;">' +
+          (state.lang === 'en' ? 'Direct Measured Gradient Norms & Policy Entropy (Interval Means Across n=' + ff.nPairs + ' Pairs)' : '直接测量的梯度范数、衰减更新量与策略熵（n=' + ff.nPairs + ' 对区间均值）') +
+          '</h4>' +
+          '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Ep</th>' +
+          '<th>' + (state.lang === 'en' ? 'Condition' : '实验组') + '</th>' +
+          '<th>||logits||₂</th>' +
+          '<th>H(S) nats</th>' +
+          '<th>||g_rew||₂</th>' +
+          '<th>||g_ent||₂</th>' +
+          '<th>||Δ_dec||₂</th>' +
+          '<th>||lr·g||₂</th>' +
+          '</tr></thead><tbody>' + mRows + '</tbody></table></div>';
+      }
+      body.innerHTML =
+        '<div class="chart-img-frame"><img src="reports/charts/forgetting_factorial.svg" alt="Paired 2x2 Factorial Study of Early Logit Decay at K = 8" /></div>' +
+        '<p class="muted" style="margin:0.55rem 0;">' +
+        (state.lang === 'en'
+          ? ('Fresh non-overlapping n=' + ff.nPairs + ' independent seed pairs (K=8, AB & BA averaged per pair; all 4 conditions per direction share identical training RNG). Primary 5,000-ep interaction: ' + fmtPp(ff.primaryInteraction5000) + ' (' + ff.positiveInteractionCount5000 + '/' + ff.nPairs + ' pairs positive); secondary 15,000-ep interaction: ' + fmtPp(ff.secondaryInteraction15000) + ' (' + ff.positiveInteractionCount15000 + '/' + ff.nPairs + ' pairs positive).')
+          : ('全新无重叠 n=' + ff.nPairs + ' 对独立种子（K=8，先逐方向计算再对内平均；同方向四组共用同一训练随机流）。主指标 5,000 回合交互差：' + fmtPp(ff.primaryInteraction5000) + '（' + ff.positiveInteractionCount5000 + '/' + ff.nPairs + ' 对正向）；次指标 15,000 回合交互差：' + fmtPp(ff.secondaryInteraction15000) + '（' + ff.positiveInteractionCount15000 + '/' + ff.nPairs + ' 对正向）。')) +
+        '</p>' +
+        '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+        '<th>' + (state.lang === 'en' ? 'Ep' : '回合') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Swapped Decay' : '旧策略·衰减') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Swapped Std' : '旧策略·标准') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Scratch Decay' : '从零·衰减') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Scratch Std' : '从零·标准') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Swapped Effect' : '旧策略衰减效应') + '</th>' +
+        '<th>' + (state.lang === 'en' ? 'Scratch Effect' : '从零衰减效应') + '</th>' +
+        '<th>' + (state.lang === 'en' ? '2×2 Interaction' : '2×2 交互差') + '</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        mechHtml;
+      return;
+    }
+
     if (tab === 'pop') {
       const pop = exp.population;
       if (!pop || !pop.byK) {
@@ -1706,13 +1823,10 @@
       nSlider.value = String(clamped);
       $('ctrl-noise-val').textContent = clamped.toFixed(3).replace(/0$/, '');
       if (state.config.noiseP > maxNoise) {
+        if (state.isTraining || state.isReadapting) stopAllCompute();
+        clearReadaptState();
         state.config = SL.mergeConfig(Object.assign({}, state.config, { noiseP: clamped }));
         refreshSampledMatrixCache();
-        if (state.readaptPair) {
-          const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
-          const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
-          state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, clamped).sampledAccuracy;
-        }
         sampleLiveBenchEpisode();
         renderAll();
       }
@@ -1723,18 +1837,18 @@
     $('ctrl-noise').addEventListener('input', function (ev) {
       const maxNoise = (state.config.K - 1) / state.config.K;
       const val = Math.min(maxNoise, Math.max(0, Number(ev.target.value) || 0));
+      const changed = Math.abs(val - state.config.noiseP) > 1e-12;
+      if (changed) {
+        // Q24: Any parameter change cancels active tasks (dropping stale Worker messages)
+        // and clears old re-adaptation clone/history so one curve never mixes two noise levels.
+        if (state.isTraining || state.isReadapting) stopAllCompute();
+        clearReadaptState();
+      }
       state.config = SL.mergeConfig(Object.assign({}, state.config, { noiseP: val }));
       $('ctrl-noise-val').textContent = val.toFixed(3).replace(/0$/, '');
       refreshSampledMatrixCache();
-      if (state.readaptPair) {
-        const S = SL.softmaxMatrix(state.readaptPair.sender.logits);
-        const R = SL.softmaxMatrix(state.readaptPair.receiver.logits);
-        state.readaptSampledCache = SL.sampleAccuracy(S, R, 400, state.evalSampleRng, val).sampledAccuracy;
-      }
       sampleLiveBenchEpisode();
-      renderScreen1();
-      renderCodebookSection();
-      renderMatrixAndCurve();
+      renderAll();
     });
     $('ctrl-reduced-motion').addEventListener('change', function (ev) {
       state.reducedMotion = !!ev.target.checked;
@@ -1780,9 +1894,15 @@
       const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
       const inInput = tag === 'input' || tag === 'select' || tag === 'textarea';
 
-      if (ev.key === 'Escape' && !$('help-modal').hidden) {
-        $('help-modal').hidden = true;
-        $('btn-help').focus();
+      // Q25: When Help modal is open, trap Escape and block ALL background hotkeys (1-8, Space)!
+      if (!$('help-modal').hidden) {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          $('help-modal').hidden = true;
+          $('btn-help').focus();
+        } else if (ev.key === ' ' || (ev.key >= '1' && ev.key <= '8')) {
+          ev.preventDefault();
+        }
         return;
       }
 

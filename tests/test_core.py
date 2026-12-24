@@ -80,6 +80,69 @@ class TestSignalLabCore(unittest.TestCase):
         self.assertTrue(0.0 <= res["heldOutWithin"] <= 1.0)
         self.assertTrue(0.0 <= res["crossPopulation"] <= 1.0)
 
+    def test_instrumented_batch_bit_identical_to_py_ref_v1(self):
+        cfg = slp.merge_config({"K": 8, "algoVersion": "py-ref-v1"})
+        # 1. Without decay (decay_factor=1.0): 40 batches bit-identical to train_batch
+        p_ref = slp.create_pair_state(13001, "A", cfg)
+        p_ins = slp.create_pair_state(13001, "A", cfg)
+        for _ in range(40):
+            r_ref = slp.train_batch(p_ref, cfg)
+            r_ins = slp.train_batch_instrumented(p_ins, cfg, decay_factor=1.0, decay_until=0)
+            self.assertEqual(r_ins["hits"], r_ref["hits"])
+            self.assertEqual(r_ins["decayDeltaNorm"], 0.0)
+            self.assertGreaterEqual(r_ins["rewardGradNorm"], 0.0)
+            self.assertGreater(r_ins["entropyGradNorm"], 0.0)
+            self.assertGreater(r_ins["policyStepNorm"], 0.0)
+        self.assertEqual(p_ref["trainRng"].get_state(), p_ins["trainRng"].get_state())
+        self.assertEqual(p_ref["sender"]["logits"], p_ins["sender"]["logits"])
+        self.assertEqual(p_ref["receiver"]["logits"], p_ins["receiver"]["logits"])
+        self.assertEqual(
+            slp.policy_fingerprint(p_ref["sender"], p_ref["receiver"]),
+            slp.policy_fingerprint(p_ins["sender"], p_ins["receiver"]),
+        )
+
+        # 2. With decay (0.96 for first 2000 ep): bit-identical to runs/009 decay loop
+        p_ref_d = slp.create_pair_state(13001, "A", cfg)
+        p_ins_d = slp.create_pair_state(13001, "A", cfg)
+        for _ in range(100):
+            if p_ref_d["episodes"] < 2000:
+                for row in p_ref_d["sender"]["logits"]:
+                    for j in range(len(row)):
+                        row[j] *= 0.96
+                for row in p_ref_d["receiver"]["logits"]:
+                    for j in range(len(row)):
+                        row[j] *= 0.96
+            slp.train_batch(p_ref_d, cfg)
+            res_d = slp.train_batch_instrumented(p_ins_d, cfg, decay_factor=0.96, decay_until=2000)
+            if p_ins_d["episodes"] <= 2000:
+                self.assertGreater(res_d["decayDeltaNorm"], 0.0)
+            else:
+                self.assertEqual(res_d["decayDeltaNorm"], 0.0)
+        self.assertEqual(p_ref_d["trainRng"].get_state(), p_ins_d["trainRng"].get_state())
+        self.assertEqual(p_ref_d["sender"]["logits"], p_ins_d["sender"]["logits"])
+        self.assertEqual(p_ref_d["receiver"]["logits"], p_ins_d["receiver"]["logits"])
+
+    def test_q27_seeds_strictly_disjoint_from_all_prior_runs(self):
+        import json
+        q27_cfg = json.loads((ROOT / "configs" / "forgetting_factorial.json").read_text(encoding="utf-8"))
+        q27_seeds = set()
+        for i in range(q27_cfg["numSeedPairs"]):
+            q27_seeds.add(q27_cfg["baseSeedA"] + i * q27_cfg["seedStep"])
+            q27_seeds.add(q27_cfg["baseSeedB"] + i * q27_cfg["seedStep"])
+        self.assertEqual(len(q27_seeds), 40)
+
+        prior_seeds = set()
+        for run_name in ("001", "002", "003", "003b", "004", "005", "005_full", "006", "007", "008", "009"):
+            rp = ROOT / "runs" / run_name / "results.json"
+            if not rp.exists():
+                continue
+            d = json.loads(rp.read_text(encoding="utf-8"))
+            for r in (d.get("records") or {}).values():
+                for fld in ("seedA", "seedB", "seedPop1", "seedPop2"):
+                    if fld in r:
+                        prior_seeds.add(r[fld])
+        self.assertEqual(q27_seeds & prior_seeds, set(), f"Seed overlap found: {q27_seeds & prior_seeds}")
+
 
 if __name__ == "__main__":
     unittest.main()

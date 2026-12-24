@@ -1,6 +1,7 @@
 """
 Save a reproducible numbered milestone snapshot under versions/NNN/.
-Includes source files, configs, tests, SHA-256 manifest, result index, and changelog note.
+Includes source files, configs, tests, SHA-256 manifest (raw bytes + LF-normalized SHA-256
+for declared UTF-8 text files), external run index, and changelog note.
 Strictly excludes internal prompt/night-loop logs, large raw data, and user paths.
 Supports --verify NNN to verify integrity and clean restoration into a temp directory.
 """
@@ -17,6 +18,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+TEXT_EXTENSIONS = {".py", ".js", ".cjs", ".json", ".csv", ".svg", ".md", ".html", ".css", ".txt"}
 
 PUBLIC_PATHS = [
     "index.html",
@@ -41,6 +44,8 @@ EXCLUDED_NAMES = {
     "04_SignalLab.md",
     "05_SignalLab.md",
     "05_SignalLab_Review.md",
+    "06_SignalLab.md",
+    "06_SignalLab_Review.md",
     "NIGHT.md",
     "STATE.json",
     "QUEUE.md",
@@ -58,6 +63,14 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def lf_sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def is_declared_text(rel_path: str) -> bool:
+    return Path(rel_path).suffix.lower() in TEXT_EXTENSIONS
 
 
 def collect_files() -> list[Path]:
@@ -90,48 +103,60 @@ def create_version(summary: str, runs_index: list[str]) -> Path:
     v_dir = next_version_dir()
     v_dir.mkdir(parents=True, exist_ok=False)
     files = collect_files()
-    manifest = {}
+    manifest_raw = {}
+    manifest_lf = {}
     zip_path = v_dir / "source_bundle.zip"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for f in files:
             rel = f.relative_to(ROOT).as_posix()
             zf.write(f, arcname=rel)
-            manifest[rel] = sha256_file(f)
+            manifest_raw[rel] = sha256_file(f)
+            if is_declared_text(rel):
+                manifest_lf[rel] = lf_sha256_file(f)
 
-    # Index of run artifacts (referenced by relative path + sha256 without copying big files)
+    # Index of run artifacts (referenced by relative path + raw sha256 + LF-normalized sha256 for text)
     run_refs = {}
     for r in runs_index:
         rp = ROOT / r
         if rp.exists() and rp.is_file():
-            run_refs[rp.relative_to(ROOT).as_posix()] = {
+            rel = rp.relative_to(ROOT).as_posix()
+            entry = {
                 "bytes": rp.stat().st_size,
                 "sha256": sha256_file(rp),
             }
+            if is_declared_text(rel):
+                entry["lfSha256"] = lf_sha256_file(rp)
+            run_refs[rel] = entry
 
     meta = {
+        "schemaVersion": "signallab.archive.v2",
         "version": v_dir.name,
         "createdAt": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "summary": summary,
-        "fileCount": len(manifest),
+        "fileCount": len(manifest_raw),
         "bundleSha256": sha256_file(zip_path),
+        "textNormalizationRule": "Raw byte SHA-256 preserved for ZIP archive and binary files; declared UTF-8 text files additionally verified via LF-normalized SHA-256 (CRLF -> LF).",
+        "textExtensions": sorted(TEXT_EXTENSIONS),
         "runsIndex": run_refs,
-        "files": manifest,
+        "files": manifest_raw,
+        "filesLfSha256": manifest_lf,
     }
-    with open(v_dir / "manifest.json", "w", encoding="utf-8") as f:
+    with open(v_dir / "manifest.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
-    with open(v_dir / "CHANGES.md", "w", encoding="utf-8") as f:
+    with open(v_dir / "CHANGES.md", "w", encoding="utf-8", newline="\n") as f:
         f.write(f"# Version {v_dir.name}\n\n")
         f.write(f"- Created: `{meta['createdAt']}`\n")
         f.write(f"- Summary: {summary}\n")
-        f.write(f"- Files bundled: {len(manifest)}\n")
+        f.write(f"- Files bundled: {len(manifest_raw)}\n")
         f.write(f"- Bundle SHA-256: `{meta['bundleSha256']}`\n")
         if run_refs:
             f.write("- Referenced runs:\n")
             for k, v in run_refs.items():
-                f.write(f"  - `{k}` ({v['bytes']} bytes, sha256 `{v['sha256'][:16]}...`)\n")
+                lf_note = f", lfSha256 `{v['lfSha256'][:16]}...`" if "lfSha256" in v else ""
+                f.write(f"  - `{k}` ({v['bytes']} bytes, sha256 `{v['sha256'][:16]}...`{lf_note})\n")
 
-    print(f"[VERSION] Created versions/{v_dir.name}/ ({len(manifest)} files, bundle {zip_path.stat().st_size} bytes)")
+    print(f"[VERSION] Created versions/{v_dir.name}/ ({len(manifest_raw)} files, bundle {zip_path.stat().st_size} bytes)")
     return v_dir
 
 
@@ -146,10 +171,13 @@ def verify_version(ver_name: str) -> None:
     try:
         with zipfile.ZipFile(zip_path, "r") as zf:
             zf.extractall(tmp)
+        lf_map = meta.get("filesLfSha256", {})
         for rel, expected_hash in meta["files"].items():
             restored = tmp / rel
             assert restored.exists(), f"Missing restored file: {rel}"
             assert sha256_file(restored) == expected_hash, f"Restored file hash mismatch: {rel}"
+            if rel in lf_map:
+                assert lf_sha256_file(restored) == lf_map[rel], f"Restored LF hash mismatch: {rel}"
         print(f"[VERIFY] versions/{ver_name}/ restored cleanly to temp dir: {len(meta['files'])}/{len(meta['files'])} files matched SHA-256!")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

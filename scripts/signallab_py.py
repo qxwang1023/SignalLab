@@ -597,6 +597,304 @@ def train_batch(pair_state: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, An
     return res
 
 
+def matrix_l2_norm(mat_a: Sequence[Sequence[float]], mat_b: Optional[Sequence[Sequence[float]]] = None) -> float:
+    total = 0.0
+    for row in mat_a:
+        for v in row:
+            total += v * v
+    if mat_b is not None:
+        for row in mat_b:
+            for v in row:
+                total += v * v
+    return math.sqrt(total)
+
+
+def policy_fingerprint(sender_policy: Dict[str, Any], receiver_policy: Dict[str, Any]) -> str:
+    payload = {
+        "K": sender_policy["K"],
+        "sender": sender_policy["logits"],
+        "receiver": receiver_policy["logits"],
+    }
+    return hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def compute_policy_entropy_stats(S: Sequence[Sequence[float]], R: Sequence[Sequence[float]]) -> Dict[str, float]:
+    K = len(S[0])
+    s_ent = sum(row_entropy_nats(S[t]) for t in range(NUM_OBJECTS)) / NUM_OBJECTS
+    r_ent = sum(row_entropy_nats(R[m]) for m in range(K)) / K
+    usage = [sum(S[t][m] for t in range(NUM_OBJECTS)) / NUM_OBJECTS for m in range(K)]
+    r_ent_weighted = sum(usage[m] * row_entropy_nats(R[m]) for m in range(K))
+    return {
+        "senderEntropyNats": s_ent,
+        "receiverEntropyNats": r_ent,
+        "weightedReceiverEntropyNats": r_ent_weighted,
+    }
+
+
+def compute_batch_gradients_instrumented(
+    sender_policy: Dict[str, Any],
+    receiver_policy: Dict[str, Any],
+    baseline_s: float,
+    baseline_r: float,
+    rng: PRNG,
+    cfg: Dict[str, Any],
+    current_episodes: int,
+) -> Dict[str, Any]:
+    """
+    Bit-for-bit identical arithmetic order to compute_batch_gradients_and_sample(),
+    additionally recording exact L2 norms of:
+      - rewardGradNorm: pure REINFORCE reward gradient before entropy regularization
+      - entropyGradNorm: combined conditional + marginal entropy regularization gradient
+      - totalGradNorm: total gradient applied by the optimizer (before multiplying by lr)
+    """
+    K = sender_policy["K"]
+    B = cfg["batchSize"]
+    noise_p = cfg["noiseP"]
+    S = softmax_matrix(sender_policy["logits"])
+    R = softmax_matrix(receiver_policy["logits"])
+
+    gS = [[0.0] * K for _ in range(NUM_OBJECTS)]
+    gR = [[0.0] * NUM_OBJECTS for _ in range(K)]
+    entS = [[0.0] * K for _ in range(NUM_OBJECTS)]
+    entR = [[0.0] * NUM_OBJECTS for _ in range(K)]
+
+    algo_version = cfg.get("algoVersion", DEFAULT_ALGO_VERSION)
+    use_ref_v1 = (algo_version == "py-ref-v1")
+
+    hits = 0
+    state = rng.state
+    has_noise = noise_p > 0.0 and K > 1
+    km1 = K - 1
+    km1_limit = (4294967296 // km1) * km1 if km1 > 1 else 4294967296
+
+    for _ in range(B):
+        state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+        t = ((state ^ (state >> 15)) * (1 | state)) & 0xFFFFFFFF
+        t = (((t + (((t ^ (t >> 7)) * (61 | t)) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t) & 0xFFFFFFFF
+        target = ((t ^ (t >> 14)) & 0xFFFFFFFF) & 7
+
+        s_row = S[target]
+        state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+        t = ((state ^ (state >> 15)) * (1 | state)) & 0xFFFFFFFF
+        t = (((t + (((t ^ (t >> 7)) * (61 | t)) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t) & 0xFFFFFFFF
+        u = ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0
+        acc = 0.0
+        sent = km1
+        for k in range(K):
+            acc += s_row[k]
+            if u < acc:
+                sent = k
+                break
+
+        received = sent
+        if has_noise:
+            state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+            t = ((state ^ (state >> 15)) * (1 | state)) & 0xFFFFFFFF
+            t = (((t + (((t ^ (t >> 7)) * (61 | t)) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t) & 0xFFFFFFFF
+            if ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0 < noise_p:
+                if km1 == 1:
+                    offset = 1
+                else:
+                    while True:
+                        state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+                        t = ((state ^ (state >> 15)) * (1 | state)) & 0xFFFFFFFF
+                        t = (((t + (((t ^ (t >> 7)) * (61 | t)) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t) & 0xFFFFFFFF
+                        x = (t ^ (t >> 14)) & 0xFFFFFFFF
+                        if x < km1_limit:
+                            offset = 1 + (x % km1)
+                            break
+                received = (sent + offset) % K
+
+        r_row = R[received]
+        state = (state + 0x6D2B79F5) & 0xFFFFFFFF
+        t = ((state ^ (state >> 15)) * (1 | state)) & 0xFFFFFFFF
+        t = (((t + (((t ^ (t >> 7)) * (61 | t)) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t) & 0xFFFFFFFF
+        u = ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0
+        acc = 0.0
+        choice = 7
+        for c in range(8):
+            acc += r_row[c]
+            if u < acc:
+                choice = c
+                break
+
+        if choice == target:
+            hits += 1
+            adv_s = 1.0 - baseline_s
+            adv_r = 1.0 - baseline_r
+        else:
+            adv_s = -baseline_s
+            adv_r = -baseline_r
+
+        gs_row = gS[target]
+        gr_row = gR[received]
+        if use_ref_v1:
+            for k in range(K):
+                gs_row[k] += adv_s * ((1.0 if k == sent else 0.0) - s_row[k])
+            for c in range(NUM_OBJECTS):
+                gr_row[c] += adv_r * ((1.0 if c == choice else 0.0) - r_row[c])
+        else:
+            for k in range(K):
+                gs_row[k] -= adv_s * s_row[k]
+            gs_row[sent] += adv_s
+            for c in range(8):
+                gr_row[c] -= adv_r * r_row[c]
+            gr_row[choice] += adv_r
+
+    rng.state = state
+
+    inv_b = 1.0 / B
+    for t in range(NUM_OBJECTS):
+        gs_row = gS[t]
+        for k in range(K):
+            gs_row[k] *= inv_b
+    for m in range(K):
+        gr_row = gR[m]
+        for c in range(NUM_OBJECTS):
+            gr_row[c] *= inv_b
+
+    # Measure pure REINFORCE reward gradient L2 norm BEFORE adding entropy terms
+    reward_grad_norm = matrix_l2_norm(gS, gR)
+
+    lambda_h = linear_anneal(cfg["entropyStart"], cfg["entropyEnd"], current_episodes, cfg["entropyDecayEpisodes"])
+    if lambda_h > 0.0:
+        _log = math.log
+        scale_s = lambda_h / NUM_OBJECTS
+        for t in range(NUM_OBJECTS):
+            p_row = S[t]
+            H = 0.0
+            for p in p_row:
+                if p > 0.0:
+                    H -= p * _log(p)
+            gs_row = gS[t]
+            es_row = entS[t]
+            for k in range(K):
+                p = p_row[k]
+                if p > 0.0:
+                    term = scale_s * (-p * (_log(p) + H))
+                    gs_row[k] += term
+                    es_row[k] += term
+        scale_r = lambda_h / K
+        for m in range(K):
+            p_row = R[m]
+            H = 0.0
+            for p in p_row:
+                if p > 0.0:
+                    H -= p * _log(p)
+            gr_row = gR[m]
+            er_row = entR[m]
+            for c in range(NUM_OBJECTS):
+                p = p_row[c]
+                if p > 0.0:
+                    term = scale_r * (-p * (_log(p) + H))
+                    gr_row[c] += term
+                    er_row[c] += term
+
+    lambda_m = linear_anneal(
+        cfg["marginalEntropyStart"],
+        cfg["marginalEntropyEnd"],
+        current_episodes,
+        cfg["marginalEntropyDecayEpisodes"],
+    )
+    if lambda_m > 0.0:
+        _log = math.log
+        u_marg = [0.0] * K
+        if use_ref_v1:
+            for t in range(NUM_OBJECTS):
+                st_r = S[t]
+                for k in range(K):
+                    u_marg[k] += st_r[k] / NUM_OBJECTS
+            log_u = [_log(uk) if uk > 1e-15 else _log(1e-15) for uk in u_marg]
+            scale_m = lambda_m / NUM_OBJECTS
+            for t in range(NUM_OBJECTS):
+                p_row = S[t]
+                exp_log_u = sum(p_row[k] * log_u[k] for k in range(K))
+                gs_row = gS[t]
+                es_row = entS[t]
+                for k in range(K):
+                    term = scale_m * (-p_row[k] * (log_u[k] - exp_log_u))
+                    gs_row[k] += term
+                    es_row[k] += term
+        else:
+            for t in range(NUM_OBJECTS):
+                st_r = S[t]
+                for k in range(K):
+                    u_marg[k] += st_r[k] * 0.125
+            log_u = [_log(uk) if uk > 1e-15 else _log(1e-15) for uk in u_marg]
+            scale_m = lambda_m / NUM_OBJECTS
+            for t in range(NUM_OBJECTS):
+                p_row = S[t]
+                exp_log_u = 0.0
+                for k in range(K):
+                    exp_log_u += p_row[k] * log_u[k]
+                gs_row = gS[t]
+                es_row = entS[t]
+                for k in range(K):
+                    term = scale_m * (-p_row[k] * (log_u[k] - exp_log_u))
+                    gs_row[k] += term
+                    es_row[k] += term
+
+    entropy_grad_norm = matrix_l2_norm(entS, entR)
+    total_grad_norm = matrix_l2_norm(gS, gR)
+    return {
+        "gS": gS,
+        "gR": gR,
+        "hits": hits,
+        "batchMeanReward": hits / B,
+        "rewardGradNorm": reward_grad_norm,
+        "entropyGradNorm": entropy_grad_norm,
+        "totalGradNorm": total_grad_norm,
+    }
+
+
+def train_batch_instrumented(
+    pair_state: Dict[str, Any],
+    cfg: Dict[str, Any],
+    decay_factor: float = 1.0,
+    decay_until: int = 0,
+) -> Dict[str, Any]:
+    decay_sq = 0.0
+    if decay_factor < 1.0 and pair_state["episodes"] < decay_until:
+        for row in pair_state["sender"]["logits"]:
+            for j in range(len(row)):
+                old = row[j]
+                new = old * decay_factor
+                row[j] = new
+                d = new - old
+                decay_sq += d * d
+        for row in pair_state["receiver"]["logits"]:
+            for j in range(len(row)):
+                old = row[j]
+                new = old * decay_factor
+                row[j] = new
+                d = new - old
+                decay_sq += d * d
+    decay_delta_norm = math.sqrt(decay_sq)
+
+    baseline = compute_baseline(pair_state["recentBatchRewards"])
+    res = compute_batch_gradients_instrumented(
+        pair_state["sender"],
+        pair_state["receiver"],
+        baseline,
+        baseline,
+        pair_state["trainRng"],
+        cfg,
+        pair_state["episodes"],
+    )
+    apply_simultaneous_update(pair_state["sender"], pair_state["receiver"], res["gS"], res["gR"], cfg["lr"])
+    pair_state["episodes"] += cfg["batchSize"]
+    pair_state["batches"] += 1
+    pair_state["lastBatchMeanReward"] = res["batchMeanReward"]
+    rec = list(pair_state["recentBatchRewards"])
+    rec.append(res["batchMeanReward"])
+    if len(rec) > cfg["baselineWindow"]:
+        rec = rec[-cfg["baselineWindow"]:]
+    pair_state["recentBatchRewards"] = rec
+    res["decayDeltaNorm"] = decay_delta_norm
+    res["policyStepNorm"] = cfg["lr"] * res["totalGradNorm"]
+    return res
+
+
 def train_pair_to_episodes(
     pair_state: Dict[str, Any],
     target_episodes: int,

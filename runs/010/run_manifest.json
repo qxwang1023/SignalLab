@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "signallab.run.v2",
+  "createdAt": "2026-12-24T11:54:02+08:00",
+  "mode": "forgetting_factorial",
+  "engine": "python",
+  "algoVersion": "py-ref-v1",
+  "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+  "provenance": {
+    "engine": "python",
+    "algoVersion": "py-ref-v1",
+    "coreFile": "scripts/signallab_py.py",
+    "coreSha256": "1568a2959017150f2ad5bd955bfbd329427c44981b67533a338a1559e8a5853f",
+    "pythonVersion": "3.14.6",
+    "platform": "Windows",
+    "seedDerivationRule": "fnv1a-splitmix32-mulberry32-v1",
+    "coreLfSha256": "1568a2959017150f2ad5bd955bfbd329427c44981b67533a338a1559e8a5853f"
+  },
+  "planHash": "1ce61fd92dbd94245d388cf2d96537ac370b9f19809196fa9be285fe90932e1e",
+  "expectedRecordCount": 20,
+  "effectiveSpec": {
+    "methodName": "paired_forgetting_factorial_k8",
+    "K": 8,
+    "numSeedPairs": 20,
+    "baseSeedA": 13001,
+    "baseSeedB": 14001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      1000,
+      2000,
+      5000,
+      10000,
+      15000
+    ],
+    "decayFactor": 0.96,
+    "decayUntilEpisodes": 2000,
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05,
+      "algoVersion": "py-ref-v1"
+    }
+  }
+}

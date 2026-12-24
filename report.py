@@ -23,21 +23,168 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from scipy import stats
+try:
+    from scipy import stats as _scipy_stats
+except ImportError:
+    _scipy_stats = None
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import run_validation as rv
 
 
-def atomic_write_text(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
-    with open(tmp, "w", encoding="utf-8", newline="") as f:
-        f.write(text)
-    os.replace(tmp, path)
+def _betacf(a: float, b: float, x: float) -> float:
+    """Continued fraction for regularized incomplete beta I_x(a, b) (Lentz's method, pure stdlib)."""
+    MAXIT = 200
+    EPS = 3.0e-14
+    FPMIN = 1.0e-300
+    qab = a + b
+    qap = a + 1.0
+    qam = a - 1.0
+    c = 1.0
+    d = 1.0 - qab * x / qap
+    if abs(d) < FPMIN:
+        d = FPMIN
+    d = 1.0 / d
+    h = d
+    for m in range(1, MAXIT + 1):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        if abs(d) < FPMIN:
+            d = FPMIN
+        c = 1.0 + aa / c
+        if abs(c) < FPMIN:
+            c = FPMIN
+        d = 1.0 / d
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        if abs(d) < FPMIN:
+            d = FPMIN
+        c = 1.0 + aa / c
+        if abs(c) < FPMIN:
+            c = FPMIN
+        d = 1.0 / d
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < EPS:
+            break
+    return h
+
+
+def _reg_inc_beta(a: float, b: float, x: float) -> float:
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    bt = math.exp(
+        math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
+        + a * math.log(x) + b * math.log(1.0 - x)
+    )
+    if x < (a + 1.0) / (a + b + 2.0):
+        return bt * _betacf(a, b, x) / a
+    return 1.0 - bt * _betacf(b, a, 1.0 - x) / b
+
+
+def t_crit_95(df: int) -> float:
+    """Exact two-tailed 95% Student-t critical value (uses SciPy when installed, else exact pure-stdlib beta CDF)."""
+    if df <= 0:
+        return 0.0
+    if _scipy_stats is not None:
+        return float(_scipy_stats.t.ppf(0.975, df=df))
+    # Pure-stdlib exact inversion: P(|T_df| > t) = I_{df/(df+t^2)}(df/2, 0.5) = 0.05
+    lo, hi = 0.0, 20.0
+    while _reg_inc_beta(df / 2.0, 0.5, df / (df + hi * hi)) > 0.05:
+        hi *= 2.0
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        p_two = _reg_inc_beta(df / 2.0, 0.5, df / (df + mid * mid))
+        if p_two > 0.05:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def commit_staged_files(staged_writes: List[Tuple[Path, str]]) -> None:
+    """
+    Transactional multi-file commit with pre-flight path validation, temp staging,
+    backup snapshot, atomic replacement, and full automatic rollback on ANY failure.
+    """
+    # 1. Pre-check all targets and parent directories BEFORE touching disk
+    seen_targets = set()
+    for target, _ in staged_writes:
+        rt = target.resolve()
+        if rt in seen_targets:
+            raise ValueError(f"Duplicate staged output target: {target}")
+        seen_targets.add(rt)
+        if target.exists() and target.is_dir():
+            raise IsADirectoryError(f"Output file target is an existing directory: {target}")
+        # Walk up parent chain to ensure no ancestor is an existing regular file
+        cur = target.parent
+        while cur != cur.parent:
+            if cur.exists() and not cur.is_dir():
+                raise NotADirectoryError(f"Output directory path is blocked by existing file: {cur}")
+            cur = cur.parent
+
+    # 2. Write & verify all staged temporary files
+    staged_pairs: List[Tuple[Path, Path, Optional[bytes]]] = []
+    try:
+        for target, content in staged_writes:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            backup_bytes = target.read_bytes() if target.exists() else None
+            tmp_path = target.with_suffix(target.suffix + f".stage.{os.getpid()}")
+            encoded = content.encode("utf-8")
+            with open(tmp_path, "wb") as f:
+                f.write(encoded)
+            if tmp_path.stat().st_size != len(encoded):
+                raise IOError(f"Staged write verification failed for {tmp_path}")
+            staged_pairs.append((target, tmp_path, backup_bytes))
+    except Exception:
+        for _, tmp_path, _ in staged_pairs:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
+        raise
+
+    # 3. Replace targets one-by-one with full rollback on mid-commit failure
+    fault_idx_raw = os.environ.get("SIGNALLAB_REPORT_FAIL_ON_REPLACE_IDX")
+    fault_idx = int(fault_idx_raw) if (fault_idx_raw is not None and fault_idx_raw.strip() != "") else -1
+    replaced: List[Tuple[Path, Optional[bytes]]] = []
+    try:
+        for idx, (target, tmp_path, backup_bytes) in enumerate(staged_pairs):
+            if fault_idx >= 0 and idx == fault_idx:
+                raise OSError(f"Simulated mid-commit replace failure at index {idx} ({target.name})")
+            os.replace(tmp_path, target)
+            replaced.append((target, backup_bytes))
+    except Exception:
+        # Roll back every already-replaced target to exact pre-run state
+        for target, backup_bytes in reversed(replaced):
+            try:
+                if backup_bytes is None:
+                    if target.exists():
+                        target.unlink()
+                else:
+                    rb_tmp = target.with_suffix(target.suffix + f".rb.{os.getpid()}")
+                    rb_tmp.write_bytes(backup_bytes)
+                    os.replace(rb_tmp, target)
+            except OSError:
+                pass
+        # Clean up any leftover staged files
+        for _, tmp_path, _ in staged_pairs:
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
+        raise
 
 
 def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return rv.sha256_file(path)
 
 
 def summarize(values: Sequence[float]) -> Dict[str, Any]:
@@ -49,7 +196,7 @@ def summarize(values: Sequence[float]) -> Dict[str, Any]:
     if n > 1:
         var = sum((x - mean) ** 2 for x in arr) / (n - 1)
         sd = math.sqrt(var)
-        t_crit = float(stats.t.ppf(0.975, df=n - 1))
+        t_crit = t_crit_95(n - 1)
         half_ci = t_crit * sd / math.sqrt(n)
     else:
         sd = 0.0
@@ -105,82 +252,12 @@ def load_and_validate_run(
     allow_multiple_methods: bool = False,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     run_dir = resolve_path(run_arg)
-    res_path = run_dir / "results.json"
-    if not res_path.exists():
-        raise ValueError(f"Missing results.json in required run directory: {run_arg}")
-    data = json.loads(res_path.read_text(encoding="utf-8"))
-    records = data.get("records")
-    if not isinstance(records, dict) or len(records) == 0:
-        raise ValueError(f"Run directory '{run_arg}' has empty or invalid records.")
-
-    rec_list = list(records.values())
-    # Validate experiment type homogeneity
-    bad_types = sorted({str(r.get("experiment")) for r in rec_list if r.get("experiment") != expected_experiment})
-    if bad_types:
-        raise ValueError(f"Run '{run_arg}' contains mismatched experiment types {bad_types}; expected '{expected_experiment}'.")
-
-    # Validate algoVersion homogeneity (legacy runs without field default to codeVersion)
-    top_algo = data.get("algoVersion") or data.get("codeVersion") or "legacy"
-    algos = sorted({str(r.get("algoVersion") or top_algo) for r in rec_list})
-    if len(algos) > 1:
-        raise ValueError(f"Run '{run_arg}' mixes multiple algoVersions: {algos}")
-
-    if not allow_multiple_methods:
-        methods = sorted({str(r.get("method", "default")) for r in rec_list})
-        if len(methods) > 1:
-            raise ValueError(f"Formal run '{run_arg}' mixes multiple methods: {methods}")
-
-    # Validate uniqueness per experiment type
-    seen_ids = set()
-    for r in rec_list:
-        if expected_experiment == "pair_swap":
-            uid = (r["K"], r["pairIndex"])
-        elif expected_experiment == "ablation":
-            uid = (r["K"], r["method"], r["pairIndex"])
-        elif expected_experiment == "population":
-            uid = (r["K"], r["mode"], r["groupIndex"])
-        elif expected_experiment == "noise":
-            uid = (r["K"], r["pairIndex"])
-        elif expected_experiment == "forgetting":
-            uid = (r["K"], r["pairIndex"])
-        else:
-            uid = None
-        if uid is not None:
-            if uid in seen_ids:
-                raise ValueError(f"Run '{run_arg}' contains duplicate record identity {uid}.")
-            seen_ids.add(uid)
-
-    # Validate completeness against run_manifest.json or config_used.json when present
-    manifest_path = run_dir / "run_manifest.json"
-    cfg_path = run_dir / "config_used.json"
-    expected_count = None
-    if manifest_path.exists():
-        man = json.loads(manifest_path.read_text(encoding="utf-8"))
-        expected_count = man.get("expectedRecordCount")
-    elif cfg_path.exists():
-        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-        if expected_experiment in ("pair_swap", "noise") and "KList" in cfg and "numSeedPairs" in cfg:
-            expected_count = len(cfg["KList"]) * int(cfg["numSeedPairs"])
-        elif expected_experiment == "ablation" and "variants" in cfg and "KList" in cfg and "numSeedPairs" in cfg:
-            expected_count = len(cfg["variants"]) * len(cfg["KList"]) * int(cfg["numSeedPairs"])
-        elif expected_experiment == "population" and "KList" in cfg and "numGroups" in cfg:
-            expected_count = len(cfg["KList"]) * len(cfg.get("modes", ["fixed", "rotating"])) * int(cfg["numGroups"])
-        elif expected_experiment == "forgetting" and "numSeedPairs" in cfg:
-            expected_count = int(cfg["numSeedPairs"])
-
-    if expected_count is not None and len(rec_list) != expected_count:
-        raise ValueError(
-            f"Run '{run_arg}' is incomplete or has extra records: found {len(rec_list)}, expected {expected_count}."
-        )
-
-    provenance = {
-        "runDir": run_arg,
-        "recordCount": len(rec_list),
-        "algoVersion": algos[0],
-        "planHash": data.get("planHash"),
-        "resultsSha256": sha256_file(res_path),
-    }
-    return data, provenance
+    return rv.validate_run_for_report(
+        run_dir,
+        run_arg,
+        expected_experiment=expected_experiment,
+        allow_multiple_methods=allow_multiple_methods,
+    )
 
 
 def svg_escape(s: str) -> str:
@@ -695,6 +772,101 @@ def build_forgetting_svg(fg_summary: Dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def build_forgetting_factorial_svg(ff_summary: Dict[str, Any]) -> str:
+    title = "Paired 2x2 Factorial Study of Early Logit Decay at K = 8"
+    legend_items = [
+        ("Swapped Early Decay 0.96", PALETTE["sage"], ""),
+        ("Swapped Standard REINFORCE", PALETTE["terracotta"], ""),
+        ("From-Scratch Early Decay 0.96", PALETTE["ochre"], "6 3"),
+        ("From-Scratch Standard REINFORCE", PALETTE["teal"], "6 3"),
+    ]
+    assert_clean_label(title)
+    for lbl, _, _ in legend_items:
+        assert_clean_label(lbl)
+
+    cps = ff_summary["checkpoints"]
+    W, H = 760, 440
+    ml, mr, mt, mb = 68, 30, 88, 68
+    pw, ph = W - ml - mr, H - mt - mb
+
+    def x_px(idx: int) -> float:
+        return ml + pw * (idx / max(1, len(cps) - 1))
+
+    def y_px(pct: float) -> float:
+        return mt + ph * (1.0 - pct / 100.0)
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{svg_escape(title)}">',
+        f'<rect width="{W}" height="{H}" rx="12" fill="{PALETTE["bg"]}"/>',
+        f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" rx="6" fill="{PALETTE["panel"]}" stroke="{PALETTE["grid"]}"/>',
+        f'<text x="{ml}" y="28" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="{PALETTE["ink"]}">{svg_escape(title)}</text>',
+    ]
+    for idx, (lbl, col, dash) in enumerate(legend_items):
+        row = idx // 2
+        col_i = idx % 2
+        lx = ml + col_i * 310
+        ly = 48 + row * 20
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<line x1="{lx}" y1="{ly}" x2="{lx+20}" y2="{ly}" stroke="{col}" stroke-width="2.8"{dash_attr}/>')
+        parts.append(f'<circle cx="{lx+10}" cy="{ly}" r="3.6" fill="{col}"/>')
+        parts.append(f'<text x="{lx+26}" y="{ly+4}" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="{PALETTE["muted"]}">{svg_escape(lbl)}</text>')
+
+    for pct in (0, 25, 50, 75, 100):
+        yp = y_px(pct)
+        parts.append(f'<line x1="{ml}" y1="{yp:.1f}" x2="{ml+pw}" y2="{yp:.1f}" stroke="{PALETTE["grid"]}"/>')
+        parts.append(f'<text x="{ml-10}" y="{yp+4:.1f}" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["muted"]}">{pct}%</text>')
+
+    y_ch = y_px(12.5)
+    parts.append(f'<line x1="{ml}" y1="{y_ch:.1f}" x2="{ml+pw}" y2="{y_ch:.1f}" stroke="{PALETTE["axis"]}" stroke-dasharray="2 3"/>')
+    parts.append(f'<text x="20" y="{mt + ph/2:.1f}" transform="rotate(-90 20 {mt + ph/2:.1f})" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="{PALETTE["ink"]}">Analytical Accuracy %</text>')
+    inter5 = ff_summary["primaryInteraction5000"]
+    inter15 = ff_summary["secondaryInteraction15000"]
+    sub = (
+        f'Training Checkpoint Episodes · n = {ff_summary["nPairs"]} Independent Seed Pairs · '
+        f'Interaction 5k {inter5["mean"]*100:+.2f} ± {inter5["halfCi95"]*100:.2f} pp · '
+        f'15k {inter15["mean"]*100:+.2f} ± {inter15["halfCi95"]*100:.2f} pp'
+    )
+    parts.append(f'<text x="{ml + pw/2:.1f}" y="{H - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="{PALETTE["ink"]}">{svg_escape(sub)}</text>')
+
+    for idx, ep in enumerate(cps):
+        xp = x_px(idx)
+        parts.append(f'<line x1="{xp:.1f}" y1="{mt}" x2="{xp:.1f}" y2="{mt+ph}" stroke="{PALETTE["grid"]}" stroke-dasharray="2 4"/>')
+        parts.append(f'<text x="{xp:.1f}" y="{mt+ph+20:.1f}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="{PALETTE["ink"]}">{ep}</text>')
+
+    for key, col, dash in [
+        ("scratch_standard", PALETTE["teal"], "6 3"),
+        ("scratch_decay", PALETTE["ochre"], "6 3"),
+        ("swapped_decay", PALETTE["sage"], ""),
+        ("swapped_standard", PALETTE["terracotta"], ""),
+    ]:
+        series = ff_summary["byCheckpoint"][key]
+        up, lo, ln = [], [], []
+        for idx, stat in enumerate(series):
+            xp = x_px(idx)
+            ym = y_px(stat["mean"] * 100.0)
+            yhi = y_px(min(100.0, stat["ci95High"] * 100.0))
+            ylo = y_px(max(0.0, stat["ci95Low"] * 100.0))
+            up.append(f"{xp:.1f},{yhi:.1f}")
+            lo.append(f"{xp:.1f},{ylo:.1f}")
+            ln.append(f"{xp:.1f},{ym:.1f}")
+        parts.append(f'<polygon points="{" ".join(up + list(reversed(lo)))}" fill="{col}" fill-opacity="0.11"/>')
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ""
+        parts.append(f'<polyline points="{" ".join(ln)}" fill="none" stroke="{col}" stroke-width="2.5"{dash_attr}/>')
+        for idx, stat in enumerate(series):
+            xp = x_px(idx)
+            ym = y_px(stat["mean"] * 100.0)
+            if cps[idx] in (5000, 15000):
+                n_v = len(stat["values"])
+                for si, v in enumerate(stat["values"]):
+                    j = ((si - (n_v - 1) / 2.0) / max(1, n_v - 1)) * 16.0
+                    cx_dot = max(ml + 4.0, min(ml + pw - 4.0, xp + j))
+                    parts.append(f'<circle cx="{cx_dot:.1f}" cy="{y_px(v*100.0):.1f}" r="2.1" fill="{col}" fill-opacity="0.48"/>')
+            parts.append(f'<circle cx="{xp:.1f}" cy="{ym:.1f}" r="3.8" fill="{col}" stroke="#FFFFFF" stroke-width="1.2"/>')
+
+    parts.append("</svg>")
+    return "\n".join(parts)
+
+
 def process_main(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str, Optional[str]]:
     records = list(run_data["records"].values())
     csv_rows = []
@@ -950,54 +1122,58 @@ def process_noise(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
 
 
 def process_forgetting(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
-    records = sorted(run_data["records"].values(), key=lambda x: x["pairIndex"])
-    cps = records[0]["checkpoints"]
+    """
+    Single statistical source for Q19 forgetting study:
+    Recomputes ALL pair means, paired diffs, counts, CIs, CSV rows, and SVG series strictly
+    from raw AB and BA direction checkpoint arrays (redundancy consistency already verified <= 1e-9).
+    """
+    items = sorted(run_data["records"].items(), key=lambda kv: kv[1]["pairIndex"])
+    recomp_list = [rv.validate_forgetting_record_and_recompute(k, r) for k, r in items]
+    records = [r for _, r in items]
+    cps = recomp_list[0]["checkpoints"]
     i5k = cps.index(5000)
     i15k = cps.index(15000)
 
     csv_rows = []
-    for r in records:
-        ab_std = r["directions"]["AB"]["standard"]
-        ab_dec = r["directions"]["AB"]["decay"]
-        ba_std = r["directions"]["BA"]["standard"]
-        ba_dec = r["directions"]["BA"]["decay"]
-        p_std = r["pairMean"]["standard"]
-        p_dec = r["pairMean"]["decay"]
-        sc = r["scratch"]
+    for r, rc in zip(records, recomp_list):
+        pre_own = 0.5 * (float(r["pretrainCross"]["AA"]) + float(r["pretrainCross"]["BB"]))
+        pre_cross = 0.5 * (float(r["pretrainCross"]["AB"]) + float(r["pretrainCross"]["BA"]))
         csv_rows.append(
             {
                 "pairIndex": r["pairIndex"],
                 "seedA": r["seedA"],
                 "seedB": r["seedB"],
-                "preOwnMean": round(r["pretrainCross"]["ownMean"], 6),
-                "preCrossMean": round(r["pretrainCross"]["crossMean"], 6),
-                "AB_std_5000": round(ab_std[i5k]["analytical"], 6),
-                "AB_dec_5000": round(ab_dec[i5k]["analytical"], 6),
-                "BA_std_5000": round(ba_std[i5k]["analytical"], 6),
-                "BA_dec_5000": round(ba_dec[i5k]["analytical"], 6),
-                "pairMean_std_5000": round(p_std[i5k]["analytical"], 6),
-                "pairMean_dec_5000": round(p_dec[i5k]["analytical"], 6),
-                "diff_5000": round(r["diff5000"], 6),
-                "scratch_5000": round(sc[i5k]["analytical"], 6),
-                "pairMean_std_15000": round(p_std[i15k]["analytical"], 6),
-                "pairMean_dec_15000": round(p_dec[i15k]["analytical"], 6),
-                "diff_15000": round(r["diff15000"], 6),
-                "scratch_15000": round(sc[i15k]["analytical"], 6),
+                "preOwnMean": round(pre_own, 6),
+                "preCrossMean": round(pre_cross, 6),
+                "AB_std_5000": round(rc["abStd"][i5k], 6),
+                "AB_dec_5000": round(rc["abDec"][i5k], 6),
+                "BA_std_5000": round(rc["baStd"][i5k], 6),
+                "BA_dec_5000": round(rc["baDec"][i5k], 6),
+                "pairMean_std_5000": round(rc["pairStd"][i5k], 6),
+                "pairMean_dec_5000": round(rc["pairDec"][i5k], 6),
+                "diff_5000": round(rc["diff5000"], 6),
+                "scratch_5000": round(rc["scratch"][i5k], 6),
+                "pairMean_std_15000": round(rc["pairStd"][i15k], 6),
+                "pairMean_dec_15000": round(rc["pairDec"][i15k], 6),
+                "diff_15000": round(rc["diff15000"], 6),
+                "scratch_15000": round(rc["scratch"][i15k], 6),
             }
         )
     csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows)
 
     by_cp = {
-        "standard": [summarize([r["pairMean"]["standard"][i]["analytical"] for r in records]) for i in range(len(cps))],
-        "decay": [summarize([r["pairMean"]["decay"][i]["analytical"] for r in records]) for i in range(len(cps))],
-        "scratch": [summarize([r["scratch"][i]["analytical"] for r in records]) for i in range(len(cps))],
-        "diff": [summarize([r["pairMean"]["decay"][i]["analytical"] - r["pairMean"]["standard"][i]["analytical"] for r in records]) for i in range(len(cps))],
+        "standard": [summarize([rc["pairStd"][i] for rc in recomp_list]) for i in range(len(cps))],
+        "decay": [summarize([rc["pairDec"][i] for rc in recomp_list]) for i in range(len(cps))],
+        "scratch": [summarize([rc["scratch"][i] for rc in recomp_list]) for i in range(len(cps))],
+        "diff": [summarize([rc["pairDiff"][i] for rc in recomp_list]) for i in range(len(cps))],
     }
-    diff5k = summarize([r["diff5000"] for r in records])
-    diff15k = summarize([r["diff15000"] for r in records])
+    diff5k = by_cp["diff"][i5k]
+    diff15k = by_cp["diff"][i15k]
     return (
         {
             "unit": "independent seed pair (AB and BA averaged within pair)",
+            "sourceRule": "Recomputed strictly from raw directions.AB and directions.BA analytical arrays",
+            "consistencyTolerance": rv.CONSISTENCY_TOL,
             "K": records[0]["K"],
             "nPairs": len(records),
             "algoVersion": records[0].get("algoVersion"),
@@ -1007,10 +1183,126 @@ def process_forgetting(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
             "primaryDiff5000": diff5k,
             "secondaryDiff15000": diff15k,
             "byCheckpoint": by_cp,
-            "positiveCount5000": sum(1 for r in records if r["diff5000"] > 0),
-            "negativeOrZeroCount5000": sum(1 for r in records if r["diff5000"] <= 0),
-            "positiveCount15000": sum(1 for r in records if r["diff15000"] > 0),
-            "negativeOrZeroCount15000": sum(1 for r in records if r["diff15000"] <= 0),
+            "positiveCount5000": sum(1 for rc in recomp_list if rc["diff5000"] > 0),
+            "negativeOrZeroCount5000": sum(1 for rc in recomp_list if rc["diff5000"] <= 0),
+            "positiveCount15000": sum(1 for rc in recomp_list if rc["diff15000"] > 0),
+            "negativeOrZeroCount15000": sum(1 for rc in recomp_list if rc["diff15000"] <= 0),
+        },
+        csv_text,
+    )
+
+
+def process_forgetting_factorial(run_data: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
+    """
+    Single statistical source for Q27 2x2 factorial forgetting study:
+    Recomputes ALL 4 conditions, swappedEffect, scratchEffect, and interaction
+    strictly from raw directions.AB and directions.BA arrays (per-direction first,
+    then averaged within each pair -> n=20 independent seed pairs, NEVER 40).
+    Also summarizes directly measured gradient norms and policy entropy across pairs.
+    """
+    items = sorted(run_data["records"].items(), key=lambda kv: kv[1]["pairIndex"])
+    recomp_list = [rv.validate_factorial_record_and_recompute(k, r) for k, r in items]
+    records = [r for _, r in items]
+    cps = recomp_list[0]["checkpoints"]
+    i5k = cps.index(5000)
+    i15k = cps.index(15000)
+
+    csv_rows = []
+    for r, rc in zip(records, recomp_list):
+        pre_own = 0.5 * (float(r["pretrainCross"]["AA"]) + float(r["pretrainCross"]["BB"]))
+        pre_cross = 0.5 * (float(r["pretrainCross"]["AB"]) + float(r["pretrainCross"]["BA"]))
+        pc = rc["pairCond"]
+        csv_rows.append(
+            {
+                "pairIndex": r["pairIndex"],
+                "seedA": r["seedA"],
+                "seedB": r["seedB"],
+                "preOwnMean": round(pre_own, 6),
+                "preCrossMean": round(pre_cross, 6),
+                "swapped_std_5000": round(pc["swapped_standard"][i5k], 6),
+                "swapped_dec_5000": round(pc["swapped_decay"][i5k], 6),
+                "scratch_std_5000": round(pc["scratch_standard"][i5k], 6),
+                "scratch_dec_5000": round(pc["scratch_decay"][i5k], 6),
+                "swappedEffect_5000": round(rc["swappedEffect"][i5k], 6),
+                "scratchEffect_5000": round(rc["scratchEffect"][i5k], 6),
+                "interaction_AB_5000": round(rc["interactionByDir"]["AB"][i5k], 6),
+                "interaction_BA_5000": round(rc["interactionByDir"]["BA"][i5k], 6),
+                "interaction_5000": round(rc["interaction5000"], 6),
+                "swapped_std_15000": round(pc["swapped_standard"][i15k], 6),
+                "swapped_dec_15000": round(pc["swapped_decay"][i15k], 6),
+                "scratch_std_15000": round(pc["scratch_standard"][i15k], 6),
+                "scratch_dec_15000": round(pc["scratch_decay"][i15k], 6),
+                "swappedEffect_15000": round(rc["swappedEffect"][i15k], 6),
+                "scratchEffect_15000": round(rc["scratchEffect"][i15k], 6),
+                "interaction_AB_15000": round(rc["interactionByDir"]["AB"][i15k], 6),
+                "interaction_BA_15000": round(rc["interactionByDir"]["BA"][i15k], 6),
+                "interaction_15000": round(rc["interaction15000"], 6),
+            }
+        )
+    csv_text = render_csv_text(list(csv_rows[0].keys()), csv_rows)
+
+    by_cp: Dict[str, Any] = {}
+    for cond in rv.FACTORIAL_CONDITIONS:
+        by_cp[cond] = [summarize([rc["pairCond"][cond][i] for rc in recomp_list]) for i in range(len(cps))]
+    by_cp["swappedEffect"] = [summarize([rc["swappedEffect"][i] for rc in recomp_list]) for i in range(len(cps))]
+    by_cp["scratchEffect"] = [summarize([rc["scratchEffect"][i] for rc in recomp_list]) for i in range(len(cps))]
+    by_cp["interaction"] = [summarize([rc["interaction"][i] for rc in recomp_list]) for i in range(len(cps))]
+
+    # Direct measured mechanism diagnostics (averaged AB & BA within each pair, then summarized across n=20 pairs)
+    mech_fields = (
+        "senderEntropyNats",
+        "receiverEntropyNats",
+        "logitL2Norm",
+        "rewardGradNorm",
+        "entropyGradNorm",
+        "decayDeltaNorm",
+        "policyStepNorm",
+    )
+    mechanism: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
+    sample_pt = records[0]["directions"]["AB"]["swapped_standard"][0]
+    if all(f in sample_pt for f in mech_fields):
+        for cond in rv.FACTORIAL_CONDITIONS:
+            mechanism[cond] = {}
+            for mf in mech_fields:
+                cp_stats = []
+                for ci in range(len(cps)):
+                    pair_vals = [
+                        0.5 * (
+                            float(r["directions"]["AB"][cond][ci][mf])
+                            + float(r["directions"]["BA"][cond][ci][mf])
+                        )
+                        for r in records
+                    ]
+                    cp_stats.append(summarize(pair_vals))
+                mechanism[cond][mf] = cp_stats
+
+    return (
+        {
+            "unit": "independent seed pair (AB and BA averaged within pair; never 40)",
+            "sourceRule": "Recomputed strictly from raw directions.AB and directions.BA 4-condition arrays",
+            "consistencyTolerance": rv.CONSISTENCY_TOL,
+            "K": records[0]["K"],
+            "nPairs": len(records),
+            "algoVersion": records[0].get("algoVersion"),
+            "decayFactor": records[0]["decayFactor"],
+            "decayUntilEpisodes": records[0]["decayUntilEpisodes"],
+            "checkpoints": cps,
+            "primaryInteraction5000": by_cp["interaction"][i5k],
+            "secondaryInteraction15000": by_cp["interaction"][i15k],
+            "swappedEffect5000": by_cp["swappedEffect"][i5k],
+            "scratchEffect5000": by_cp["scratchEffect"][i5k],
+            "swappedEffect15000": by_cp["swappedEffect"][i15k],
+            "scratchEffect15000": by_cp["scratchEffect"][i15k],
+            "byCheckpoint": by_cp,
+            "mechanismByCondition": mechanism,
+            "positiveInteractionCount5000": sum(1 for rc in recomp_list if rc["interaction5000"] > 0),
+            "negativeOrZeroInteractionCount5000": sum(1 for rc in recomp_list if rc["interaction5000"] <= 0),
+            "positiveInteractionCount15000": sum(1 for rc in recomp_list if rc["interaction15000"] > 0),
+            "negativeOrZeroInteractionCount15000": sum(1 for rc in recomp_list if rc["interaction15000"] <= 0),
+            "positiveSwappedEffectCount5000": sum(1 for rc in recomp_list if rc["swappedEffect"][i5k] > 0),
+            "positiveScratchEffectCount5000": sum(1 for rc in recomp_list if rc["scratchEffect"][i5k] > 0),
+            "positiveSwappedEffectCount15000": sum(1 for rc in recomp_list if rc["swappedEffect"][i15k] > 0),
+            "positiveScratchEffectCount15000": sum(1 for rc in recomp_list if rc["scratchEffect"][i15k] > 0),
         },
         csv_text,
     )
@@ -1024,7 +1316,9 @@ def main() -> int:
     parser.add_argument("--main", type=str, default="runs/004")
     parser.add_argument("--pop", type=str, default="runs/005_full")
     parser.add_argument("--noise", type=str, default="runs/006")
-    parser.add_argument("--forgetting", type=str, default=None)
+    parser.add_argument("--forgetting", type=str, default="runs/009")
+    parser.add_argument("--forgetting-factorial", type=str, default="runs/010")
+    parser.add_argument("--slim", action="store_true", help="Explicitly omit forgetting/factorial outputs (requires non-default --out-dir and --data-dir)")
     parser.add_argument("--out-dir", type=str, default="reports")
     parser.add_argument("--data-dir", type=str, default="data")
     args = parser.parse_args()
@@ -1035,6 +1329,16 @@ def main() -> int:
 
     # STAGE 1: Strict validation & in-memory generation (ZERO disk writes until 100% validated!)
     try:
+        if args.slim:
+            if reports_dir.resolve() == (ROOT / "reports").resolve() or data_dir.resolve() == (ROOT / "data").resolve():
+                raise ValueError("--slim report mode cannot overwrite default 'reports/' or 'data/'; specify separate --out-dir and --data-dir.")
+
+        # Pre-check ablation directories do not alias the same path
+        if resolve_path(args.ablation_ac).resolve() == resolve_path(args.ablation_ac_extra).resolve():
+            raise ValueError(
+                f"--ablation-ac and --ablation-ac-extra point to the same directory ('{args.ablation_ac}'). Refusing duplicate merge."
+            )
+
         lr_run, lr_prov = load_and_validate_run(args.ablation_lr, "ablation", allow_multiple_methods=True)
         ac_run, ac_prov = load_and_validate_run(args.ablation_ac, "ablation", allow_multiple_methods=True)
         ac_extra, ac_extra_prov = load_and_validate_run(args.ablation_ac_extra, "ablation", allow_multiple_methods=True)
@@ -1044,19 +1348,34 @@ def main() -> int:
 
         fg_run = None
         fg_prov = None
-        if args.forgetting:
+        if not args.slim and args.forgetting:
             fg_run, fg_prov = load_and_validate_run(args.forgetting, "forgetting", allow_multiple_methods=False)
 
-        # Merge ablation_ac + ablation_ac_extra and verify uniqueness across merged set
+        ff_run = None
+        ff_prov = None
+        if not args.slim and args.forgetting_factorial:
+            ff_run, ff_prov = load_and_validate_run(args.forgetting_factorial, "forgetting_factorial", allow_multiple_methods=False)
+
+        # Merge ablation_ac + ablation_ac_extra: detect duplicate keys & duplicate (K, method, pairIndex/seedPair) BEFORE merging!
+        overlap_keys = sorted(set(ac_run["records"].keys()) & set(ac_extra["records"].keys()))
+        if overlap_keys:
+            raise ValueError(
+                f"Duplicate record keys across --ablation-ac and --ablation-ac-extra ({len(overlap_keys)} collisions, first: {overlap_keys[0]!r})."
+            )
         merged_ac_records = {}
         merged_ac_records.update(ac_run["records"])
         merged_ac_records.update(ac_extra["records"])
         seen_ac = set()
-        for r in merged_ac_records.values():
+        seen_ac_seeds = set()
+        for k, r in merged_ac_records.items():
             uid = (r["K"], r["method"], r["pairIndex"])
             if uid in seen_ac:
-                raise ValueError(f"Duplicate merged ablation record: {uid}")
+                raise ValueError(f"Duplicate merged ablation record identity {uid} at key {k!r}")
             seen_ac.add(uid)
+            suid = (r["K"], r["method"], r["seedA"], r["seedB"])
+            if suid in seen_ac_seeds:
+                raise ValueError(f"Duplicate merged ablation seed pair {suid} at key {k!r}")
+            seen_ac_seeds.add(suid)
 
         summary: Dict[str, Any] = {
             "provenance": {
@@ -1121,6 +1440,13 @@ def main() -> int:
             staged_writes.append((reports_dir / "forgetting_pairs.csv", fg_csv))
             staged_writes.append((charts_dir / "forgetting_paired.svg", build_forgetting_svg(fg_sum)))
 
+        if ff_run is not None:
+            summary["provenance"]["forgettingFactorial"] = ff_prov
+            ff_sum, ff_csv = process_forgetting_factorial(ff_run)
+            summary["forgettingFactorial"] = ff_sum
+            staged_writes.append((reports_dir / "forgetting_factorial_pairs.csv", ff_csv))
+            staged_writes.append((charts_dir / "forgetting_factorial.svg", build_forgetting_factorial_svg(ff_sum)))
+
         staged_writes.append((reports_dir / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2)))
         exp_js = (
             "/* Auto-generated by report.py from verified experiment runs. */\n"
@@ -1134,9 +1460,12 @@ def main() -> int:
         print(f"[REPORT ERROR] Validation failed; zero output files were overwritten.\n  Reason: {exc}", file=sys.stderr)
         return 1
 
-    # STAGE 2: Atomic commit of all validated outputs
-    for path, content in staged_writes:
-        atomic_write_text(path, content)
+    # STAGE 2: Transactional staging, replacement, and automatic rollback on failure
+    try:
+        commit_staged_files(staged_writes)
+    except Exception as exc:
+        print(f"[REPORT ERROR] Output commit failed; all pre-existing files rolled back.\n  Reason: {exc}", file=sys.stderr)
+        return 1
 
     print(f"[REPORT] Validated inputs and wrote {len(staged_writes)} files to '{reports_dir}' and '{data_dir}'.")
     return 0

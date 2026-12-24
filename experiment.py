@@ -34,10 +34,11 @@ os.environ["MKL_NUM_THREADS"] = "1"
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
+import run_validation as rv
 
 STOP_FILE = ROOT / "STOP_REQUESTED"
-RUN_MANIFEST_SCHEMA = "signallab.run.v2"
-ALLOWED_MODES = ("smoke", "ablation", "main", "population", "noise", "forgetting")
+RUN_MANIFEST_SCHEMA = rv.RUN_MANIFEST_SCHEMA
+ALLOWED_MODES = ("smoke", "ablation", "main", "population", "noise", "forgetting", "forgetting_factorial")
 
 
 def atomic_write_json(path: Path, data: Any) -> None:
@@ -49,160 +50,18 @@ def atomic_write_json(path: Path, data: Any) -> None:
 
 
 def canonical_hash(obj: Any) -> str:
-    raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(raw).hexdigest()
+    return rv.canonical_hash(obj)
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-
-
-def normalize_trainer_spec(raw: Dict[str, Any], algo_version: str) -> Dict[str, Any]:
-    merged = slp.merge_config({**raw, "K": raw.get("K", 8), "algoVersion": algo_version})
-    # Exclude K from shared trainer template when K varies across KList; keep K explicit per mode
-    out = dict(merged)
-    out.pop("K", None)
-    return out
+    return rv.now_iso()
 
 
 def build_run_manifest(mode: str, cfg_doc: Dict[str, Any], algo_version: str) -> Dict[str, Any]:
-    if mode not in ALLOWED_MODES:
-        raise ValueError(f"Unsupported mode: {mode}")
-    if algo_version not in slp.SUPPORTED_ALGO_VERSIONS:
-        raise ValueError(f"Unsupported algoVersion: {algo_version}")
-
-    if mode in ("smoke", "main"):
-        k_list = [int(k) for k in cfg_doc["KList"]]
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        effective_spec = {
-            "methodName": str(cfg_doc["methodName"]),
-            "KList": k_list,
-            "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc.get("baseSeedA", 1001)),
-            "baseSeedB": int(cfg_doc.get("baseSeedB", 2001)),
-            "seedStep": int(cfg_doc.get("seedStep", 10)),
-            "episodesPerTeam": int(cfg_doc["episodesPerTeam"]),
-            "trainCheckpoints": [int(x) for x in cfg_doc.get("trainCheckpoints", [])],
-            "readaptEpisodes": int(cfg_doc.get("readaptEpisodes", 0)),
-            "readaptCheckpoints": [int(x) for x in cfg_doc.get("readaptCheckpoints", [])],
-            "mcEvalEpisodes": int(cfg_doc.get("mcEvalEpisodes", 2000)),
-            "trainer": normalize_trainer_spec(cfg_doc["trainer"], algo_version),
-        }
-        expected_count = len(k_list) * n_pairs
-    elif mode == "ablation":
-        k_list = [int(k) for k in cfg_doc["KList"]]
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        variants = [
-            {
-                "name": str(v["name"]),
-                "trainer": normalize_trainer_spec(v["trainer"], algo_version),
-            }
-            for v in cfg_doc["variants"]
-        ]
-        effective_spec = {
-            "KList": k_list,
-            "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc.get("baseSeedA", 3001)),
-            "baseSeedB": int(cfg_doc.get("baseSeedB", 4001)),
-            "seedStep": int(cfg_doc.get("seedStep", 10)),
-            "episodesPerTeam": int(cfg_doc["episodesPerTeam"]),
-            "trainCheckpoints": [int(x) for x in cfg_doc.get("trainCheckpoints", [])],
-            "mcEvalEpisodes": int(cfg_doc.get("mcEvalEpisodes", 1000)),
-            "variants": variants,
-        }
-        expected_count = len(variants) * len(k_list) * n_pairs
-    elif mode == "population":
-        k_list = [int(k) for k in cfg_doc["KList"]]
-        modes = [str(m) for m in cfg_doc.get("modes", ["fixed", "rotating"])]
-        n_groups = int(cfg_doc["numGroups"])
-        effective_spec = {
-            "methodName": str(cfg_doc.get("methodName", "population")),
-            "KList": k_list,
-            "modes": modes,
-            "N": int(cfg_doc.get("N", 3)),
-            "degree": int(cfg_doc.get("degree", 2)),
-            "episodesPerAgent": int(cfg_doc["episodesPerAgent"]),
-            "numGroups": n_groups,
-            "baseSeed": int(cfg_doc.get("baseSeed", 5001)),
-            "trainer": normalize_trainer_spec(cfg_doc["trainer"], algo_version),
-        }
-        expected_count = len(k_list) * len(modes) * n_groups
-    elif mode == "noise":
-        k_list = [int(k) for k in cfg_doc["KList"]]
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        effective_spec = {
-            "methodName": str(cfg_doc.get("methodName", "noise")),
-            "KList": k_list,
-            "noiseLevels": [float(x) for x in cfg_doc["noiseLevels"]],
-            "episodesPerTeam": int(cfg_doc["episodesPerTeam"]),
-            "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc.get("baseSeedA", 7001)),
-            "baseSeedB": int(cfg_doc.get("baseSeedB", 8001)),
-            "seedStep": int(cfg_doc.get("seedStep", 10)),
-            "trainer": normalize_trainer_spec(cfg_doc["trainer"], algo_version),
-        }
-        expected_count = len(k_list) * n_pairs
-    elif mode == "forgetting":
-        n_pairs = int(cfg_doc["numSeedPairs"])
-        effective_spec = {
-            "methodName": str(cfg_doc.get("methodName", "paired_forgetting_study")),
-            "K": int(cfg_doc.get("K", 8)),
-            "numSeedPairs": n_pairs,
-            "baseSeedA": int(cfg_doc["baseSeedA"]),
-            "baseSeedB": int(cfg_doc["baseSeedB"]),
-            "seedStep": int(cfg_doc.get("seedStep", 10)),
-            "pretrainEpisodes": int(cfg_doc["pretrainEpisodes"]),
-            "readaptEpisodes": int(cfg_doc["readaptEpisodes"]),
-            "checkpoints": [int(x) for x in cfg_doc["checkpoints"]],
-            "decayFactor": float(cfg_doc["decayFactor"]),
-            "decayUntilEpisodes": int(cfg_doc["decayUntilEpisodes"]),
-            "directions": [str(d) for d in cfg_doc.get("directions", ["AB", "BA"])],
-            "trainer": normalize_trainer_spec(cfg_doc["trainer"], algo_version),
-        }
-        expected_count = n_pairs
-    else:
-        raise ValueError(f"Unhandled mode: {mode}")
-
-    identity_core = {
-        "mode": mode,
-        "engine": "python",
-        "algoVersion": algo_version,
-        "seedDerivationRule": slp.SEED_DERIVATION_RULE,
-        "effectiveSpec": effective_spec,
-    }
-    plan_hash = canonical_hash(identity_core)
-    return {
-        "schemaVersion": RUN_MANIFEST_SCHEMA,
-        "createdAt": now_iso(),
-        "mode": mode,
-        "engine": "python",
-        "algoVersion": algo_version,
-        "seedDerivationRule": slp.SEED_DERIVATION_RULE,
-        "provenance": slp.get_engine_provenance(algo_version),
-        "planHash": plan_hash,
-        "expectedRecordCount": expected_count,
-        "effectiveSpec": effective_spec,
-    }
-
-
-def diff_dicts(old: Any, new: Any, prefix: str = "") -> List[str]:
-    diffs: List[str] = []
-    if type(old) is not type(new):
-        diffs.append(f"{prefix or '<root>'}: {old!r} != {new!r}")
-        return diffs
-    if isinstance(old, dict):
-        keys = sorted(set(old.keys()) | set(new.keys()))
-        for k in keys:
-            p = f"{prefix}.{k}" if prefix else k
-            if k not in old:
-                diffs.append(f"{p}: <missing> -> {new[k]!r}")
-            elif k not in new:
-                diffs.append(f"{p}: {old[k]!r} -> <missing>")
-            else:
-                diffs.extend(diff_dicts(old[k], new[k], p))
-    elif old != new:
-        diffs.append(f"{prefix or '<root>'}: {old!r} -> {new!r}")
-    return diffs
+    manifest = rv.build_run_manifest(mode, cfg_doc, algo_version)
+    # Also eagerly verify expected plan (catches duplicate seed pairs / seedStep=0 before touching disk)
+    rv.generate_expected_plan(manifest)
+    return manifest
 
 
 def prepare_and_guard_run_dir(
@@ -212,58 +71,69 @@ def prepare_and_guard_run_dir(
     resume: bool,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """
-    Validate run directory identity BEFORE writing any file.
-    Raises SystemExit(2) on any conflict without modifying existing files.
+    Validate run directory identity, config_used, results top-level metadata, and every stored record
+    BEFORE writing a single byte. Raises SystemExit(2) on any conflict without modifying existing files.
     """
+    if run_dir.exists() and not run_dir.is_dir():
+        print(f"[ERROR] Run path '{run_dir}' exists and is not a directory.", file=sys.stderr)
+        raise SystemExit(2)
+
     results_path = run_dir / "results.json"
     manifest_path = run_dir / "run_manifest.json"
-    has_existing = results_path.exists() or manifest_path.exists()
+    dir_has_any_entries = run_dir.exists() and any(run_dir.iterdir())
 
-    if has_existing and not resume:
+    if dir_has_any_entries and not resume:
         print(
-            f"[ERROR] Run directory '{run_dir}' already contains existing experiment data.\n"
+            f"[ERROR] Run directory '{run_dir}' already exists and is non-empty.\n"
             f"        Refusing to overwrite without --resume. Pass --resume with the exact matching config,\n"
             f"        or specify a new unused --run-dir.",
             file=sys.stderr,
         )
         raise SystemExit(2)
 
-    if results_path.exists() and not manifest_path.exists():
+    if dir_has_any_entries and not manifest_path.exists():
         print(
-            f"[ERROR] Run directory '{run_dir}' is a legacy historical run without run_manifest.json.\n"
-            f"        Historical runs are strictly read-only. Create a new numbered --run-dir instead.",
+            f"[ERROR] Run directory '{run_dir}' is non-empty and lacks run_manifest.json (legacy/historical directory).\n"
+            f"        Historical runs are strictly read-only and never treated as empty. Use a new --run-dir.",
             file=sys.stderr,
         )
         raise SystemExit(2)
 
     if manifest_path.exists():
-        existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if existing_manifest.get("planHash") != manifest["planHash"]:
-            diffs = []
-            for field in ("mode", "engine", "algoVersion", "seedDerivationRule"):
-                if existing_manifest.get(field) != manifest.get(field):
-                    diffs.append(f"{field}: {existing_manifest.get(field)!r} -> {manifest.get(field)!r}")
-            diffs.extend(diff_dicts(existing_manifest.get("effectiveSpec", {}), manifest["effectiveSpec"], "effectiveSpec"))
+        try:
+            existing_manifest, validated_data, _ = rv.validate_manifested_run(
+                run_dir,
+                expected_experiment=rv.mode_to_experiment_type(manifest["mode"]),
+                require_complete=False,
+                expected_manifest=manifest,
+                allow_multiple_methods=(manifest["mode"] == "ablation"),
+            )
+        except rv.RunValidationError as exc:
             print(
-                f"[ERROR] Run identity conflict in '{run_dir}'! Refusing to mix different experiments.\n"
-                f"        Existing planHash: {existing_manifest.get('planHash', '<none>')[:16]}\n"
-                f"        New      planHash: {manifest['planHash'][:16]}\n"
-                f"        Differences:\n          - " + "\n          - ".join(diffs[:12]) + "\n"
-                f"        Use a new --run-dir for the modified experiment.",
+                f"[ERROR] Run validation failed on '{run_dir}'; refusing to resume and leaving all files untouched.\n"
+                f"        Reason: {exc}",
                 file=sys.stderr,
             )
             raise SystemExit(2)
 
         if results_path.exists():
-            store = json.loads(results_path.read_text(encoding="utf-8"))
+            store = validated_data
         else:
             store = create_empty_store(existing_manifest)
         return existing_manifest, store
 
-    # Fresh directory: atomically persist normalized run_manifest.json and config_used.json BEFORE batch 0
+    # Fresh empty directory: atomically persist normalized run_manifest.json and config_used.json BEFORE batch 0
     run_dir.mkdir(parents=True, exist_ok=True)
     atomic_write_json(manifest_path, manifest)
-    atomic_write_json(run_dir / "config_used.json", {**cfg_doc, "_effectiveSpec": manifest["effectiveSpec"], "_algoVersion": manifest["algoVersion"], "_planHash": manifest["planHash"]})
+    atomic_write_json(
+        run_dir / "config_used.json",
+        {
+            **cfg_doc,
+            "_effectiveSpec": manifest["effectiveSpec"],
+            "_algoVersion": manifest["algoVersion"],
+            "_planHash": manifest["planHash"],
+        },
+    )
     store = create_empty_store(manifest)
     return manifest, store
 
@@ -774,9 +644,11 @@ def run_forgetting(args: argparse.Namespace, manifest: Dict[str, Any], store: Di
             if direction == "AB":
                 s_pol, r_pol = team_a["sender"], team_b["receiver"]
                 dir_seed = seed_a * 31 + seed_b
-            else:
+            elif direction == "BA":
                 s_pol, r_pol = team_b["sender"], team_a["receiver"]
                 dir_seed = seed_b * 31 + seed_a
+            else:
+                raise rv.RunValidationError(f"Unsupported direction {direction!r}; must be 'AB' or 'BA'.")
             shared_rng_tag = f"readapt-{direction}"
 
             p_std = slp.create_readapt_state(s_pol, r_pol, dir_seed, direction, rng_tag=shared_rng_tag)
@@ -845,6 +717,224 @@ def run_forgetting(args: argparse.Namespace, manifest: Dict[str, Any], store: Di
     return 0
 
 
+def train_factorial_condition_instrumented(
+    pair_state: Dict[str, Any],
+    target_ep: int,
+    cfg: Dict[str, Any],
+    checkpoints: List[int],
+    decay_factor: float = 1.0,
+    decay_until: int = 0,
+) -> List[Dict[str, Any]]:
+    targets = sorted(checkpoints)
+    recorded: List[Dict[str, Any]] = []
+    next_idx = 0
+
+    n_b = 0
+    sum_rew_g = 0.0
+    sum_ent_g = 0.0
+    sum_dec_d = 0.0
+    sum_step = 0.0
+
+    def maybe_record() -> None:
+        nonlocal next_idx, n_b, sum_rew_g, sum_ent_g, sum_dec_d, sum_step
+        while next_idx < len(targets) and pair_state["episodes"] >= targets[next_idx]:
+            S = slp.softmax_matrix(pair_state["sender"]["logits"])
+            R = slp.softmax_matrix(pair_state["receiver"]["logits"])
+            ent = slp.compute_policy_entropy_stats(S, R)
+            inv_n = (1.0 / n_b) if n_b > 0 else 0.0
+            recorded.append(
+                {
+                    "episodes": pair_state["episodes"],
+                    "analytical": slp.compute_analytical_accuracy(S, R, cfg["noiseP"]),
+                    "greedy": slp.compute_greedy_accuracy(S, R, cfg["noiseP"]),
+                    "senderEntropyNats": round(ent["senderEntropyNats"], 6),
+                    "receiverEntropyNats": round(ent["receiverEntropyNats"], 6),
+                    "weightedReceiverEntropyNats": round(ent["weightedReceiverEntropyNats"], 6),
+                    "logitL2Norm": round(slp.matrix_l2_norm(pair_state["sender"]["logits"], pair_state["receiver"]["logits"]), 6),
+                    "batchesInInterval": n_b,
+                    "rewardGradNorm": round(sum_rew_g * inv_n, 6),
+                    "entropyGradNorm": round(sum_ent_g * inv_n, 6),
+                    "decayDeltaNorm": round(sum_dec_d * inv_n, 6),
+                    "policyStepNorm": round(sum_step * inv_n, 6),
+                }
+            )
+            n_b = 0
+            sum_rew_g = 0.0
+            sum_ent_g = 0.0
+            sum_dec_d = 0.0
+            sum_step = 0.0
+            next_idx += 1
+
+    maybe_record()
+    while pair_state["episodes"] < target_ep:
+        res = slp.train_batch_instrumented(pair_state, cfg, decay_factor=decay_factor, decay_until=decay_until)
+        n_b += 1
+        sum_rew_g += res["rewardGradNorm"]
+        sum_ent_g += res["entropyGradNorm"]
+        sum_dec_d += res["decayDeltaNorm"]
+        sum_step += res["policyStepNorm"]
+        maybe_record()
+    return recorded
+
+
+def run_forgetting_factorial(args: argparse.Namespace, manifest: Dict[str, Any], store: Dict[str, Any], run_dir: Path, deadline_mono: float) -> int:
+    """
+    Q27 2x2 Factorial Paired Forgetting Study:
+    - Fresh non-overlapping seeds (default A=13001+10i, B=14001+10i, K=8, n=20).
+    - Pretrains Team A & Team B for pretrainEpisodes (15,000) under py-ref-v1.
+    - For BOTH directions (AB and BA), evaluates 4 conditions:
+        1. swapped_standard: frozen swapped (S_i, R_j) clone, no decay
+        2. swapped_decay:    exact same frozen swapped clone, early decay (0.96 for first 2,000 ep)
+        3. scratch_standard: fresh random-init clone (independent substream), no decay
+        4. scratch_decay:    exact same random-init clone, early decay (0.96 for first 2,000 ep)
+    - All 4 conditions within (pair, direction) share the EXACT SAME initial training RNG stream
+      (condition/method name NEVER enters seed derivation).
+    - Records policy fingerprints, shared initial RNG state, accuracy, policy entropy, and direct
+      interval-mean L2 norms of reward gradient, entropy gradient, decay update, and policy step.
+    """
+    spec = manifest["effectiveSpec"]
+    plan_hash = manifest["planHash"][:12]
+    algo_version = manifest["algoVersion"]
+    K = spec["K"]
+    cfg = slp.merge_config({**spec["trainer"], "K": K, "algoVersion": algo_version})
+    cps = spec["checkpoints"]
+    decay_factor = spec["decayFactor"]
+    decay_until = spec["decayUntilEpisodes"]
+    completed_this_run = 0
+    skipped = 0
+
+    for idx in range(spec["numSeedPairs"]):
+        seed_a = spec["baseSeedA"] + idx * spec["seedStep"]
+        seed_b = spec["baseSeedB"] + idx * spec["seedStep"]
+        key = f"forgetting_factorial|{spec['methodName']}|{algo_version}|{plan_hash}|K{K}|pair{idx}|s{seed_a}_{seed_b}"
+        if args.resume and key in store["records"]:
+            skipped += 1
+            continue
+        stop, reason = should_stop(deadline_mono)
+        if stop:
+            save_store(run_dir, store)
+            print(f"[STOP] {reason}. Completed {completed_this_run}, skipped {skipped}.")
+            return 0
+
+        t0 = time.perf_counter()
+        team_a = slp.create_pair_state(seed_a, "A", cfg)
+        team_b = slp.create_pair_state(seed_b, "B", cfg)
+        slp.train_pair_to_episodes(team_a, spec["pretrainEpisodes"], cfg)
+        slp.train_pair_to_episodes(team_b, spec["pretrainEpisodes"], cfg)
+        pre_cross = slp.compute_cross_team_matrix(team_a, team_b, cfg["noiseP"])
+        orig_a_fp = slp.policy_fingerprint(team_a["sender"], team_a["receiver"])
+        orig_b_fp = slp.policy_fingerprint(team_b["sender"], team_b["receiver"])
+
+        dir_results: Dict[str, Any] = {}
+        for direction in spec["directions"]:
+            if direction == "AB":
+                s_pol, r_pol = team_a["sender"], team_b["receiver"]
+                dir_seed = seed_a * 31 + seed_b
+            elif direction == "BA":
+                s_pol, r_pol = team_b["sender"], team_a["receiver"]
+                dir_seed = seed_b * 31 + seed_a
+            else:
+                raise rv.RunValidationError(f"Unsupported direction {direction!r}; must be 'AB' or 'BA'.")
+
+            # Shared pre-scheduled training RNG (method/condition name strictly excluded!)
+            shared_rng_tag = f"factorial-{direction}-train"
+            # Independent scratch initialization substream
+            scratch_init_tag = f"factorial-{direction}-scratch-init"
+            scratch_init_seed = slp.derive_seed(dir_seed, scratch_init_tag)
+            scratch_base = slp.create_pair_state(scratch_init_seed, f"Scratch_{direction}", cfg)
+
+            p_sw_std = slp.create_readapt_state(s_pol, r_pol, dir_seed, direction, rng_tag=shared_rng_tag)
+            p_sw_dec = slp.create_readapt_state(s_pol, r_pol, dir_seed, direction, rng_tag=shared_rng_tag)
+            p_sc_std = slp.create_readapt_state(scratch_base["sender"], scratch_base["receiver"], dir_seed, direction, rng_tag=shared_rng_tag)
+            p_sc_dec = slp.create_readapt_state(scratch_base["sender"], scratch_base["receiver"], dir_seed, direction, rng_tag=shared_rng_tag)
+
+            sw_fp_std = slp.policy_fingerprint(p_sw_std["sender"], p_sw_std["receiver"])
+            sw_fp_dec = slp.policy_fingerprint(p_sw_dec["sender"], p_sw_dec["receiver"])
+            sc_fp_std = slp.policy_fingerprint(p_sc_std["sender"], p_sc_std["receiver"])
+            sc_fp_dec = slp.policy_fingerprint(p_sc_dec["sender"], p_sc_dec["receiver"])
+            assert sw_fp_std == sw_fp_dec, "Swapped initial policy clones must be bit-identical!"
+            assert sc_fp_std == sc_fp_dec, "Scratch initial policy clones must be bit-identical!"
+            assert sw_fp_std != sc_fp_std, "Swapped and scratch initializations must differ!"
+
+            rng_states = {
+                p_sw_std["trainRng"].get_state(),
+                p_sw_dec["trainRng"].get_state(),
+                p_sc_std["trainRng"].get_state(),
+                p_sc_dec["trainRng"].get_state(),
+            }
+            assert len(rng_states) == 1, f"All 4 conditions must share identical initial RNG state, got {rng_states}"
+            shared_init_rng = next(iter(rng_states))
+
+            c_sw_std = train_factorial_condition_instrumented(p_sw_std, spec["readaptEpisodes"], cfg, cps, 1.0, 0)
+            c_sw_dec = train_factorial_condition_instrumented(p_sw_dec, spec["readaptEpisodes"], cfg, cps, decay_factor, decay_until)
+            c_sc_std = train_factorial_condition_instrumented(p_sc_std, spec["readaptEpisodes"], cfg, cps, 1.0, 0)
+            c_sc_dec = train_factorial_condition_instrumented(p_sc_dec, spec["readaptEpisodes"], cfg, cps, decay_factor, decay_until)
+
+            dir_results[direction] = {
+                "dirSeed": dir_seed,
+                "sharedRngTag": shared_rng_tag,
+                "scratchInitTag": scratch_init_tag,
+                "scratchInitSeed": scratch_init_seed,
+                "sharedInitialRngState": shared_init_rng,
+                "swappedInitFingerprint": sw_fp_std,
+                "scratchInitFingerprint": sc_fp_std,
+                "swapped_standard": c_sw_std,
+                "swapped_decay": c_sw_dec,
+                "scratch_standard": c_sc_std,
+                "scratch_decay": c_sc_dec,
+            }
+
+        # Verify frozen original teams remained 100% untouched
+        assert slp.policy_fingerprint(team_a["sender"], team_a["receiver"]) == orig_a_fp
+        assert slp.policy_fingerprint(team_b["sender"], team_b["receiver"]) == orig_b_fp
+        assert slp.compute_cross_team_matrix(team_a, team_b, cfg["noiseP"])["AA"] == pre_cross["AA"]
+        elapsed = time.perf_counter() - t0
+
+        # Compute per-direction interaction then average within pair
+        i5k = cps.index(5000)
+        i15k = cps.index(15000)
+        def _dir_inter(d: str, ci: int) -> float:
+            dr = dir_results[d]
+            sw_eff = dr["swapped_decay"][ci]["analytical"] - dr["swapped_standard"][ci]["analytical"]
+            sc_eff = dr["scratch_decay"][ci]["analytical"] - dr["scratch_standard"][ci]["analytical"]
+            return sw_eff - sc_eff
+
+        inter_5k = sum(_dir_inter(d, i5k) for d in spec["directions"]) / len(spec["directions"])
+        inter_15k = sum(_dir_inter(d, i15k) for d in spec["directions"]) / len(spec["directions"])
+        sw_eff_5k = sum(dir_results[d]["swapped_decay"][i5k]["analytical"] - dir_results[d]["swapped_standard"][i5k]["analytical"] for d in spec["directions"]) / len(spec["directions"])
+        sc_eff_5k = sum(dir_results[d]["scratch_decay"][i5k]["analytical"] - dir_results[d]["scratch_standard"][i5k]["analytical"] for d in spec["directions"]) / len(spec["directions"])
+
+        store["records"][key] = {
+            "experiment": "forgetting_factorial",
+            "method": spec["methodName"],
+            "algoVersion": algo_version,
+            "K": K,
+            "pairIndex": idx,
+            "seedA": seed_a,
+            "seedB": seed_b,
+            "pretrainEpisodes": spec["pretrainEpisodes"],
+            "readaptEpisodes": spec["readaptEpisodes"],
+            "decayFactor": decay_factor,
+            "decayUntilEpisodes": decay_until,
+            "checkpoints": cps,
+            "pretrainCross": pre_cross,
+            "directions": dir_results,
+            "interaction5000": inter_5k,
+            "interaction15000": inter_15k,
+            "elapsedSeconds": round(elapsed, 4),
+        }
+        save_store(run_dir, store)
+        completed_this_run += 1
+        print(
+            f"[factorial:{algo_version}] pair={idx:2d} ({seed_a}/{seed_b}) | "
+            f"@5k swEff={sw_eff_5k*100:+6.2f}pp scEff={sc_eff_5k*100:+6.2f}pp inter={inter_5k*100:+6.2f}pp | "
+            f"@15k inter={inter_15k*100:+6.2f}pp ({elapsed:.2f}s)"
+        )
+
+    print(f"[DONE] mode=forgetting_factorial algo={algo_version} run_dir={run_dir} | newly_run={completed_this_run}, skipped={skipped}, total={len(store['records'])}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="SignalLab offline experiment runner")
     parser.add_argument("--mode", choices=ALLOWED_MODES, default="smoke")
@@ -863,7 +953,11 @@ def main() -> int:
         cfg_doc = json.load(f)
 
     algo_version = args.algo_version or cfg_doc.get("algoVersion") or slp.DEFAULT_ALGO_VERSION
-    manifest = build_run_manifest(args.mode, cfg_doc, algo_version)
+    try:
+        manifest = build_run_manifest(args.mode, cfg_doc, algo_version)
+    except (rv.RunValidationError, ValueError, KeyError) as exc:
+        print(f"[ERROR] Invalid experiment configuration: {exc}", file=sys.stderr)
+        return 2
     run_dir = (ROOT / args.run_dir) if not os.path.isabs(args.run_dir) else Path(args.run_dir)
 
     manifest, store = prepare_and_guard_run_dir(run_dir, manifest, cfg_doc, args.resume)
@@ -879,6 +973,8 @@ def main() -> int:
         return run_noise(args, manifest, store, run_dir, deadline_mono)
     if args.mode == "forgetting":
         return run_forgetting(args, manifest, store, run_dir, deadline_mono)
+    if args.mode == "forgetting_factorial":
+        return run_forgetting_factorial(args, manifest, store, run_dir, deadline_mono)
     return 1
 
 

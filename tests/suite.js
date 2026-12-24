@@ -368,6 +368,26 @@
         // Multi-byte UTF-8 payload: 750,000 3-byte chars < 2M chars but > 2 MiB bytes!
         const hugeUtf8 = '"' + '测'.repeat(750000) + '"';
         assertThrows(function () { SL.importExperimentJSON(hugeUtf8); }, 'Oversize UTF-8 byte payload');
+
+        // Q25 strict snapshot invariants: duplicate teamId, conflicting seed, contradictory episodes/batches
+        const dupTeamId = JSON.parse(raw);
+        dupTeamId.teamB.teamId = 'A';
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(dupTeamId)); }, 'Duplicate teamId A');
+
+        const seedMismatch = JSON.parse(raw);
+        seedMismatch.seedA = 9999;
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(seedMismatch)); }, 'Top-level seedA conflict');
+
+        const batchMismatch = JSON.parse(raw);
+        batchMismatch.teamA.batches = 999;
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(batchMismatch)); }, 'Episodes/batches contradiction');
+
+        // Legal seed = 0 must succeed cleanly
+        const zeroA = SL.createPairState(0, 'A', cfg);
+        const zeroB = SL.createPairState(0, 'B', cfg);
+        const zeroRaw = SL.exportExperimentJSON({ seedA: 0, seedB: 0, config: cfg, activePairing: 'AA', teamA: zeroA, teamB: zeroB, checkpoints: [] });
+        const zeroRestored = SL.importExperimentJSON(zeroRaw);
+        assert(zeroRestored.seedA === 0 && zeroRestored.seedB === 0, 'Legal seed 0 round-trip');
       }
     },
     {

@@ -54,12 +54,15 @@
     };
   }
 
-  function validateAndRestorePairState(raw, expectedK, label) {
-    if (!raw || typeof raw !== 'object') {
+  function validateAndRestorePairState(raw, expectedK, label, expectedTeamId, cfg) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       throw new Error(label + ' must be an object');
     }
     if (raw.K !== expectedK) {
       throw new Error(label + '.K (' + raw.K + ') does not match config.K (' + expectedK + ')');
+    }
+    if (typeof raw.teamId !== 'string' || raw.teamId !== expectedTeamId) {
+      throw new Error(label + '.teamId (' + JSON.stringify(raw.teamId) + ') must equal "' + expectedTeamId + '"');
     }
     Policy.validateLogitsMatrix(raw.senderLogits, NUM_OBJECTS, expectedK, label + '.senderLogits');
     Policy.validateLogitsMatrix(raw.receiverLogits, expectedK, NUM_OBJECTS, label + '.receiverLogits');
@@ -69,11 +72,17 @@
     if (!Number.isInteger(raw.batches) || raw.batches < 0) {
       throw new Error(label + '.batches must be a non-negative integer');
     }
+    if (raw.episodes !== raw.batches * cfg.batchSize) {
+      throw new Error(
+        label + '.episodes (' + raw.episodes + ') contradicts batches * batchSize (' +
+        raw.batches + ' * ' + cfg.batchSize + ' = ' + (raw.batches * cfg.batchSize) + ')'
+      );
+    }
     if (!Number.isInteger(raw.trainRngState) || raw.trainRngState < 0 || raw.trainRngState > 4294967295) {
       throw new Error(label + '.trainRngState must be a valid uint32');
     }
-    if (!Array.isArray(raw.recentBatchRewards) || raw.recentBatchRewards.length > 500) {
-      throw new Error(label + '.recentBatchRewards must be a bounded array');
+    if (!Array.isArray(raw.recentBatchRewards) || raw.recentBatchRewards.length > cfg.baselineWindow) {
+      throw new Error(label + '.recentBatchRewards must be an array with length <= baselineWindow (' + cfg.baselineWindow + ')');
     }
     for (let i = 0; i < raw.recentBatchRewards.length; i++) {
       const v = raw.recentBatchRewards[i];
@@ -81,7 +90,15 @@
         throw new Error(label + '.recentBatchRewards[' + i + '] out of [0,1]');
       }
     }
-    const teamId = typeof raw.teamId === 'string' && raw.teamId.length > 0 ? raw.teamId : label;
+    if (raw.seed !== undefined) {
+      if (typeof raw.seed !== 'number' && typeof raw.seed !== 'string') {
+        throw new Error(label + '.seed must be a number or string');
+      }
+      if (typeof raw.seed === 'number' && !Number.isFinite(raw.seed)) {
+        throw new Error(label + '.seed must be finite');
+      }
+    }
+    const teamId = expectedTeamId;
     return {
       teamId: teamId,
       seed: raw.seed !== undefined ? raw.seed : 0,
@@ -215,9 +232,21 @@
       throw new Error('Invalid activePairing: ' + activePairing);
     }
 
-    const teamA = validateAndRestorePairState(parsed.teamA, cfg.K, 'teamA');
-    const teamB = validateAndRestorePairState(parsed.teamB, cfg.K, 'teamB');
+    const teamA = validateAndRestorePairState(parsed.teamA, cfg.K, 'teamA', 'A', cfg);
+    const teamB = validateAndRestorePairState(parsed.teamB, cfg.K, 'teamB', 'B', cfg);
+    if (teamA.teamId === teamB.teamId) {
+      throw new Error('teamA and teamB must have distinct teamId values');
+    }
     const checkpoints = validateCheckpointList(parsed.checkpoints, cfg.K);
+    const maxEp = Math.max(teamA.episodes, teamB.episodes);
+    for (let i = 0; i < checkpoints.length; i++) {
+      if (checkpoints[i].episodes > maxEp) {
+        throw new Error('Checkpoint ' + i + ' episodes (' + checkpoints[i].episodes + ') exceeds team episodes (' + maxEp + ')');
+      }
+      if (i > 0 && checkpoints[i].episodes < checkpoints[i - 1].episodes) {
+        throw new Error('Checkpoints must be sorted in non-decreasing episode order');
+      }
+    }
 
     const seedA = parsed.seedA !== undefined ? parsed.seedA : teamA.seed;
     const seedB = parsed.seedB !== undefined ? parsed.seedB : teamB.seed;
@@ -232,6 +261,12 @@
     }
     if (typeof seedB === 'number' && !Number.isFinite(seedB)) {
       throw new Error('seedB must be finite');
+    }
+    if (parsed.seedA !== undefined && parsed.teamA.seed !== undefined && parsed.seedA !== parsed.teamA.seed) {
+      throw new Error('Top-level seedA (' + parsed.seedA + ') conflicts with teamA.seed (' + parsed.teamA.seed + ')');
+    }
+    if (parsed.seedB !== undefined && parsed.teamB.seed !== undefined && parsed.seedB !== parsed.teamB.seed) {
+      throw new Error('Top-level seedB (' + parsed.seedB + ') conflicts with teamB.seed (' + parsed.teamB.seed + ')');
     }
 
     return {

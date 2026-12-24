@@ -1,0 +1,29 @@
+# Version 004
+
+- Created: `2026-12-24T12:01:52+08:00`
+- Summary: v0.4.1 Release Candidate: Q21 historical protection & stop isolation, Q22 unified validation, Q23 single-source transactional reports (stdlib t-dist), Q24-Q25 UI/readapt/JSON/keyboard/mobile/Worker fixes, Q26 portable LF/CRLF archive verification & doc precision, Q27 2x2 factorial paired forgetting study with direct gradient-norm instrumentation (runs/010).
+- Files bundled: 68
+- Bundle SHA-256: `f12a8060b7def56ab3d5509075549b52691bc907f1d503f5877aef48eb97eb2b`
+- Referenced runs:
+  - `runs/002/config_used.json` (3000 bytes, sha256 `5121ba205678fa09...`, lfSha256 `5ec3184472622dde...`)
+  - `runs/002/results.json` (387075 bytes, sha256 `a1f0a73c3bca34c4...`, lfSha256 `12e5de87a952447b...`)
+  - `runs/003/config_used.json` (3065 bytes, sha256 `a44745fbee4eab68...`, lfSha256 `bb7846b2abd3d37b...`)
+  - `runs/003/results.json` (681045 bytes, sha256 `27006d12e88a423a...`, lfSha256 `50a4edd988337d31...`)
+  - `runs/003b/config_used.json` (1339 bytes, sha256 `d198dfcfdb015a16...`, lfSha256 `9d517971be2bdc6c...`)
+  - `runs/003b/results.json` (227363 bytes, sha256 `7e7c6acfcd5d9f42...`, lfSha256 `20f2b2464a4038c2...`)
+  - `runs/004/config_used.json` (1131 bytes, sha256 `d217e7079bec66d9...`, lfSha256 `913ff6e9c664ee6a...`)
+  - `runs/004/results.json` (632788 bytes, sha256 `a7ec1e3bcb0f2ac1...`, lfSha256 `0b46ea1591b35a3b...`)
+  - `runs/005_full/config_used.json` (839 bytes, sha256 `53a848d5b1a081a7...`, lfSha256 `aea1fe2fc0e7c11e...`)
+  - `runs/005_full/results.json` (41093 bytes, sha256 `f215d3adae87ea84...`, lfSha256 `fcf0ce0c3d3e2be1...`)
+  - `runs/006/config_used.json` (820 bytes, sha256 `9dd17492a5d8dc59...`, lfSha256 `ecf57e76f5b70ab3...`)
+  - `runs/006/results.json` (58269 bytes, sha256 `4adc2e1846c34f8c...`, lfSha256 `907cfdaad54ad2cf...`)
+  - `runs/007/results.json` (41763 bytes, sha256 `d1e3c35331fdbeb6...`, lfSha256 `c5275bb428604258...`)
+  - `runs/008/config_used.json` (2205 bytes, sha256 `8b41b438643c63b3...`, lfSha256 `66e9023a550ea900...`)
+  - `runs/008/results.json` (640536 bytes, sha256 `99aa38ea9c1aa35d...`, lfSha256 `dfd655de6bd55b53...`)
+  - `runs/008/run_manifest.json` (1624 bytes, sha256 `86249c1d37b00f35...`, lfSha256 `85f6f0e20deb2166...`)
+  - `runs/009/config_used.json` (2235 bytes, sha256 `ec139883e6a00697...`, lfSha256 `6af693ee9b99d115...`)
+  - `runs/009/results.json` (179743 bytes, sha256 `2312e0af62a3cd98...`, lfSha256 `50b58d73aa99023e...`)
+  - `runs/009/run_manifest.json` (1550 bytes, sha256 `1141ea2547a2f52a...`, lfSha256 `2b2ef4538260f0d2...`)
+  - `runs/010/config_used.json` (2410 bytes, sha256 `b84c245f1bd419e7...`, lfSha256 `47a520ad00e0d9e7...`)
+  - `runs/010/results.json` (740982 bytes, sha256 `85fd61c32812fe30...`, lfSha256 `8c79965d57462532...`)
+  - `runs/010/run_manifest.json` (1653 bytes, sha256 `e2b9641ebc86cc3d...`, lfSha256 `374e44dd9c5555d7...`)

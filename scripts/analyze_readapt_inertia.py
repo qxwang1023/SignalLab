@@ -1,27 +1,21 @@
 """
-Round 4 Exploratory Diagnostic Experiment (runs/007): Investigating Convention Inertia
-in Cross-Team Re-Adaptation at K = 8 (AB-only, n = 10 pairs).
+Round 4 Exploratory Diagnostic Script (Historical Provenance for runs/007).
 
-Working Hypothesis H4 (exploratory, not a directly measured full gradient norm proof):
-Swapped experts (AA=99.6%, BB=99.6%) re-adapt far slower than from-scratch novices
-at 5,000 ep; a plausible mechanism to test is that strongly peaked softmax distributions
-(p ~ 0.998, 1 - p ~ 0.002) attenuate policy updates during early re-adaptation.
-
-NOTE: This script was preserved for provenance of historical runs/007 (n=10, AB-only,
-where method labels AB_def/AB_ent/AB_dec entered RNG derivation). For the formal paired
-bidirectional (AB & BA, n=20 fresh seeds, identical per-direction initial RNG) validation
-of the forgetting mechanism, see configs/forgetting.json and runs/009 via experiment.py --mode forgetting.
-
-Compares on n=10 independent frozen pairs (K=8, seeds 1001/2001..1091/2091):
-1. default_readapt (standard locked trainer, extended to 15,000 ep)
-2. high_entropy_readapt (condEnt 0.80 -> 0 over 6,000 ep)
-3. plastic_decay_readapt (gentle local logit decay rate 0.04/batch, i.e., multiply by 0.96,
-   for first 2,000 ep only; no re-initialization and no partner peeking)
-4. from_scratch control
+READ-ONLY PROTECTION (Q21 hardened):
+- Historical runs/007 is strictly read-only. Running this script without explicit
+  `--run-dir <new_empty_dir> --algo-version <py-ref-v1|py-fast-v2>` refuses to write
+  anything, prints historical provenance, and exits with code 2.
+- If a fresh re-computation is explicitly requested, it enforces the exact same
+  non-empty directory protection as experiment.py (refusing to overwrite any existing
+  or non-empty directory, including legacy historical directories without run_manifest.json).
+- For the formal bidirectional paired validation study (n=20 fresh seeds, shared per-direction
+  RNG), use:
+    python experiment.py --mode forgetting --config configs/forgetting.json --run-dir <new_dir>
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -31,8 +25,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
+import run_validation as rv
 
 CHECKPOINTS = [0, 50, 200, 1000, 2000, 5000, 10000, 15000]
+
+
+def atomic_write_json(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def train_with_optional_decay(pair_state, target_ep, cfg, decay_rate=0.0, decay_until=2000):
@@ -67,17 +69,81 @@ def train_with_optional_decay(pair_state, target_ep, cfg, decay_rate=0.0, decay_
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Historical Round 4 diagnostic script (runs/007 is read-only). "
+            "Requires explicit --run-dir <new_empty_dir> and --algo-version to write new output."
+        )
+    )
+    parser.add_argument("--run-dir", type=str, default=None, help="Brand-new empty directory for fresh recomputation")
+    parser.add_argument("--algo-version", type=str, choices=slp.SUPPORTED_ALGO_VERSIONS, default=None)
+    parser.add_argument("--n-pairs", type=int, default=10)
+    args = parser.parse_args()
+
+    if not args.run_dir or not args.algo_version:
+        print(
+            "[READ-ONLY GUARD] Historical runs/007 is strictly read-only and will NEVER be overwritten by default.\n"
+            "  - Historical provenance: n=10 AB-only diagnostic (seeds 1001/2001..1091/2091, decay rate 0.04/batch = x0.96).\n"
+            "  - To run a fresh recomputation into a brand-new empty directory, pass BOTH:\n"
+            "      python scripts/analyze_readapt_inertia.py --run-dir <new_empty_dir> --algo-version py-fast-v2\n"
+            "  - For the formal bidirectional paired validation study, use:\n"
+            "      python experiment.py --mode forgetting --config configs/forgetting.json --run-dir <new_empty_dir>",
+            file=sys.stderr,
+        )
+        return 2
+
+    out_dir = Path(args.run_dir) if os.path.isabs(args.run_dir) else (ROOT / args.run_dir)
+    if out_dir.exists() and (out_dir.is_file() or any(out_dir.iterdir())):
+        print(
+            f"[ERROR] Target directory '{out_dir}' already exists and is non-empty (or is a file).\n"
+            f"        Historical and existing run directories are strictly protected. Choose a brand-new --run-dir.",
+            file=sys.stderr,
+        )
+        return 2
+
     t0 = time.perf_counter()
-    base_cfg = slp.merge_config({"K": 8})
+    algo_version = args.algo_version
+    base_cfg = slp.merge_config({"K": 8, "algoVersion": algo_version})
     high_ent_cfg = slp.merge_config({
         "K": 8,
+        "algoVersion": algo_version,
         "entropyStart": 0.80,
         "entropyEnd": 0.0,
         "entropyDecayEpisodes": 6000,
     })
 
-    n_pairs = 10
+    n_pairs = int(args.n_pairs)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    spec = {
+        "script": "analyze_readapt_inertia",
+        "algoVersion": algo_version,
+        "K": 8,
+        "nPairs": n_pairs,
+        "baseSeedA": 1001,
+        "baseSeedB": 2001,
+        "seedStep": 10,
+        "decayRate": 0.04,
+        "decayUntilEpisodes": 2000,
+        "checkpoints": CHECKPOINTS,
+    }
+    manifest = {
+        "schemaVersion": rv.RUN_MANIFEST_SCHEMA,
+        "createdAt": rv.now_iso(),
+        "mode": "diagnostic_inertia_ab_only",
+        "engine": "python",
+        "algoVersion": algo_version,
+        "seedDerivationRule": slp.SEED_DERIVATION_RULE,
+        "provenance": slp.get_engine_provenance(algo_version),
+        "planHash": rv.canonical_hash(spec),
+        "effectiveSpec": spec,
+    }
+    atomic_write_json(out_dir / "run_manifest.json", manifest)
+    atomic_write_json(out_dir / "config_used.json", spec)
+
     results = {
+        "schemaVersion": rv.RUN_MANIFEST_SCHEMA,
+        "algoVersion": algo_version,
+        "planHash": manifest["planHash"],
         "checkpoints": CHECKPOINTS,
         "nPairs": n_pairs,
         "conditions": {
@@ -96,7 +162,6 @@ def main() -> int:
         slp.train_pair_to_episodes(tA, 15000, base_cfg)
         slp.train_pair_to_episodes(tB, 15000, base_cfg)
 
-        # Evaluate AB clone across 3 re-adaptation rules + matched scratch
         p_def = slp.create_readapt_state(tA["sender"], tB["receiver"], sA * 31 + sB, "AB_def")
         p_ent = slp.create_readapt_state(tA["sender"], tB["receiver"], sA * 31 + sB, "AB_ent")
         p_dec = slp.create_readapt_state(tA["sender"], tB["receiver"], sA * 31 + sB, "AB_dec")
@@ -111,13 +176,6 @@ def main() -> int:
         results["conditions"]["high_entropy_readapt"].append(c_ent)
         results["conditions"]["plastic_decay_readapt"].append(c_dec)
         results["conditions"]["from_scratch"].append(c_scr)
-        print(
-            f"[R4] pair={i} @5k/@15k | "
-            f"def={c_def[5]['analytical']*100:5.1f}%/{c_def[7]['analytical']*100:5.1f}% | "
-            f"hiEnt={c_ent[5]['analytical']*100:5.1f}%/{c_ent[7]['analytical']*100:5.1f}% | "
-            f"decay={c_dec[5]['analytical']*100:5.1f}%/{c_dec[7]['analytical']*100:5.1f}% | "
-            f"scratch={c_scr[5]['analytical']*100:5.1f}%/{c_scr[7]['analytical']*100:5.1f}%"
-        )
 
     summary = {}
     for cond, curves in results["conditions"].items():
@@ -127,19 +185,8 @@ def main() -> int:
             summary[cond][str(ep)] = sum(vals) / len(vals)
     results["means"] = summary
     results["elapsedSeconds"] = round(time.perf_counter() - t0, 2)
-
-    out_dir = ROOT / "runs" / "007"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    tmp = out_dir / f"results.json.tmp.{os.getpid()}"
-    tmp.write_text(json.dumps(results, indent=2), encoding="utf-8")
-    os.replace(tmp, out_dir / "results.json")
-
-    print("\n=== Round 4 Convention Inertia Diagnostic Means (K=8, n=10) ===")
-    header = "Condition               " + " ".join(f"{ep:>7d}" for ep in CHECKPOINTS)
-    print(header)
-    for cond in ("default_readapt", "high_entropy_readapt", "plastic_decay_readapt", "from_scratch"):
-        row = f"{cond:23s} " + " ".join(f"{summary[cond][str(ep)]*100:6.1f}%" for ep in CHECKPOINTS)
-        print(row)
+    atomic_write_json(out_dir / "results.json", results)
+    print(f"[DONE] Wrote diagnostic recomputation ({algo_version}, n={n_pairs}) to {out_dir}")
     return 0
 
 

@@ -22,10 +22,11 @@ const VALUE_FLAGS = new Set([
   '--pop',
   '--noise',
   '--forgetting',
+  '--forgetting-factorial',
   '--out-dir',
   '--data-dir'
 ]);
-const BOOL_FLAGS = new Set(['--help', '-h']);
+const BOOL_FLAGS = new Set(['--slim', '--help', '-h']);
 
 function validateArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
@@ -71,7 +72,7 @@ function main() {
   const py = resolvePython();
   if (!py) {
     console.error(
-      '[ERROR] Python 3.10+ interpreter with scipy not found. Set SIGNALLAB_PYTHON or add python to PATH.'
+      '[ERROR] Python 3.10+ interpreter not found. Set SIGNALLAB_PYTHON or add python to PATH.'
     );
     process.exit(127);
   }
