@@ -301,9 +301,9 @@ def assert_r6_pinned_checkpoint_stable_across_thinning(cdp: CDPSession) -> tuple
         const impOk = window.__SIGNALLAB_UI__.importJSONText(json);
         return { ok: impOk };
     })()""")
-    cdp.eval_js("document.getElementById('ctrl-speed').value='fast'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
+    cdp.eval_js("document.getElementById('ctrl-speed').value='slow'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
     cdp.click_selector("#btn-start")
-    # Pin checkpoint index 2 (ep = 500) WHILE fast background training is actively running!
+    # Pin checkpoint index 2 (ep = 500) WHILE background training is running at slow speed, then ramp to fast to force 80-cp thinning!
     thin_res = cdp.eval_js("""(() => {
         const slider = document.getElementById('checkpoint-slider');
         slider.value = '2';
@@ -314,6 +314,7 @@ def assert_r6_pinned_checkpoint_stable_across_thinning(cdp: CDPSession) -> tuple
             beforeSampled: document.getElementById('val-sampled').textContent.trim()
         };
     })()""")
+    cdp.eval_js("document.getElementById('ctrl-speed').value='fast'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
     for _ in range(80):
         # Advance by >= 2,400 episodes (>= 4 fast ticks) so checkpoints strictly exceed 80 and trigger thinning!
         if cdp.eval_js("window.__SIGNALLAB_UI__.getStateSummary().episodesA") >= 77 * 250 + 2400:

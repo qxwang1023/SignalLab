@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "y5-external-audit-v1",
+  "allPassed": true,
+  "worst3Indices": [
+    10,
+    1,
+    13
+  ],
+  "fixed5Indices": [
+    0,
+    4,
+    9,
+    14,
+    19
+  ],
+  "minimalReaderBlock1_clean": {
+    "passed": true,
+    "checkedPoints": 128,
+    "maxAbsError": 0.0,
+    "indices": [
+      0,
+      1,
+      4,
+      9,
+      10,
+      13,
+      14,
+      19
+    ]
+  },
+  "minimalReaderBlock6_noise02": {
+    "passed": true,
+    "checkedPoints": 60,
+    "maxAbsError": 1.1102230246251565e-15,
+    "indices": [
+      0,
+      4,
+      9,
+      14,
+      19
+    ]
+  },
+  "edgeCaseAudit": {
+    "crlf": {
+      "passed": true,
+      "readerOk": true
+    },
+    "spaceAndChinesePath": {
+      "passed": true,
+      "pathName": "外部验证 目录 空格/run 024"
+    },
+    "readOnlyInput": {
+      "passed": true
+    },
+    "formatValidCorruption055Rejected": {
+      "passed": true,
+      "exitCode": 1
+    },
+    "doubleMaskingFaultRejected": {
+      "passed": true,
+      "exitCode": 1
+    },
+    "browserCrossLangDownloadImport": {
+      "passed": true,
+      "downloadLang": "zh",
+      "importLang": "en",
+      "exactStateMatch": true,
+      "bytes": 88440
+    }
+  }
+}

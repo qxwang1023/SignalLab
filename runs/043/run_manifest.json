@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "signallab-y13b-confirm-v1",
+  "createdAt": "2026-12-25T00:53:25+08:00",
+  "studyId": "v070_y13b_norm1000_lr10_confirm",
+  "planHash": "50d7f59a8a79adb3998e41d548148f141e7bc84fac87dbf4c1d510ca792c2f95",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "0e3bee57edde357bd3bc34d289433124bc5b9e9163899324a90841518564122c",
+  "effectiveSpec": {
+    "studyId": "v070_y13b_norm1000_lr10_confirm",
+    "protocolVersion": "v0.7.0-post-y13-confirm-1",
+    "status": "PRE_REGISTERED_FAIR_MATCHED_LARGE_SAMPLE_CONFIRMATION",
+    "role": "Large-sample (n=40 unseen pairs, 80 dirs) independent confirmation of locked P50_NORM_1000_LR10 vs BOTH canonical (lr=8) and fair matched (lr=10) UL_S and P50 controls, strictly separate from frozen Q50/Q51 blocks",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 40,
+    "baseSeedA": 78001,
+    "baseSeedB": 79001,
+    "seedStep": 10,
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 5000,
+    "arms": [
+      "UL_S",
+      "UL_S_LR10",
+      "P50",
+      "P50_LR10",
+      "P50_NORM_1000_LR10"
+    ],
+    "extraStorageDisclosure": {
+      "UL_S": "0 extra floats, 0 opponent access (canonical lr=8)",
+      "UL_S_LR10": "0 extra floats, 0 opponent access (matched lr=10)",
+      "P50": "0 extra floats, 0 opponent access (canonical lr=8)",
+      "P50_LR10": "0 extra floats, 0 opponent access (matched lr=10)",
+      "P50_NORM_1000_LR10": "1 scalar float per agent (own centered Frobenius norm ||L(0+)||_F), 0 weight backups, 0 opponent access, 0 old-partner access, matched lr=10"
+    },
+    "preregisteredGates_df39": {
+      "tCrit95_df39": 2.0226909200367604,
+      "vs_UL_S_dualGate_N_gt": -0.03,
+      "vs_UL_S_dualGate_W_gt": 0.05,
+      "vs_UL_S_LR10_dualGate_N_gt": -0.03,
+      "vs_UL_S_LR10_dualGate_W_gt": 0.05,
+      "vs_P50_W_superiority_gt": 0.02,
+      "vs_P50_N_nonInferiority_gt": 0.0,
+      "vs_P50_LR10_W_superiority_gt": 0.02,
+      "vs_P50_LR10_N_nonInferiority_gt": -0.01
+    },
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05
+    }
+  }
+}

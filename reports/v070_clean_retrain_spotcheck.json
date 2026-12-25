@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "v070-clean-retrain-spotcheck-v1",
+  "runsVerified": 9,
+  "allBitExact": true,
+  "checks": [
+    {
+      "run": "runs/024",
+      "pairIndex": 0,
+      "seedA": 37001,
+      "seedB": 38001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/025",
+      "pairIndex": 0,
+      "seedA": 39001,
+      "seedB": 40001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/026",
+      "pairIndex": 0,
+      "seedA": 41001,
+      "seedB": 42001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/027",
+      "pairIndex": 0,
+      "seedA": 43001,
+      "seedB": 44001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/028",
+      "pairIndex": 0,
+      "seedA": 43001,
+      "seedB": 44001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/029",
+      "pairIndex": 0,
+      "seedA": 45001,
+      "seedB": 46001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/030",
+      "pairIndex": 0,
+      "seedA": 47001,
+      "seedB": 48001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/041",
+      "pairIndex": 0,
+      "seedA": 74001,
+      "seedB": 75001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    },
+    {
+      "run": "runs/043",
+      "pairIndex": 0,
+      "seedA": 78001,
+      "seedB": 79001,
+      "maxAbsDiff": 0.0,
+      "exactBitMatch": true
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "signallab-y8-phase-v1",
+  "createdAt": "2026-12-25T00:28:21+08:00",
+  "studyId": "v070_y8_phase_diagram",
+  "planHash": "5669d16e2bf0d087bcf5cd2942738b3fb0ce106200c3b77d3baa694a1c00ad6f",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "0b5568b2db36bc729563c510088ffa77642537303238855cfa1e64a10e09470a",
+  "effectiveSpec": {
+    "studyId": "v070_y8_phase_diagram",
+    "algoVersion": "py-ref-v1",
+    "numSeedPairs": 20,
+    "baseSeedA": 61001,
+    "baseSeedB": 62001,
+    "seedStep": 10,
+    "regimes": [
+      {
+        "id": "k2_p0",
+        "K": 2,
+        "noiseP": 0.0,
+        "ceiling": 0.25,
+        "pretrain": 15000,
+        "readapt": 5000
+      },
+      {
+        "id": "k8_p01",
+        "K": 8,
+        "noiseP": 0.1,
+        "ceiling": 0.9,
+        "pretrain": 15000,
+        "readapt": 5000
+      }
+    ],
+    "arms": [
+      "A",
+      "E",
+      "UL_S",
+      "P50",
+      "P70"
+    ]
+  }
+}

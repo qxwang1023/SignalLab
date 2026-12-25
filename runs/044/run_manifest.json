@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "signallab-y13c-v1",
+  "createdAt": "2026-12-25T00:57:58+08:00",
+  "studyId": "v070_y13c_stress_test",
+  "planHash": "ddd4774c3692e6ccf3a559c909bd2ead34bffd8da7844057b89397482f2dc4f7",
+  "effectiveSpec": {
+    "studyId": "v070_y13c_stress_test",
+    "algoVersion": "py-ref-v1",
+    "numSeedPairs": 20,
+    "baseSeedA": 80001,
+    "baseSeedB": 81001,
+    "seedStep": 10,
+    "arms": [
+      "UL_S",
+      "P50",
+      "P50_NORM_1000_LR10"
+    ]
+  }
+}

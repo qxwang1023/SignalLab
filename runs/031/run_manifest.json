@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "signallab-v070-y3-rehearsal-v1",
+  "createdAt": "2026-12-25T00:09:32+08:00",
+  "studyId": "y3_old_rehearsal",
+  "planHash": "8d02ba84e71d286c7d5788cca5da30271ab712afec3f8d5083919e3c6692a36a",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "ac6c6402409617a4a0df530c6a631c8f0702991d99bd9bc42801a82aa95392a6",
+  "effectiveSpec": {
+    "studyId": "y3_old_rehearsal",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 51001,
+    "baseSeedB": 52001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "arms": [
+      "P50_ctrl_5000",
+      "P50_ctrl_4750",
+      "P50_ctrl_4500",
+      "P50_reh5_interleaved",
+      "P50_reh5_end",
+      "P50_reh10_interleaved",
+      "P50_reh10_end"
+    ]
+  }
+}

@@ -20,6 +20,10 @@
 
 ![SignalLab v0.6.0 Retention and Return Studies](assets/screenshot_v060_retention.png)
 
+![SignalLab v0.7.0 Bilateral Retention and Dual-Gate Confirmation](assets/screenshot_v070_bilateral.png)
+
+![SignalLab v0.7.0 Gradient Bifurcation and Sphere-Norm Confirmation](assets/screenshot_v070_mechanisms.png)
+
 ---
 
 ## Environment & Optional Dependencies
@@ -31,7 +35,7 @@ SignalLab cleanly separates its **zero-dependency offline web experience** from 
 | **Offline Web Lab & Unit Tests** (`index.html`, `tests/browser-tests.html`) | Any modern browser | **Zero external dependencies.** Works over `file://` (main-thread time-sliced fallback) and `http://`/`https://` (single Web Worker with automatic first-error recovery). |
 | **CLI Experiments & Core Tests** (`experiment.py`, `tests/test_core.py`) | Python 3.10+ (stdlib only) | No third-party packages required to run or resume experiments. |
 | **Statistical Reports & SVG Charts** (`report.py`) | Python 3.10+ (stdlib only; `scipy` optional) | Built-in exact incomplete-beta 95% Student-t matches `scipy.stats.t` to `5.77e-15`; runs cleanly even under `python -S`. |
-| **Automated Real-Browser QA** (`scripts/qa_browser_v060.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including real download/upload, touch mobile, AXTree, intercepted Worker failure, v0.6.0 Retention & Return tab, and 11 isolated fault-injection meta-checks). |
+| **Automated Real-Browser QA** (`scripts/qa_browser_v070.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including exact 2 MiB UTF-8 download/upload round-trip, paused AB/BA readapt capacity-change sync, touch mobile, AXTree, intercepted Worker failure, 5-view v0.7.0 Bilateral & Switching Explorer, and 12 isolated fault-injection meta-checks). |
 | **Node.js CLI Wrappers** (`experiment.cjs`, `report.cjs`, `tests/core.test.cjs`) | Optional Node.js 18+ | Validates flags and delegates to the authoritative Python CLI (`SIGNALLAB_PYTHON`); executes standalone JS core tests via `node --test`. |
 
 Run `python scripts/check_env.py` at any time to verify which capabilities are active in your environment.
@@ -43,7 +47,7 @@ Run `python scripts/check_env.py` at any time to verify which capabilities are a
 To avoid conflating different guarantees, SignalLab distinguishes three explicit workflows:
 
 1. **Snapshot Loading (Immediate, Exact):** Opening [index.html](index.html) or importing a versioned JSON snapshot loads exact frozen logits and reproduces analytical and greedy accuracy immediately without retraining.
-2. **Report Rebuild (Deterministic From Archived Runs):** Running `python report.py` (or `node report.cjs`) on archived `runs/*` directories deterministically rebuilds all **25** deliverables (16 baseline files + 2 factorial files + 4 seven-arm mechanism/retention/gradient files + 3 v0.6.0 retention/confirmation/return SVG charts, plus CSVs, [reports/summary.json](reports/summary.json), 12 SVG charts total, and offline browser bundles `data/*.js`), using a single statistical source recomputed from raw direction arrays, frozen config/registry binding, cross-study disjointness checks, and transactional staging with automatic rollback on failure.
+2. **Report Rebuild (Deterministic From Archived Runs):** Running `python report.py` (or `node report.cjs`) on archived `runs/*` directories deterministically rebuilds all **30** deliverables (16 baseline files + 2 factorial files + 4 seven-arm mechanism/retention/gradient files + 3 v0.6.0 retention/confirmation/return SVGs + 5 v0.7.0 bilateral/switching/boundary/mechanism SVGs, 17 SVG charts total, plus CSVs, [reports/summary.json](reports/summary.json), and offline browser bundles `data/*.js`), using a single statistical source recomputed from raw direction arrays, frozen config/registry binding, cross-study disjointness checks, universal entropy-greedy mathematical bounds, and transactional staging with automatic rollback on failure.
 3. **Retraining From Seeds (Four Explicit Execution Paths):**
    - **Python Reference (`py-ref-v1`, Python 3.14.6, default):** Restores exact canonical floating-point summation order with fast inline integer Mulberry32 PRNG. Full 60-pair retraining in `runs/008` reproduces all **240/240** `AA/BB/AB/BA` values of historical `runs/004` to **`max |diff| = 0.000e+00`** (verified in [reports/q14_verification.json](reports/q14_verification.json)); on reference trace `K=4, pair 17 (1171/2171)`, `AB = 31.5241%`.
    - **Legacy Python (`py-fast-v2`):** Preserves exact arithmetic order of historical read-only `runs/005_full`, `runs/006`, and `runs/007`.
@@ -67,12 +71,18 @@ python experiment.py --mode forgetting --config configs/forgetting.json --algo-v
 python experiment.py --mode forgetting_factorial --config configs/forgetting_factorial.json --algo-version py-ref-v1 --run-dir runs/repro_factorial_new --minutes 10
 python experiment.py --mode forgetting_mechanisms --config configs/forgetting_mechanisms.json --algo-version py-ref-v1 --run-dir runs/repro_mechanisms_new --minutes 10
 
-# 4. Run blank-slate diagnostic rebuild, generate all 25 reports/SVGs/offline bundles & run independent verifiers
+# 4. Run blank-slate diagnostic rebuild, generate all 30 reports/SVGs/offline bundles & run independent verifiers
 python scripts/rebuild_diagnostics.py
 python -S report.py
 python -S scripts/verify_q34_q35_independent.py
 python -S scripts/verify_q43_confirmation_independent.py
-python scripts/run_x4_adversarial_audit.py
+python -S scripts/verify_q50_block1_independent.py
+python -S scripts/verify_q51_block3_independent.py
+python -S scripts/verify_q52_block4_independent.py
+python -S scripts/verify_q53_boundaries_independent.py
+python -S scripts/verify_y13b_confirm_independent.py
+python scripts/verify_v070_clean_retrain_spotcheck.py
+python scripts/run_y5_external_audit.py
 ```
 
 ---
@@ -253,7 +263,7 @@ To distinguish **(i) one-time weight un-saturation vs continuous shrinkage**, **
    - **Verdict: `CONFIRMED_DUAL_GATE_PASS` (`20/20` pairs positive on BOTH gates; all 20 LOPO subsets pass both gates):**
      - **Gate 1 (`UL_S − E` origMean @5k; CI low > `+5.0 pp`):** **`+38.73 ± 5.20 pp`**, 95% CI **`[+33.53, +43.93] pp`** (`20/20+`, LOPO min CI low `+32.73 pp`).
      - **Gate 2 (`UL_S − E` newSoft @5k; CI low > `−3.0 pp`):** **`+5.23 ± 1.71 pp`**, 95% CI **`[+3.52, +6.94] pp`** (`20/20+`, LOPO min CI low `+3.26 pp`).
-   - **Mandatory Bilateral Caveat (`SINGLE_SIDE_PROTECTED_ONLY`):** `UL_S` preserves only the frozen receiver (`receiverBack = 99.26%`, 0-drift), whereas the adapting sender drops to `senderBack = 15.05%` (`worstSide = 15.05%`). When genuine bilateral protection is required, bilateral partial shrink (`P50`/`P70` in screening) is the transparent trade-off. At 15,000 ep, `UL_S` reaches `99.31%` vs `E`'s `99.59%` (freezing a partner that occasionally had a `7/8` pretrain suboptimality explains `pair 6 = 92.7%`).
+   - **Mandatory Bilateral Caveat (`SINGLE_SIDE_PROTECTED_ONLY`):** `UL_S` preserves only the frozen receiver (`receiverBack = 99.26%`, 0-drift), whereas the adapting sender drops to `senderBack = 15.05%` (`worstSide = 15.05%`). When genuine bilateral protection is required, bilateral partial shrink (`P50`/`P70` in screening) is the transparent trade-off. At 15,000 ep, `UL_S` reaches `99.31%` vs `E`'s `99.59%` (freezing a partner that occasionally had a `7/8` pretrain suboptimality explains `pair 6`: pair mean `92.67%` @5k / `93.62%` @15k; direction `AB` `86.79%` @5k / `87.71%` @15k against a fixed-receiver conditional upper bound of `87.96%`).
 4. **Real Return-to-Original Retraining & Secondary Switch-Back (`Q44`, `runs/018`, $n=20$, `0 → 2,000` ep):**
 
 ![Real Return-to-Original Retraining and Secondary Switch-Back](reports/charts/q44_return_and_switchback.svg)
@@ -263,7 +273,55 @@ To distinguish **(i) one-time weight un-saturation vs continuous shrinkage**, **
    - **X1 (`K=4` Who Changes First, `runs/014` & `runs/019`):** Imbalanced sender partitions dominate (`1/40` even `2/2/2/2` in `014`; `3/40` in `019`); Arm `A @1k` changes `0/160` own-decoded vs `82/160` wrong targets in `014` (`+51.25 ± 8.25 pp`, `20/20+`) and `0/160` vs `76/160` in `019` (`+47.50 ± 9.79 pp`, `20/20+`).
    - **X2 (Schedule Decomposition, `runs/020`, `0.00e+00` equivalence):** At 5k, `G2 − C_std` (`−17.02 ± 2.98 pp`) = 2k budget (`−35.92 pp`) + RNG offset (`−2.39 ± 5.86 pp`, `10/20+` zero-mean noise) + `+2k` anneal shift (`+21.29 ± 4.47 pp`, `20/20+`). At 15k, faster anneal reverses in mean (`−0.24 pp` on `G2−G`, `−1.21 pp` on early RNG) due to occasional `7/8` symbol collapse.
    - **X3 (Out-of-Domain Generalization & Chaos Invariant, `runs/021`–`022`):** Under `K=8, p=0.20` (ceiling `80%`, strict noisy `T(p)` math), `UL_S @5k = 77.91%` beats `E` (`60.54%`) by **`+17.37 ± 2.93 pp`** new and **`+30.66 ± 3.39 pp`** orig (`20/20+`); under `K=4, p=0` (ceiling `50%`), `UL_S @5k = 49.47%` beats `E` (`46.86%`) by **`+2.61 ± 0.24 pp`** new and **`+15.80 ± 3.21 pp`** orig (`20/20+`, still single-side protected). Chaos `p=(K−1)/K` confirmed exact `12.50%` analytical/greedy accuracy and `0.0` bits MI across `K=2, 4, 8`.
-   - **X5 (Bilateral `P50`/`P70` Out-of-Sample Check, Causal Inertia Proof & Worst-Pair Autopsy, `runs/023`):** On the exact same 20 unseen confirmation pairs (`25001/26001`), bilateral `P50` reached **`97.35%` new (`+4.19 pp` over `E`) and `52.53%` orig (`S=54.11%, R=50.95%, worstSide=30.07%` — `+15.02 pp` higher worst side than `UL_S`)** with `71.62%` return @2k and `57.43%` secondary switch-back; `P70` reached `94.92%` new and `51.56%` orig (`worstSide=31.98%`, `+16.93 pp` above `UL_S`). Applying a single `×0.96^80` shrink to `UL_S`'s returning sender right before 2k return retraining lifted sender return from **`29.20%` to `96.15%`** (mean return `97.70%`, `R` untouched `99.26%`, switch-back `15.09%`), causally proving Q44's slow sender return stemmed from second-order saturation inertia. Autopsy of confirmation worst-case `pair 6 (25061/26061)` proved Team B pretrained in a `7/8` collapse (`87.11%`, `activeSymbols=7`), permanently capping `UL_S` direction `AB` at `87.71%` at 15k while bilateral `E` escaped to `99.55%`.
+   - **X5 (Bilateral `P50`/`P70` Out-of-Sample Check, Causal Inertia Proof & Worst-Pair Autopsy, `runs/023`):** On the exact same 20 unseen confirmation pairs (`25001/26001`), bilateral `P50` reached **`97.35%` new (`+4.19 pp` over `E`) and `52.53%` orig (`S=54.11%, R=50.95%, worstSide=30.07%` — `+15.02 pp` higher worst side than `UL_S`)** with `71.62%` return @2k and `57.43%` secondary switch-back; `P70` reached `94.92%` new and `51.56%` orig (`worstSide=31.98%`, `+16.93 pp` above `UL_S`). Applying a single `×0.96^80` shrink to `UL_S`'s returning sender right before 2k return retraining lifted sender return from **`29.20%` to `96.15%`** (mean return `97.70%`, `R` untouched `99.26%`, switch-back `15.09%`), causally proving Q44's slow sender return stemmed from second-order saturation inertia. Autopsy of confirmation worst-case `pair 6 (25061/26061)` proved Team B pretrained in a `7/8` collapse (`87.11%`, `activeSymbols=7`), setting a fixed-receiver conditional upper bound of `87.96%` that capped `UL_S` direction `AB` at `86.79%` @5k / `87.71%` @15k (pair mean `92.67%` @5k / `93.62%` @15k) while bilateral `E` escaped to `99.55%`.
+
+#### Section 2i: v0.7.0 Bilateral Retention, Repeated Switching, Combinatorial Boundaries & Sphere-Norm Bifurcation Control (`runs/024`–`045`, [configs/protocol_v070.md](configs/protocol_v070.md))
+
+All pre-registered confirmatory blocks (`Q50–Q53`) are reported strictly separately from post-hoc mechanistic extensions (`Y1–Y14`). Within every direction, worst-side retention is strictly defined as $W = \min(S, R)$ **before** averaging `AB` and `BA`.
+
+1. **Block I Formal Confirmation of `P50` vs `UL_S` (`Q50`, `runs/024`, fresh `37001/38001`, $n=20$, verified from raw logits `max|err| = 0.00e+00`):**
+
+![Block I Confirmatory Tradeoff and Dual Gates at 5000 Episodes](reports/charts/q50_block1_p50_confirm.svg)
+
+   - **Frozen Confirmatory Verdict: `UNCONFIRMED_GATE_FAILED` | `PASSED_LOW_SCORE_RISK_CHECK`:**
+     - **Gate 1 (`N: P50 − UL_S > −3.0 pp`):** **`−2.21 ± 0.90 pp`**, 95% CI **`[−3.12, −1.31] pp`** (`0/20+`, **FAIL** by `0.12 pp`; `P50 = 96.55%` vs `UL_S = 98.76%`, pulled down by 2/20 pairs with a `7/8` collision).
+     - **Gate 2 (`W: P50 − UL_S > +5.0 pp`):** **`+19.42 ± 4.16 pp`**, 95% CI **`[+15.26, +23.58] pp`** (**`20/20+`**, **PASS**; `P50 W = 31.32%` vs `UL_S W = 11.90%`, `P70 = 30.79%`, `E = 9.61%`).
+     - **Low-Score Risk Check:** `P50` `pairMean(W) ≤ 12.5%` = **`0/20`** (`≤ 3`), `anyDir ≤ 12.5%` = **`6/20`** (`6/40` dirs) vs `UL_S` **`12/20`** (`21/40` dirs) -> **PASS**. All 6 low-score `P50` directions were **spontaneous one-sided symmetry breaking** (`7–8/8` edits on one side, `0–2/8` on the other), not chaotic mutual co-rewriting.
+   - **Weighted Objective Contrast (`5k`):** Under mean retention $M$, `UL_S` appears ahead at `0%–50%` old-partner weight only by masking its `11.90%` collapsed sender; under worst-side $W$, `P50` beats every adapting baseline at `25%` (`80.24%`), `50%` (`63.94%`), `75%` (`47.63%`), and `100%` (`31.32%`).
+
+2. **Block II 11-Arm Bilateral Screening & Block III Independent Replication (`Q51`, `runs/025` & `runs/026`, fresh `39001/40001` & `41001/42001`, $n=20$ each):**
+
+![Block II Eleven-Arm Bilateral Exploration and Block III Confirmation](reports/charts/q51_bilateral_screening_confirm.svg)
+
+   - **Block II (`runs/025`):** `0/9` pre-registered candidates met the frozen bar (`W ≥ P50 + 2.5 pp`, `N ≥ P50 − 1.0 pp`, `risk ≤ P50`). Mild deliberate asymmetry (`AS_35_65` / `AS_65_35`) collapsed completely to one-sided adaptation (`W = 8.87% / 8.86%`, `22–23/40` low dirs — indistinguishable from `UL_S` `8.82%`). Local self-anchoring (`ANCH_005`, `128` extra floats disclosed) raised `W` to `34.28%` (`+3.72 pp`, `1/40` low dirs) but dropped `N` by `−3.78 pp` (`92.38%`).
+   - **Block III (`runs/026`, locked `P50_REPLICATION_NO_QUALIFIER` mode, kept strictly separate from Block I):** **`REPLICATION_P50_CONFIRMED`** — Gate 1 `N = −1.67 ± 0.88 pp [−2.55, −0.79]` (**PASS**; `96.75%` vs `98.42%`), Gate 2 `W = +19.45 ± 3.64 pp [+15.81, +23.08]` (**PASS**; `30.41%` vs `10.97%`), Risk `0/20` pairMean / `2/40` dirs (**PASS**). Across all 180 unseen `K=8, p=0` pairs in v0.7.0, `P50`'s true `N − UL_S` sits near `−1.7 pp` (`−1.67 [−2.13, −1.21]` at `n=40` in `runs/041`), straddling `−3.0 pp` at `n=20` only when 1–2 pairs incur a `7/8` collision.
+
+3. **Block IV Return Mechanism Probe & 3-Cycle Repeated Switching (`Q52`, `runs/027` & `runs/028`, shared Block IV `43001/44001`, $n=20$):**
+
+![Block IV Paired Return Mechanism and Three-Cycle Repeated Switching](reports/charts/q52_return_and_3cycle.svg)
+
+   - **Part 1 (Relearning vs Memory Recovery across `UL_S`/`UL_R × streamA/B`):** ALL four contrasts returned **`FASTER_RELEARNING_NOT_MEMORY_RECOVERY`** (`reshrink − fresh` `AUC_500 = −0.10 to −0.82 pp`, `2k = +0.01 to +0.03 pp`; `nonReachers<80% = 40/0/0` for `continue/reshrink/fresh`). Re-shrinking does **not** restore hidden old memory—it merely removes softmax saturation so RL relearns from scratch at `fresh` speed. Only explicit snapshot backup (`+64` floats) yields instant `99.3%` recovery (`timeTo80 = 0`).
+   - **Part 3 (3-Cycle `old ↔ new` Switching, `runs/028`):** Among zero-storage online methods, **`P50`** (`endN = 96.73%`, `endOldW = 38.90%`, `swInstant = 75.06%`, `worstN = 63.39%`, `worstOldW = 26.97%`) and **`P70`** (`endOldW = 42.66%`, `worstOldW = 27.71%`, `swInstant = 70.83%`) maintain usable two-sided communication across all 3 cycles; `UL_S` leaves the sender broken (`worstOldW = 6.99%`); `UL_S_reshrink` achieves `endOldW = 91.25%` post-relearning only by crashing every switch-over (`swInstant = 7.54%`, `worstN = 7.26%`, `worstOldW = 6.86%`). Extra-storage `BACKUP_REF` (`+128` floats) serves strictly as the separate snapshot-restore upper bound (`endN = 96.52%`, `endOldW = 98.94%`, `swInstant = 96.52%`).
+
+4. **Blocks V–VI Boundaries & Exploratory Extensions `Y1–Y5` (`Q53`, `runs/029`–`032`):**
+
+![Capacity and Noise Boundaries Alongside Informed Eight-Factorial Frontier](reports/charts/q53_boundaries_and_frontier.svg)
+
+   - **Block V (`runs/029`, `K=4, p=0`, ceiling `50%`):** `P50` (`N=47.29% [94.6% ceil]`, `W=25.22% [50.4% ceil]`, `3/40` low dirs) substantially beats `UL_S` (`49.49% / 15.56%`, `14/40`) and `E` (`46.82% / 9.17%`, `25/40`).
+   - **Block VI (`runs/030`, `K=8, p=0.2`, ceiling `80%` + chaos `p=7/8` exact `12.50%` on 12/12 cases):** `P50` preserves `W = 28.20%` (`1/40` low dirs vs `UL_S` `12.63%`, `16/40`), but its `N` gap widens under 20% noise (`72.88%` vs `77.75%`, `−4.87 pp`).
+   - **`Y1` Exact `8!` Combinatorial Frontier (`K=4` brute-force `100/100` exact):** Even an **omniscient offline oracle** constrained to a single deterministic `8×8` bijection with `N = 100%` averages at most **`maxW = 46.88%`** (`maxM = 55.94%`). Purely local `P50` already captures **`67.3%`** of that oracle frontier (`W_greedy = 31.56%`) vs `UL_S`/`SH_S` (`11.88%`, `25.3%`).
+   - **`Y2–Y5`:** Pre-swap `initCompat` strongly predicts `P50 W` (`r = +0.572` / `+0.634`); interleaved 5% old-partner rehearsal (`Y3`, `runs/031`, extra access disclosed) nudges `W` `26.75% → 29.51%` (`4/40`) whereas end-loaded 5% and 10% do not; `Y4` (`runs/032`) confirms `reshrink − fresh ≈ 0` (`−0.02` to `−0.37 pp`) across all 4 `(entropy clock × baseline)` reset combinations; `Y5` external-user standalone reader audit passes all checks (`max|err| ≤ 1.11e-15`, CRLF, Chinese/space paths, read-only input, fault rejections, and live Chrome ZH→EN round-trip).
+
+5. **Post-Q51 Mechanistic Breakthrough: Gradient-Norm Bifurcation, Causal Hop-2 Rescue & Large-Sample Sphere-Norm Confirmation (`Y6–Y14`, `runs/033`–`045`, strictly separate from frozen Q50–Q51):**
+
+![Gradient-Norm Bifurcation, Causal Hop-2 Rescue, and Large-Sample Sphere-Norm Confirmation](reports/charts/v070_y11_y13_discovery.svg)
+
+   - **Unified Norm-Parity Mechanism (`Y6–Y11`, `runs/033`–`039`):** Constant and early-decayed local self-anchors (`Y6`, `runs/033`) trace a strict `N–W` trade-off (`0/7` qualified). Long-horizon `15,000`-ep runs (`Y7b`, `runs/035`) prove `P50`'s 5k `N` deficit is purely transient (`P50 @15k = 99.61%` vs `UL_S 99.61%`, `+0.00 pp`, while holding `W = 30.85%` with zero drift). Phase-diagram completion (`Y8`, `runs/036`) shows no-shrink `A` (`22.54%/18.01%`) dominates `P50` (`20.94%/13.94%`) under binary bottleneck `K=2`, and `p=0.1` sits smoothly between `p=0` and `p=0.2` (`N −3.78 pp`, `W +17.29 pp`). Direct gradient tracing (`Y11`, `runs/039`) shows a mild `0.54` norm ratio (`AS_35_65`) immediately flips into an `80%/20%` gradient share by `ep 25–500` (`W = 9.49%`), and `P50` collapses bifurcate during `ep 200–1000`. In 3-team continual transfer (`Y9` `runs/037`, `Y11 Part B` `runs/039`), post-Hop-1 veterans enter Hop 2 with norm ratio `0.777` vs fresh Team C, causing naive `P50` to overwrite the veteran (`W = 15.97%`, `freshC = 89.25%`); matching norms (`P50_HOP2_NORM_MATCH`, 0 weight backups) **causally doubled Hop-2 `W` to `32.33%` (`+16.36 pp [+13.01, +19.70]`) and 2-hop Team A retention from `13.06%` to `27.01%` (`31.62%` for `TARGET_NORM`)**.
+   - **Sphere-Norm Clamping Discovery & Large-Sample `n=40` Fair-Matched Confirmation (`Y12–Y13b`, `runs/040`–`043`):** Clamping each agent's centered Frobenius logit norm locally to its own initial post-shrink scalar `||L(0+)||_F` during `ep ≤ 1000` (**1 scalar float per agent, 0 weight backups, 0 opponent access**) eliminated low-score collapses (`0/80` vs `9/80` for `P50` in `Y12b runs/041`, `W +4.60 pp`), though exact projection slowed tangential step size (`9/80` `7/8` collisions). Compensating tangential step size with `lr = 10.0` (**`P50_NORM_1000_LR10`**) was locked and tested on **`n=40` completely unseen pairs (`80` directions, `Y13b runs/043`, raw-logits `max|err| = 5.55e-16`)** against BOTH canonical (`lr=8`) and matched (`lr=10`) controls:
+     - **Strictly dominates canonical `P50`:** `N = +0.71 pp [+0.05, +1.38]` (`97.52%` vs `96.81%`), **`W = +4.82 pp [+2.47, +7.17]`** (`32.32%` vs `27.50%`, `34/40+`), low-score dirs `3/80` vs `7/80`, collisions `1/80` vs `2/80`.
+     - **Passes Block I dual gates vs BOTH `UL_S` (`lr=8`) and fair-matched `UL_S_LR10` (`lr=10`):** `N = −1.08 [−1.68, −0.48]` / `−1.27 [−1.87, −0.67]`, `W = +22.51 [+19.67, +25.35]` (`40/40+` vs both).
+     - **Beats fair-matched `P50_LR10` on `W`:** `+3.58 pp [+0.55, +6.61]` (`3/80` vs `6/80` low dirs) with `N = −0.16 pp [−0.73, +0.41]`.
+   - **Multi-Regime Stress & Robustness Plateau (`Y13c` `runs/044`, `Y14` `runs/045`, `n=20` each):** Under `K=8, p=0.2` noise, `P50_NORM_1000_LR10` cut `P50`'s noise deficit by 72% (`N = 76.78%` vs `73.03%`, **`+3.75 pp [+1.80, +5.70]`**; `W = 29.23%`, `2/40` low dirs); under `K=4` it raised both `N` (`+0.60 pp [+0.30, +0.90]`) and `W` (`25.34%`, `1/40`); across `T_clamp ∈ {400, 800, 1000, 1200, 1600}` it forms a broad flat plateau (`W = 34.6%–35.2%`, `N = 97.3%–97.9%`), holds `N = 99.69%` (`0/40` coll) & `W = 35.11%` at `15k` ep (zero drift), beats `P50` on bilateral return & switch-back, and replicates Hop-2 rescue (`W = 33.35%`, `vetBack0 = 29.51%`). Clean-room bit-exact re-training (`scripts/verify_v070_clean_retrain_spotcheck.py`) confirmed `max|diff| = 0.000e+00` across all 9/9 major v0.7.0 runs (`024–030, 041, 043`).
 
 ### 3. Fixed Isolated Pairs vs Rotating 3×3 Community (`runs/005_full`, $n = 12$ independent population pairs)
 

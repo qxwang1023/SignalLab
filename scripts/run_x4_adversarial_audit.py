@@ -605,9 +605,9 @@ def run_cleanroom_recovery(sandbox: Path) -> Dict[str, Any]:
     rc2a, o2a, e2a = run_cmd([sys.executable, "-S", str(cr / "scripts" / "analyze_q42_screening.py")], cwd=cr)
     steps.append({"step": "analyze_q42_screening", "passed": rc2a == 0, "exitCode": rc2a, "elapsedSec": round(time.perf_counter() - ts, 2)})
     print(f"  [cleanroom] analyze_q42_screening rc={rc2a} ({steps[-1]['elapsedSec']}s)", flush=True)
-    # Step 3: Independent Q43 confirmation verifier from raw runs/017
+    # Step 3: Independent Q43 confirmation verifier from raw runs/017 (explicit --write-default for cleanroom blank slate)
     ts = time.perf_counter()
-    rc4, o4, e4 = run_cmd([sys.executable, "-S", str(cr / "scripts" / "verify_q43_confirmation_independent.py")], cwd=cr)
+    rc4, o4, e4 = run_cmd([sys.executable, "-S", str(cr / "scripts" / "verify_q43_confirmation_independent.py"), "--write-default"], cwd=cr)
     steps.append({"step": "verify_q43_confirmation_independent", "passed": rc4 == 0, "exitCode": rc4, "elapsedSec": round(time.perf_counter() - ts, 2)})
     print(f"  [cleanroom] verify_q43_confirmation_independent rc={rc4} ({steps[-1]['elapsedSec']}s)", flush=True)
     # Step 4: Run report.py from blank slate

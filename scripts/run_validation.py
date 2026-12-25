@@ -1374,8 +1374,8 @@ def _validate_mechanism_node(
 
     a_val = _check_prob(rec_id, f"{pfx}.analytical", pt.get("analytical"))
     g_val = _check_greedy(rec_id, f"{pfx}.greedy", pt.get("greedy"), K_val, noise_p)
-    _check_entropy_nats(rec_id, f"{pfx}.senderEntropyNats", pt.get("senderEntropyNats"), max_s_ent)
-    _check_entropy_nats(rec_id, f"{pfx}.receiverEntropyNats", pt.get("receiverEntropyNats"), max_r_ent)
+    s_ent = _check_entropy_nats(rec_id, f"{pfx}.senderEntropyNats", pt.get("senderEntropyNats"), max_s_ent)
+    r_ent = _check_entropy_nats(rec_id, f"{pfx}.receiverEntropyNats", pt.get("receiverEntropyNats"), max_r_ent)
     if "weightedReceiverEntropyNats" in pt:
         _check_entropy_nats(rec_id, f"{pfx}.weightedReceiverEntropyNats", pt.get("weightedReceiverEntropyNats"), max_r_ent)
     _check_nonneg_float(rec_id, f"{pfx}.logitL2Norm", pt.get("logitL2Norm"))
@@ -1425,6 +1425,34 @@ def _validate_mechanism_node(
             if gr_int[m2] == t
         ) / float(slp.NUM_OBJECTS)
     _assert_close(rec_id, f"{pfx}.greedy(recomputed_from_maps)", g_val, recomp_g, tol=1e-6)
+
+    # Universal mathematical cross-field bounds tying analytical accuracy to greedy hits & policy entropies (Q46):
+    # Proof: for any distribution p, H(p) >= -ln(p_max) => p_max >= exp(-H(p)).
+    # Distinct noiseless greedy-hit targets t in Hit (|Hit|=G) must map to G DISTINCT argmax symbols m*(t),
+    # so sum_{t in Hit} (H(S_t) + H(R_{m*(t)})) <= 8*H_S + K*H_R. By Jensen's inequality on convex exp(-x):
+    #   analytical >= (1 - noise_p) * (G / 8) * exp(-(8*H_S + K*H_R) / G).
+    noiseless_g_hits = sum(1 for t in range(slp.NUM_OBJECTS) if gr_int[gs_int[t]] == t)
+    if noiseless_g_hits > 0:
+        math_lo = (1.0 - noise_p) * (noiseless_g_hits / float(slp.NUM_OBJECTS)) * math.exp(
+            -(slp.NUM_OBJECTS * s_ent + K_val * r_ent) / float(noiseless_g_hits)
+        )
+        if a_val < math_lo - 1e-5:
+            raise RunValidationError(
+                f"Record {rec_id}: {pfx}.analytical={a_val:.6f} violates universal entropy-greedy lower bound "
+                f"{math_lo:.6f} (G={noiseless_g_hits}/8, H_S={s_ent:.6f}, H_R={r_ent:.6f}, p={noise_p}) — contradictory node data!"
+            )
+    if noise_p == 0.0:
+        math_hi = min(
+            1.0,
+            (noiseless_g_hits / float(slp.NUM_OBJECTS))
+            + s_ent
+            + ((slp.NUM_OBJECTS - noiseless_g_hits) / float(slp.NUM_OBJECTS)) * (1.0 - math.exp(-K_val * r_ent)),
+        )
+        if a_val > math_hi + 1e-5:
+            raise RunValidationError(
+                f"Record {rec_id}: {pfx}.analytical={a_val:.6f} violates universal entropy-greedy upper bound "
+                f"{math_hi:.6f} (G={noiseless_g_hits}/8, H_S={s_ent:.6f}, H_R={r_ent:.6f}) — contradictory node data!"
+            )
 
     if expected_batches is not None:
         _check_field(rec_id, f"{pfx}.batchesInInterval", pt.get("batchesInInterval"), expected_batches)
@@ -2077,13 +2105,17 @@ def validate_manifested_run(
             f"Run '{run_dir}': manifest expectedRecordCount={manifest.get('expectedRecordCount')} != expanded plan size {len(expected_slots)}"
         )
 
-    # 5. Load and validate results.json (may not exist yet on resume right after manifest creation)
+    # 5. Load and validate results.json (Q46: NEVER early-return skipping provenance when manifest exists without results.json!)
     if not res_path.exists():
-        if require_complete:
-            raise RunValidationError(f"Missing results.json in '{run_dir}'")
-        return manifest, {"records": {}}, {}
+        raise RunValidationError(
+            f"Run '{run_dir}': run_manifest.json exists without required results.json "
+            f"(corrupted or incomplete run directory; refusing silent resume bypass)."
+        )
 
-    data = json.loads(res_path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(res_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RunValidationError(f"Run '{run_dir}': malformed/truncated results.json ({exc})") from exc
     for top_field in ("mode", "engine", "algoVersion", "planHash"):
         if data.get(top_field) != manifest.get(top_field):
             raise RunValidationError(
@@ -2747,6 +2779,17 @@ def validate_gradient_diagnostic_doc(
     probe_eps = doc.get("probeEpisodes")
     if not isinstance(probe_eps, list) or not probe_eps:
         raise RunValidationError(f"Gradient diagnostic ({kind}) missing probeEpisodes")
+    # Q47: NEVER trust self-reported probeEpisodes alone — verify exact required protocol probes!
+    required_probe_eps_map = {
+        "010": [0, 50, 200, 1000, 2000, 5000, 10000],
+        "011": [0, 50, 200, 1000, 2000, 5000, 10000],
+        "015": [0, 50, 200, 1000, 2000, 5000, 10000],
+    }
+    req_eps = required_probe_eps_map.get(kind)
+    if req_eps is not None and [int(x) for x in probe_eps] != req_eps:
+        raise RunValidationError(
+            f"Gradient diagnostic ({kind}) probeEpisodes={probe_eps!r} != required protocol probes {req_eps!r}"
+        )
 
     if kind == "010":
         init_sc = doc.get("initialScratch40Dirs")
@@ -2761,8 +2804,12 @@ def validate_gradient_diagnostic_doc(
         if not isinstance(by_c, dict) or set(by_c.keys()) != set(FACTORIAL_CONDITIONS):
             raise RunValidationError("diag010 byConditionAndEpisode missing required 4 conditions")
         for cond in FACTORIAL_CONDITIONS:
-            for ep in probe_eps:
-                _validate_diag_entry(f"010.{cond}.ep{ep}", by_c[cond].get(str(ep)))
+            cond_map = by_c[cond]
+            if not isinstance(cond_map, dict):
+                raise RunValidationError(f"diag010.byConditionAndEpisode.{cond} invalid")
+            all_eps_to_check = set(str(ep) for ep in (req_eps or probe_eps)) | set(cond_map.keys())
+            for ep_s in sorted(all_eps_to_check):
+                _validate_diag_entry(f"010.{cond}.ep{ep_s}", cond_map.get(ep_s))
         # Cross-check tailCases7of8 against raw runs/010 records
         recs_by_pi = {int(r["pairIndex"]): r for r in run_data["records"].values()}
         tails = doc.get("tailCases7of8")
@@ -2789,10 +2836,214 @@ def validate_gradient_diagnostic_doc(
         for arm, ep_map in by_arm.items():
             if not isinstance(ep_map, dict):
                 raise RunValidationError(f"diag({kind}).byArmAndEpisode.{arm} invalid")
-            for ep in probe_eps:
-                _validate_diag_entry(f"{kind}.{arm}.ep{ep}", ep_map.get(str(ep)))
+            all_eps_to_check = set(str(ep) for ep in (req_eps or probe_eps)) | set(ep_map.keys())
+            for ep_s in sorted(all_eps_to_check):
+                _validate_diag_entry(f"{kind}.{arm}.ep{ep_s}", ep_map.get(ep_s))
         ps = doc.get("postShrinkPreLearning")
         if not isinstance(ps, dict) or "E" not in ps:
             raise RunValidationError(f"diag({kind}) missing postShrinkPreLearning.E")
         for arm, entry in ps.items():
             _validate_diag_entry(f"{kind}.postShrink.{arm}", entry)
+
+
+def validate_return_retrain_run(
+    run_dir: Path,
+    cfg: Dict[str, Any],
+    *,
+    expected_manifest: Optional[Dict[str, Any]] = None,
+    src_confirm_data: Optional[Dict[str, Any]] = None,
+    require_complete: bool = True,
+    registry_doc: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """
+    Strictly validate a Q44 return_retrain run directory (runs/018 or equivalent) BEFORE skipping any
+    record on --resume OR before trusting it for reporting (Q46):
+    - Enforces run_manifest.json + config_used.json + results.json co-existence and planHash equality.
+    - Enforces coreLfSha256 & runnerLfSha256 match on incomplete resume.
+    - Validates EVERY stored record: pairIndex, seedA/B, exact AB/BA dirSeed (catches swapped dirs!),
+      all arm checkpoints (episodes, [0, 1] soft, discrete greedy, cumulative param updates, uint32 rngState
+      and exact Mulberry32 advancement for p=0), frozenSideZeroDriftVerified=True, frozen partner fingerprints,
+      preReturn5k parity against sourceConfirmRun (017 ep=5000), senderReturn[0]/receiverReturn[0] start parity,
+      signed secondarySwitchBack loss, and per-record canonical SHA-256 against archived registry when planHash matches!
+    """
+    man_p = run_dir / "run_manifest.json"
+    cfg_p = run_dir / "config_used.json"
+    res_p = run_dir / "results.json"
+    if not man_p.exists() or not cfg_p.exists() or not res_p.exists():
+        raise RunValidationError(
+            f"Return-retrain run '{run_dir}' missing required manifest/config/results files "
+            f"(manifest={man_p.exists()}, config={cfg_p.exists()}, results={res_p.exists()})"
+        )
+    try:
+        manifest = json.loads(man_p.read_text(encoding="utf-8"))
+        cfg_used = json.loads(cfg_p.read_text(encoding="utf-8"))
+        data = json.loads(res_p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RunValidationError(f"Return-retrain run '{run_dir}' contains malformed JSON: {exc}") from exc
+
+    if expected_manifest is not None:
+        if manifest.get("planHash") != expected_manifest.get("planHash"):
+            raise RunValidationError(f"Return-retrain '{run_dir}': planHash mismatch on resume")
+    if cfg_used.get("_planHash") != manifest.get("planHash"):
+        raise RunValidationError(f"Return-retrain '{run_dir}': config_used.json _planHash contradicts run_manifest.json")
+    for fld in ("mode", "engine", "algoVersion", "planHash"):
+        if data.get(fld) != manifest.get(fld):
+            raise RunValidationError(f"Return-retrain '{run_dir}': results.json '{fld}' contradicts manifest")
+
+    recs = data.get("records")
+    if not isinstance(recs, dict):
+        raise RunValidationError(f"Return-retrain '{run_dir}': results.json 'records' must be a dict")
+    n_expected = _require_int(cfg.get("numSeedPairs"), "return_retrain.numSeedPairs", min_val=1)
+    if require_complete and len(recs) != n_expected:
+        raise RunValidationError(f"Return-retrain '{run_dir}': expected {n_expected} records, found {len(recs)}")
+
+    if expected_manifest is not None and len(recs) < n_expected:
+        old_p = manifest.get("provenance") or {}
+        new_p = expected_manifest.get("provenance") or {}
+        if not (old_p.get("coreLfSha256") and old_p.get("coreLfSha256") == new_p.get("coreLfSha256") and
+                old_p.get("runnerLfSha256") and old_p.get("runnerLfSha256") == new_p.get("runnerLfSha256")):
+            raise RunValidationError(f"Return-retrain '{run_dir}': core/runner source provenance changed; cannot resume incomplete run.")
+
+    K_val = _require_int(cfg.get("K", 8), "return_retrain.K")
+    tr_cfg = slp.merge_config({**(cfg.get("trainer") or {}), "K": K_val})
+    bsz = int(tr_cfg["batchSize"])
+    noise_p = float(tr_cfg["noiseP"])
+    exp_arms = list(cfg["arms"])
+    exp_dirs = list(cfg["directions"])
+    exp_rcps = [int(x) for x in cfg["returnCheckpoints"]]
+    ret_pfx = str(cfg["returnRngTagPrefix"])
+    sw_ep = int(cfg["switchEpisodes"])
+
+    src_by_idx = {int(r["pairIndex"]): r for r in src_confirm_data["records"].values()} if src_confirm_data is not None else None
+
+    # Check if this planHash matches an archived frozen study in configs/archived_runs_registry.json
+    archived_rec_hashes: Optional[Dict[str, str]] = None
+    if registry_doc is not None:
+        for sinfo in (registry_doc.get("slots") or {}).values():
+            if sinfo.get("planHash") and sinfo.get("planHash") == manifest.get("planHash"):
+                archived_rec_hashes = sinfo.get("recordCanonicalSha256") or {}
+                break
+
+    seen_pairs = set()
+    for rkey, rec in recs.items():
+        if not isinstance(rec, dict):
+            raise RunValidationError(f"Return-retrain '{run_dir}': record {rkey!r} must be an object")
+        pi = _require_int(rec.get("pairIndex"), f"{rkey}.pairIndex", min_val=0, max_val=n_expected - 1)
+        if pi in seen_pairs:
+            raise RunValidationError(f"Return-retrain '{run_dir}': duplicate pairIndex {pi}")
+        seen_pairs.add(pi)
+        exp_sa = int(cfg["baseSeedA"]) + pi * int(cfg["seedStep"])
+        exp_sb = int(cfg["baseSeedB"]) + pi * int(cfg["seedStep"])
+        _check_field(rkey, "seedA", rec.get("seedA"), exp_sa)
+        _check_field(rkey, "seedB", rec.get("seedB"), exp_sb)
+        _check_field(rkey, "K", rec.get("K"), K_val)
+        _check_field(rkey, "experiment", rec.get("experiment"), "return_retrain")
+
+        dirs = rec.get("directions")
+        if not isinstance(dirs, dict) or set(dirs.keys()) != set(exp_dirs):
+            raise RunValidationError(f"Return-retrain {rkey}: directions expected {sorted(exp_dirs)}")
+        ref17 = src_by_idx[pi] if (src_by_idx is not None and pi in src_by_idx) else None
+        i5k_17 = ref17["checkpoints"].index(sw_ep) if ref17 is not None else None
+
+        for d in exp_dirs:
+            d_obj = dirs[d]
+            if not isinstance(d_obj, dict):
+                raise RunValidationError(f"Return-retrain {rkey}.{d}: must be object")
+            exp_ds = (exp_sa * 31 + exp_sb) if d == "AB" else (exp_sb * 31 + exp_sa)
+            _check_field(rkey, f"{d}.dirSeed", d_obj.get("dirSeed"), exp_ds)
+            arms_map = d_obj.get("arms")
+            if not isinstance(arms_map, dict) or set(arms_map.keys()) != set(exp_arms):
+                raise RunValidationError(f"Return-retrain {rkey}.{d}: arms expected {sorted(exp_arms)}")
+
+            for arm in exp_arms:
+                a_obj = arms_map[arm]
+                if not isinstance(a_obj, dict):
+                    raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}: must be object")
+                pre = a_obj.get("preReturn5k")
+                if not isinstance(pre, dict):
+                    raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}: missing preReturn5k")
+                p_new_s = _check_prob(rkey, f"{d}.{arm}.preReturn5k.new.soft", (pre.get("new") or {}).get("soft"))
+                _check_greedy(rkey, f"{d}.{arm}.preReturn5k.new.greedy", (pre.get("new") or {}).get("greedy"), K_val, noise_p)
+                p_sb_s = _check_prob(rkey, f"{d}.{arm}.preReturn5k.senderBack.soft", (pre.get("senderBack") or {}).get("soft"))
+                _check_greedy(rkey, f"{d}.{arm}.preReturn5k.senderBack.greedy", (pre.get("senderBack") or {}).get("greedy"), K_val, noise_p)
+                p_rb_s = _check_prob(rkey, f"{d}.{arm}.preReturn5k.receiverBack.soft", (pre.get("receiverBack") or {}).get("soft"))
+                _check_greedy(rkey, f"{d}.{arm}.preReturn5k.receiverBack.greedy", (pre.get("receiverBack") or {}).get("greedy"), K_val, noise_p)
+
+                if ref17 is not None and i5k_17 is not None:
+                    r17_pt = ref17["directions"][d]["arms"][arm]["checkpoints"][i5k_17]
+                    _assert_close(rkey, f"{d}.{arm}.preReturn5k.new vs 017", p_new_s, float(r17_pt["analytical"]), tol=2e-6)
+                    _assert_close(rkey, f"{d}.{arm}.preReturn5k.senderBack vs 017", p_sb_s, float(r17_pt["returnToOriginal"]["senderBack"]), tol=2e-6)
+                    _assert_close(rkey, f"{d}.{arm}.preReturn5k.receiverBack vs 017", p_rb_s, float(r17_pt["returnToOriginal"]["receiverBack"]), tol=2e-6)
+
+                for br_name, tag_suffix, upd_s, upd_r, exp_start_soft in (
+                    ("senderReturn", "sender-return", True, False, p_sb_s),
+                    ("receiverReturn", "receiver-return", False, True, p_rb_s),
+                ):
+                    br = a_obj.get(br_name)
+                    if not isinstance(br, dict):
+                        raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}: missing {br_name}")
+                    if br.get("frozenSideZeroDriftVerified") is not True:
+                        raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}.{br_name}: frozenSideZeroDriftVerified must be True")
+                    # Reject forged fingerprint fields if present!
+                    for fp_k in ("frozenPartnerInitFingerprint", "frozenPartnerFinalFingerprint", "finalFrozenFingerprint"):
+                        if fp_k in br:
+                            _check_sha256_hex(rkey, f"{d}.{arm}.{br_name}.{fp_k}", br.get(fp_k))
+                    if "frozenPartnerInitFingerprint" in br and "frozenPartnerFinalFingerprint" in br:
+                        if br["frozenPartnerInitFingerprint"] != br["frozenPartnerFinalFingerprint"]:
+                            raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}.{br_name}: frozen partner fingerprint drifted!")
+                    if "frozenPartnerInitFingerprint" in br and "finalFrozenFingerprint" in br:
+                        if br["frozenPartnerInitFingerprint"] != br["finalFrozenFingerprint"]:
+                            raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}.{br_name}: finalFrozenFingerprint drifted!")
+                    if "finalFrozenFingerprint" in br and "frozenPartnerInitFingerprint" not in br:
+                        raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}.{br_name}: unexpected orphan finalFrozenFingerprint without init fingerprint")
+                    exp_tag = f"{ret_pfx}-{d}-{tag_suffix}"
+                    _check_field(rkey, f"{d}.{arm}.{br_name}.rngTag", br.get("rngTag"), exp_tag)
+                    exp_init_rng = slp.PRNG(slp.derive_seed(exp_ds, exp_tag)).get_state()
+                    _check_field(rkey, f"{d}.{arm}.{br_name}.initialRngState", br.get("initialRngState"), exp_init_rng)
+                    cps = br.get("checkpoints")
+                    if not isinstance(cps, list) or len(cps) != len(exp_rcps):
+                        raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}.{br_name}: checkpoints length mismatch")
+                    for ci, ep in enumerate(exp_rcps):
+                        pt = cps[ci]
+                        _check_field(rkey, f"{d}.{arm}.{br_name}[{ci}].episodes", pt.get("episodes"), ep)
+                        pt_s = _check_prob(rkey, f"{d}.{arm}.{br_name}[{ci}].soft", pt.get("soft"))
+                        _check_greedy(rkey, f"{d}.{arm}.{br_name}[{ci}].greedy", pt.get("greedy"), K_val, noise_p)
+                        tot_b = ep // bsz
+                        _check_field(rkey, f"{d}.{arm}.{br_name}[{ci}].senderParamUpdatesCum", pt.get("senderParamUpdatesCum"), (tot_b * 8 * K_val) if upd_s else 0)
+                        _check_field(rkey, f"{d}.{arm}.{br_name}[{ci}].receiverParamUpdatesCum", pt.get("receiverParamUpdatesCum"), (tot_b * 8 * K_val) if upd_r else 0)
+                        if ci == 0:
+                            _assert_close(rkey, f"{d}.{arm}.{br_name}[0].soft vs preReturn5k", pt_s, exp_start_soft, tol=2e-6)
+                        if noise_p == 0.0:
+                            exp_r = (exp_init_rng + 3 * ep * 0x6D2B79F5) & 0xFFFFFFFF
+                            _check_field(rkey, f"{d}.{arm}.{br_name}[{ci}].rngState", pt.get("rngState"), exp_r)
+
+                sb = a_obj.get("secondarySwitchBack")
+                if not isinstance(sb, dict):
+                    raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}: missing secondarySwitchBack")
+                sb_both = _check_prob(rkey, f"{d}.{arm}.secondarySwitchBack.bothReturnedSoft", sb.get("bothReturnedSoft"))
+                _check_greedy(rkey, f"{d}.{arm}.secondarySwitchBack.bothReturnedGreedy", sb.get("bothReturnedGreedy"), K_val, noise_p)
+                _check_prob(rkey, f"{d}.{arm}.secondarySwitchBack.senderReturnedOnlySoft", sb.get("senderReturnedOnlySoft"))
+                _check_prob(rkey, f"{d}.{arm}.secondarySwitchBack.receiverReturnedOnlySoft", sb.get("receiverReturnedOnlySoft"))
+                loss_sb = _require_finite_num(sb.get("lossVsPreReturn5kSoft"), f"{rkey}.{d}.{arm}.secondarySwitchBack.lossVsPreReturn5kSoft", min_val=-1.0 - 1e-5, max_val=1.0 + 1e-5)
+                _assert_close(rkey, f"{d}.{arm}.secondarySwitchBack.lossVsPreReturn5kSoft", loss_sb, p_new_s - sb_both, tol=2e-6)
+
+                ctrl = a_obj.get("continueCtrl2k")
+                if not isinstance(ctrl, dict):
+                    raise RunValidationError(f"Return-retrain {rkey}.{d}.{arm}: missing continueCtrl2k")
+                for ck in ("new", "senderBack", "receiverBack"):
+                    _check_prob(rkey, f"{d}.{arm}.continueCtrl2k.{ck}.soft", (ctrl.get(ck) or {}).get("soft"))
+                    _check_greedy(rkey, f"{d}.{arm}.continueCtrl2k.{ck}.greedy", (ctrl.get(ck) or {}).get("greedy"), K_val, noise_p)
+
+        # If this run's planHash is in the frozen archived registry, verify per-record canonical hash (catches plausible 0.55 tamper!)
+        if archived_rec_hashes is not None:
+            exp_rh = archived_rec_hashes.get(rkey)
+            if exp_rh is None:
+                raise RunValidationError(f"Return-retrain '{run_dir}': record key {rkey!r} absent from frozen archived registry!")
+            act_rh = canonical_results_content_sha256(rec)
+            if act_rh != exp_rh:
+                raise RunValidationError(
+                    f"Return-retrain '{run_dir}': record {rkey!r} canonical hash mismatch vs frozen registry "
+                    f"(actual={act_rh[:16]} != expected={exp_rh[:16]}) — refusing tampered record on resume/report!"
+                )
+
+    return manifest, data

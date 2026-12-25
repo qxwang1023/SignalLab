@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "signallab-y12-normclamp-v1",
+  "createdAt": "2026-12-25T00:43:57+08:00",
+  "studyId": "v070_y12_norm_clamp",
+  "planHash": "bfd5ce629cf505aba691054d47b3801a83646b7946a541e240f7bc4f3fa3698d",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "e400a11a4449fef8bd126c4d4a5c7b0b969046b8018f5625ea87991ddda7c33d",
+  "effectiveSpec": {
+    "studyId": "v070_y12_norm_clamp",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 72001,
+    "baseSeedB": 73001,
+    "seedStep": 10,
+    "arms": [
+      "UL_S",
+      "P50",
+      "P50_LOCAL_NORM_600",
+      "P50_LOCAL_NORM_1000",
+      "P50_LOCAL_NORM_1500",
+      "P50_LOCAL_ROWCAP_1000",
+      "P50_SYNC_NORM_0",
+      "P50_SYNC_NORM_1000"
+    ]
+  }
+}

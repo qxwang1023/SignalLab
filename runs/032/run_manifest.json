@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "signallab-v070-y4-sensitivity-v1",
+  "createdAt": "2026-12-25T00:10:53+08:00",
+  "studyId": "y4_switch_sensitivity",
+  "planHash": "c5aaf8fbf3e1a7ebc81b868c5f914debfe3b6d927ce80f1adf1f0f9456127d46",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "5b2bc6145b72a889839d46b7e2747a250a93a7450c5d3ffd06569e2b7f92ba88",
+  "effectiveSpec": {
+    "studyId": "y4_switch_sensitivity",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 53001,
+    "baseSeedB": 54001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "initialNewEpisodes": 5000,
+    "returnEpisodes": 1500
+  }
+}

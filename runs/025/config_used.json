@@ -1,0 +1,108 @@
+{
+  "studyId": "v070_block2_bilateral_screen",
+  "protocolVersion": "v0.7.0-pre-reg-1",
+  "role": "Q51 independent 11-arm bilateral exploration and pre-registered challenger selection on block II",
+  "algoVersion": "py-ref-v1",
+  "K": 8,
+  "noiseP": 0.0,
+  "numSeedPairs": 20,
+  "baseSeedA": 39001,
+  "baseSeedB": 40001,
+  "seedStep": 10,
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "primaryCheckpoint": 5000,
+  "checkpoints": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000,
+    15000
+  ],
+  "saveLogitsAt": [
+    5000,
+    15000
+  ],
+  "arms": [
+    "P35",
+    "P50",
+    "P70",
+    "UL_S",
+    "AS_35_65",
+    "AS_65_35",
+    "P45",
+    "P55",
+    "P60",
+    "ANCH_005",
+    "ANCH_015"
+  ],
+  "baselinesExcludedFromSelection": [
+    "P50",
+    "UL_S"
+  ],
+  "candidateRegistrationOrder": [
+    "P35",
+    "P70",
+    "AS_35_65",
+    "AS_65_35",
+    "P45",
+    "P55",
+    "P60",
+    "ANCH_005",
+    "ANCH_015"
+  ],
+  "extraStorageFloatsPerDirection": {
+    "P35": 0,
+    "P50": 0,
+    "P70": 0,
+    "UL_S": 0,
+    "AS_35_65": 0,
+    "AS_65_35": 0,
+    "P45": 0,
+    "P55": 0,
+    "P60": 0,
+    "ANCH_005": 128,
+    "ANCH_015": 128
+  },
+  "anchorSpec": {
+    "formula": "After each train_batch for ep <= activeUntilEpisodes: theta <- (1 - beta) * theta + beta * theta_init_shrunk (local own post-P50-shrink matrix only; zero opponent/old-partner access)",
+    "activeUntilEpisodes": 5000,
+    "betas": {
+      "ANCH_005": 0.005,
+      "ANCH_015": 0.015
+    }
+  },
+  "selectionRuleAt5000": {
+    "minMeanNDeltaVsP50": -0.01,
+    "minMeanWDeltaVsP50": 0.02,
+    "maxAnyDirWLeChanceDeltaVsP50": 0,
+    "tieBreakOrder": [
+      "meanW_desc",
+      "totalDirsWLeChance_asc",
+      "meanN_desc",
+      "extraStorageFloats_asc",
+      "regIdx_asc"
+    ]
+  },
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

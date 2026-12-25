@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="Block II Eleven-Arm Bilateral Exploration and Block III Confirmation">
+<style>
+text{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:#18212B}
+.title{font-size:15px;font-weight:700}
+.sub{font-size:11px;fill:#556270}
+.lbl{font-size:11px;font-weight:600}
+.tick{font-size:10.5px;fill:#556270}
+.small{font-size:10px;fill:#556270}
+</style>
+<rect width="920" height="400" rx="12" fill="#FDFBF7" stroke="#E2DCD0"/>
+<text x="24" y="28" class="title">Block II Eleven-Arm Bilateral Exploration and Block III Confirmation</text>
+<text x="24" y="46" class="sub">Block II 39001/40001 locked=NONE | Block III 41001/42001 mode=P50_REPLICATION_NO_QUALIFIER | Verdict=REPLICATION_P50_CONFIRMED</text>
+<rect x="104" y="74" width="384" height="286" fill="#FFFFFF" stroke="#E6E0D5" rx="6"/>
+<text x="112" y="68" class="lbl">Block II Screening Worst-Side W and New N at 5000 Ep</text>
+<text x="96" y="96.5" text-anchor="end" class="lbl" fill="#6C7A89">ANCH_015</text>
+<rect x="108" y="86.5" width="179.3" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="96.0" text-anchor="end" class="small">W 34.5% | N 82.5%</text>
+<text x="96" y="121.4" text-anchor="end" class="lbl" fill="#6C7A89">ANCH_005</text>
+<rect x="108" y="111.4" width="178.2" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="120.9" text-anchor="end" class="small">W 34.3% | N 92.4%</text>
+<text x="96" y="146.3" text-anchor="end" class="lbl" fill="#1B7A78">P50</text>
+<rect x="108" y="136.3" width="158.9" height="12" rx="3" fill="#1B7A78" opacity="0.85"/>
+<text x="480" y="145.8" text-anchor="end" class="small">W 30.6% | N 96.2%</text>
+<text x="96" y="171.2" text-anchor="end" class="lbl" fill="#6C7A89">P70</text>
+<rect x="108" y="161.2" width="156.1" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="170.7" text-anchor="end" class="small">W 30.0% | N 95.4%</text>
+<text x="96" y="196.1" text-anchor="end" class="lbl" fill="#6C7A89">P55</text>
+<rect x="108" y="186.1" width="155.1" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="195.6" text-anchor="end" class="small">W 29.8% | N 96.8%</text>
+<text x="96" y="221.0" text-anchor="end" class="lbl" fill="#6C7A89">P60</text>
+<rect x="108" y="211.0" width="151.6" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="220.5" text-anchor="end" class="small">W 29.2% | N 96.6%</text>
+<text x="96" y="245.9" text-anchor="end" class="lbl" fill="#6C7A89">P35</text>
+<rect x="108" y="235.9" width="137.4" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="245.4" text-anchor="end" class="small">W 26.4% | N 96.2%</text>
+<text x="96" y="270.8" text-anchor="end" class="lbl" fill="#6C7A89">P45</text>
+<rect x="108" y="260.8" width="134.0" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="270.3" text-anchor="end" class="small">W 25.8% | N 97.0%</text>
+<text x="96" y="295.7" text-anchor="end" class="lbl" fill="#6C7A89">AS_35_65</text>
+<rect x="108" y="285.7" width="46.1" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="295.2" text-anchor="end" class="small">W 8.9% | N 97.8%</text>
+<text x="96" y="320.6" text-anchor="end" class="lbl" fill="#6C7A89">AS_65_35</text>
+<rect x="108" y="310.6" width="46.1" height="12" rx="3" fill="#6C7A89" opacity="0.85"/>
+<text x="480" y="320.1" text-anchor="end" class="small">W 8.9% | N 97.9%</text>
+<text x="96" y="345.5" text-anchor="end" class="lbl" fill="#C58B2B">UL_S</text>
+<rect x="108" y="335.5" width="45.8" height="12" rx="3" fill="#C58B2B" opacity="0.85"/>
+<text x="480" y="345.0" text-anchor="end" class="small">W 8.8% | N 98.7%</text>
+<rect x="524" y="74" width="372" height="286" fill="#FFFFFF" stroke="#E6E0D5" rx="6"/>
+<text x="532" y="68" class="lbl">Block III Independent Confirmation at 5000 Ep</text>
+<rect x="561.0" y="117.1" width="22" height="210.9" rx="3" fill="#1B7A78"/>
+<rect x="589.0" y="261.7" width="22" height="66.3" rx="3" fill="#2A7F62"/>
+<text x="572.0" y="113.1" text-anchor="middle" class="small">96.8%</text>
+<text x="600.0" y="257.7" text-anchor="middle" class="small">30.4%</text>
+<text x="586.0" y="346" text-anchor="middle" class="lbl">P50</text>
+<rect x="685.0" y="113.4" width="22" height="214.6" rx="3" fill="#1B7A78"/>
+<rect x="713.0" y="304.1" width="22" height="23.9" rx="3" fill="#2A7F62"/>
+<text x="696.0" y="109.4" text-anchor="middle" class="small">98.4%</text>
+<text x="724.0" y="300.1" text-anchor="middle" class="small">11.0%</text>
+<text x="710.0" y="346" text-anchor="middle" class="lbl">UL_S</text>
+<rect x="809.0" y="123.8" width="22" height="204.2" rx="3" fill="#1B7A78"/>
+<rect x="837.0" y="305.4" width="22" height="22.6" rx="3" fill="#2A7F62"/>
+<text x="820.0" y="119.8" text-anchor="middle" class="small">93.7%</text>
+<text x="848.0" y="301.4" text-anchor="middle" class="small">10.4%</text>
+<text x="834.0" y="346" text-anchor="middle" class="lbl">E</text>
+<rect x="538" y="84" width="10" height="10" rx="2" fill="#1B7A78"/><text x="552" y="93" class="small">New N</text>
+<rect x="608" y="84" width="10" height="10" rx="2" fill="#2A7F62"/><text x="622" y="93" class="small">Worst-Side W</text>
+</svg>

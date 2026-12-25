@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "signallab-y11-gradbif-v1",
+  "createdAt": "2026-12-25T00:38:56+08:00",
+  "studyId": "v070_y11_gradient_bifurcation",
+  "planHash": "b326b5508ea442b263be2040883d81a755d59cc010ccdeba7c2ca9f00b835ab1",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "1e2ec66ee6dd7bfb69da7ffaa576a33d59d4835c6bc0d76f884e8bea3ca245ff",
+  "effectiveSpec": {
+    "studyId": "v070_y11_gradient_bifurcation",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numTriples": 20,
+    "baseSeedA": 69001,
+    "baseSeedB": 70001,
+    "baseSeedC": 71001,
+    "seedStep": 10,
+    "partAArms": [
+      "SH_S",
+      "AS_35_65",
+      "AS_65_35",
+      "P50",
+      "P70",
+      "E"
+    ]
+  }
+}

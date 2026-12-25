@@ -1,0 +1,67 @@
+{
+  "studyId": "v070_block1_p50_confirm",
+  "protocolVersion": "v0.7.0-pre-reg-1",
+  "role": "Q50 formal confirmatory test of P50 vs UL_S on fresh unseen block I",
+  "algoVersion": "py-ref-v1",
+  "K": 8,
+  "noiseP": 0.0,
+  "numSeedPairs": 20,
+  "baseSeedA": 37001,
+  "baseSeedB": 38001,
+  "seedStep": 10,
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "primaryCheckpoint": 5000,
+  "checkpoints": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000,
+    15000
+  ],
+  "saveLogitsAt": [
+    5000,
+    15000
+  ],
+  "arms": [
+    "A",
+    "E",
+    "UL_S",
+    "SH_S",
+    "P35",
+    "P50",
+    "P70"
+  ],
+  "primaryComparison": {
+    "candidate": "P50",
+    "baseline": "UL_S",
+    "checkpoint": 5000
+  },
+  "gates": {
+    "gate1_N_ciLowGt": -0.03,
+    "gate2_W_ciLowGt": 0.05,
+    "risk_pairMeanWLeChanceMax": 3,
+    "risk_anyDirWLeChanceStrictLtBaseline": true
+  },
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

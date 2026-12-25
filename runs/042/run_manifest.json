@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "signallab-y13-v1",
+  "createdAt": "2026-12-25T00:50:28+08:00",
+  "studyId": "v070_y13_norm_control_screen",
+  "planHash": "450e33b54064bbbc1077a3ddb60eac16e38e8176570d5ca81b6885b26659699c",
+  "effectiveSpec": {
+    "studyId": "v070_y13_norm_control_screen",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 76001,
+    "baseSeedB": 77001,
+    "seedStep": 10,
+    "arms": [
+      "UL_S",
+      "P50",
+      "P50_LOCAL_NORM_1000",
+      "P50_NORM_FLOOR_1000",
+      "P50_NORM_1000_M060",
+      "P50_NORM_600_M060",
+      "P50_NORM_FLOOR_1000_M060",
+      "P50_NORM_1000_LR10",
+      "P50_NORM_1000_M060_LR10"
+    ]
+  }
+}

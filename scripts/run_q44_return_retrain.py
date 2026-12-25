@@ -282,20 +282,26 @@ def main() -> int:
 
     res_p = run_dir / "results.json"
     man_p = run_dir / "run_manifest.json"
+    reg_p = ROOT / "configs" / "archived_runs_registry.json"
+    reg_doc = json.loads(reg_p.read_text(encoding="utf-8")) if reg_p.exists() else None
     if run_dir.exists() and any(run_dir.iterdir()):
         if not args.resume:
             print(f"[ERROR] {run_dir} exists and is non-empty; pass --resume.", file=sys.stderr)
             return 2
-        old_man = json.loads(man_p.read_text(encoding="utf-8"))
-        assert old_man["planHash"] == plan_hash, "PlanHash conflict on resume!"
-        store = json.loads(res_p.read_text(encoding="utf-8"))
-        if len(store["records"]) < manifest["expectedRecordCount"]:
-            assert old_man["provenance"]["coreLfSha256"] == prov["coreLfSha256"]
-            assert old_man["provenance"]["runnerLfSha256"] == prov["runnerLfSha256"]
+        try:
+            _, store = rv.validate_return_retrain_run(
+                run_dir,
+                cfg,
+                expected_manifest=manifest,
+                src_confirm_data=src_confirm,
+                require_complete=False,
+                registry_doc=reg_doc,
+            )
+        except rv.RunValidationError as exc:
+            print(f"[ERROR] Q44 resume validation failed on '{run_dir}'; refusing to skip corrupted records.\n  Reason: {exc}", file=sys.stderr)
+            return 2
     else:
         run_dir.mkdir(parents=True, exist_ok=True)
-        atomic_write_json(man_p, manifest)
-        atomic_write_json(run_dir / "config_used.json", {**cfg, "_planHash": plan_hash})
         store = {
             "schemaVersion": rv.RUN_MANIFEST_SCHEMA,
             "mode": "return_retrain",
@@ -307,6 +313,9 @@ def main() -> int:
             "updatedAt": rv.now_iso(),
             "records": {},
         }
+        atomic_write_json(man_p, manifest)
+        atomic_write_json(run_dir / "config_used.json", {**cfg, "_planHash": plan_hash})
+        atomic_write_json(res_p, store)
 
     trainer_cfg = slp.merge_config({**cfg["trainer"], "K": cfg["K"], "algoVersion": "py-ref-v1"})
     bsz = int(trainer_cfg["batchSize"])

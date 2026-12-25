@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "signallab-y14-v1",
+  "createdAt": "2026-12-25T01:14:39+08:00",
+  "studyId": "v070_y14_sphere_robustness",
+  "planHash": "74defe06ef50dd1fe0e3e05345f50a7c6794c4f94222b29fc5e99e789786e80b",
+  "effectiveSpec": {
+    "studyId": "v070_y14_sphere_robustness",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numTriples": 20,
+    "baseSeedA": 82001,
+    "baseSeedB": 83001,
+    "baseSeedC": 84001,
+    "seedStep": 10,
+    "partAArms": [
+      "UL_S",
+      "P50",
+      "P50_LR10",
+      "NORM_400_LR10",
+      "NORM_800_LR10",
+      "NORM_1000_LR10",
+      "NORM_1200_LR10",
+      "NORM_1600_LR10"
+    ]
+  }
+}

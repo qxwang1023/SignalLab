@@ -91,11 +91,8 @@
       }
     }
     if (raw.seed !== undefined) {
-      if (raw.seed === null || (typeof raw.seed !== 'number' && typeof raw.seed !== 'string')) {
-        throw new Error(label + '.seed must be a finite number or string (null rejected)');
-      }
-      if (typeof raw.seed === 'number' && !Number.isFinite(raw.seed)) {
-        throw new Error(label + '.seed must be finite');
+      if (typeof raw.seed !== 'number' || !Number.isInteger(raw.seed) || raw.seed < 0 || raw.seed > 4294967295) {
+        throw new Error(label + '.seed must be an integer in [0, 4294967295] (got ' + JSON.stringify(raw.seed) + ')');
       }
     }
     const teamId = expectedTeamId;
@@ -288,17 +285,11 @@
     }
     const seedA = parsed.seedA !== undefined ? parsed.seedA : teamA.seed;
     const seedB = parsed.seedB !== undefined ? parsed.seedB : teamB.seed;
-    if (seedA === undefined || (typeof seedA !== 'number' && typeof seedA !== 'string')) {
-      throw new Error('seedA must be a finite number or string');
+    if (typeof seedA !== 'number' || !Number.isInteger(seedA) || seedA < 0 || seedA > 4294967295) {
+      throw new Error('seedA must be an integer in [0, 4294967295] (got ' + JSON.stringify(seedA) + ')');
     }
-    if (typeof seedA === 'number' && !Number.isFinite(seedA)) {
-      throw new Error('seedA must be finite');
-    }
-    if (seedB === undefined || (typeof seedB !== 'number' && typeof seedB !== 'string')) {
-      throw new Error('seedB must be a finite number or string');
-    }
-    if (typeof seedB === 'number' && !Number.isFinite(seedB)) {
-      throw new Error('seedB must be finite');
+    if (typeof seedB !== 'number' || !Number.isInteger(seedB) || seedB < 0 || seedB > 4294967295) {
+      throw new Error('seedB must be an integer in [0, 4294967295] (got ' + JSON.stringify(seedB) + ')');
     }
     if (parsed.seedA !== undefined && parsed.teamA.seed !== undefined && parsed.seedA !== parsed.teamA.seed) {
       throw new Error('Top-level seedA (' + parsed.seedA + ') conflicts with teamA.seed (' + parsed.teamA.seed + ')');
@@ -313,7 +304,7 @@
     const restored = {
       schemaVersion: SCHEMA_VERSION,
       exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null,
-      meta: parsed.meta && typeof parsed.meta === 'object' ? Object.assign({}, parsed.meta) : {},
+      meta: parsed.meta && typeof parsed.meta === 'object' && !Array.isArray(parsed.meta) ? Object.assign({}, parsed.meta) : {},
       seedA: seedA,
       seedB: seedB,
       config: cfg,
@@ -323,11 +314,16 @@
       checkpoints: checkpoints
     };
 
-    // R7 closure: verify normalized pretty-printed re-export fits within MAX_JSON_BYTES BEFORE accepting import!
+    // Q48 R7 closure: verify the EXACT real-downloader UTF-8 output (including sourceMode='imported' & ISO timestamp)
+    // fits within MAX_JSON_BYTES (2 MiB) BEFORE accepting import so accepted snapshots NEVER fail real download!
     try {
-      exportExperimentJSON(restored);
+      const downloadSim = Object.assign({}, restored, {
+        exportedAt: '2099-12-31T23:59:59.999Z',
+        meta: Object.assign({}, restored.meta, { sourceMode: 'imported' })
+      });
+      exportExperimentJSON(downloadSim);
     } catch (err) {
-      throw new Error('Normalized snapshot cannot be re-exported within 2 MiB limit: ' + (err && err.message ? err.message : String(err)));
+      throw new Error('Normalized download snapshot exceeds 2 MiB limit: ' + (err && err.message ? err.message : String(err)));
     }
 
     return restored;

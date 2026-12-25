@@ -219,24 +219,52 @@ def main() -> int:
         ("Q21/Q22/Q23 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q21_q22_q23.py"], 300),
         ("Q28/Q29 Regression Tests (R1-R5)", [py, "-u", "-m", "unittest", "tests/test_regressions_q28_q29.py"], 360),
         ("Q37/Q38 Regression Tests (N1-N4, R1/R4)", [py, "-u", "-m", "unittest", "tests/test_regressions_q37_q38.py"], 360),
+        ("Q46/Q47 Regression Tests (017/018 Tamper, Manifest, ProbeEpisodes, Report Contradictions)", [py, "-u", "-m", "unittest", "tests/test_regressions_q46_q47.py"], 360),
         ("Isolated STOP_REQUESTED & Resume Tests", [py, "-u", "scripts/test_stop_and_resume.py"], 120),
         ("Q14 Full 60-Pair & Cross-Engine Parity", [py, "-u", "scripts/verify_q14_full.py"], 180),
         ("Q26 runs/009 Recompute + Empty-Dir Retrain + Stdlib t Check", [py, "-u", "scripts/verify_repro_integrity.py"], 180),
         ("Q34/Q35 Independent Non-Reporter Recompute (python -S)", [py, "-S", "scripts/verify_q34_q35_independent.py"], 120),
         ("Q43 Independent Non-Reporter Confirmation Recompute (python -S)", [py, "-S", "scripts/verify_q43_confirmation_independent.py"], 120),
+        ("Q49 Independent v0.6.0 Audit (python -S, Read-Only)", [py, "-S", "scripts/verify_q49_v060_rebuild.py"], 120),
         ("Extension B4 Leave-One-Pair-Out + 015 RNG Audit + Adversarial Matrix", [py, "-u", "scripts/run_b4_sensitivity_and_adversarial.py"], 180),
         ("Extension X4 Adversarial 6-Fault + Clean-Room Rebuild + Alternate-Path Audit", [py, "-u", "scripts/run_x4_adversarial_audit.py"], 420),
+    ]
+    if (ROOT / "runs/024/results.json").exists():
+        mandatory.append(("Q50 Block I Independent Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q50_block1_independent.py"], 120))
+    if (ROOT / "runs/025/results.json").exists():
+        mandatory.append(("Q51 Block II Screening Verifier (python -S, Read-Only)", [py, "-S", "scripts/analyze_q51_block2_screen.py"], 120))
+    if (ROOT / "runs/026/results.json").exists():
+        mandatory.append(("Q51 Block III Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q51_block3_independent.py"], 120))
+    if (ROOT / "runs/027/results.json").exists() and (ROOT / "runs/028/results.json").exists():
+        mandatory.append(("Q52 Block IV Return & 3-Cycle Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q52_block4_independent.py"], 120))
+    if (ROOT / "runs/029/results.json").exists() and (ROOT / "runs/030/results.json").exists():
+        mandatory.append(("Q53 Blocks V-VI Boundaries Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q53_boundaries_independent.py"], 120))
+    if (ROOT / "runs/024/results.json").exists() and (ROOT / "runs/030/results.json").exists():
+        mandatory.append(("Y5 External-User Standalone Reader & Edge Audit", [py, "-u", "scripts/run_y5_external_audit.py"], 240))
+    if (ROOT / "runs/041/results.json").exists():
+        mandatory.append(("Y12b n=40 Unseen Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y12b_confirm_independent.py"], 120))
+    if (ROOT / "runs/043/results.json").exists():
+        mandatory.append(("Y13b n=40 Fair-Matched Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y13b_confirm_independent.py"], 120))
+    if (ROOT / "tests/test_v070_integrity.py").exists():
+        mandatory.append(("v0.7.0 Studies Integrity, Tamper-Rejection, Zero-Collision & SVG Regression Suite", [py, "-u", "-m", "unittest", "tests/test_v070_integrity.py"], 240))
+    if (ROOT / ".handoff/night-006/historical_hashes.json").exists() and (ROOT / "scripts/verify_historical_hashes.py").exists():
+        mandatory.append(("Historical 77-File Read-Only Hash & <250MB Footprint Audit", [py, "-u", "scripts/verify_historical_hashes.py"], 60))
+    mandatory.extend([
         (
-            "Q39/Q44 Real Browser QA (Desktop + Touch Mobile + 11 Fault Meta-Checks + v0.6.0 Tab)",
-            [py, "-u", "scripts/qa_browser_v060.py"] + ([] if args.with_screenshots else ["--no-screenshots"]),
+            "Q48/Q53 Real Browser QA v0.7.0 (Desktop + Touch Mobile + 12 Fault Meta-Checks + v0.7.0 Explorer)",
+            [py, "-u", "scripts/qa_browser_v070.py"] + ([] if args.with_screenshots else ["--no-screenshots"]),
             360,
         ),
         (
-            f"Q45 Paired 4-Env Archive Restore & Rebuild (versions/{ver})",
+            f"Q54 Paired 4-Env Archive Restore & Rebuild (versions/{ver})",
             [py, "-u", "scripts/verify_version_restore.py", ver, "--test-line-endings"],
-            300,
+            360,
         ),
-    ]
+    ])
+    if ver != "006" and (ROOT / "versions/006/manifest.json").exists():
+        mandatory.append(
+            ("Q54 Historical Paired Archive Restore (versions/006)", [py, "-u", "scripts/verify_version_restore.py", "006", "--test-line-endings"], 240)
+        )
     if ver != "005" and (ROOT / "versions/005/manifest.json").exists():
         mandatory.append(
             ("Q45 Historical Paired Archive Restore (versions/005)", [py, "-u", "scripts/verify_version_restore.py", "005", "--test-line-endings"], 240)

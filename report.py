@@ -2209,6 +2209,8 @@ def process_forgetting_mechanisms(
             verdict = "CLEAR_IMPROVEMENT"
         elif primary_eb5["ci95High"] < -0.02:
             verdict = "CLEAR_REGRESSION"
+        elif primary_eb5["ci95Low"] >= -0.02 and primary_eb5["ci95High"] <= 0.02:
+            verdict = "WITHIN_PRACTICAL_BOUND"
         else:
             verdict = "UNCERTAIN"
 
@@ -2475,13 +2477,13 @@ def main() -> int:
     parser.add_argument("--ext-k4", type=str, default="runs/014")
     parser.add_argument("--ext-noise", type=str, default="runs/015")
     parser.add_argument("--grad-015", type=str, default="reports/run015_gradient_diagnostics.json")
-    parser.add_argument("--q40", type=str, default="reports/q40_confidence_and_reversibility.json")
-    parser.add_argument("--q42", type=str, default="reports/q42_screening_selection.json")
-    parser.add_argument("--q43", type=str, default="reports/q43_confirmation_results.json")
-    parser.add_argument("--q44", type=str, default="reports/q44_return_retrain_results.json")
-    parser.add_argument("--x1", type=str, default="reports/x1_k4_who_changes_first.json")
-    parser.add_argument("--x2", type=str, default="reports/x2_schedule_decomposition.json")
-    parser.add_argument("--x3", type=str, default="reports/x3_boundary_generalization.json")
+    parser.add_argument("--q40", type=str, default=None)
+    parser.add_argument("--q42", type=str, default=None)
+    parser.add_argument("--q43", type=str, default=None)
+    parser.add_argument("--q44", type=str, default=None)
+    parser.add_argument("--x1", type=str, default=None)
+    parser.add_argument("--x2", type=str, default=None)
+    parser.add_argument("--x3", type=str, default=None)
     parser.add_argument("--slim", action="store_true", help="Explicitly omit forgetting/factorial/mechanisms outputs (requires non-default --out-dir and --data-dir)")
     parser.add_argument("--allow-custom-runs", action="store_true", help="Allow non-archived custom study runs outside configs/archived_runs_registry.json")
     parser.add_argument("--out-dir", type=str, default="reports")
@@ -2758,35 +2760,134 @@ def main() -> int:
                 ext_out[opt_key] = ext_sum
             summary["forgettingExtensions"] = ext_out
 
-        # v0.6.0 Q40-Q44 & exploratory X1-X3 integration (with canonical source-hash verification)
+        # v0.6.0 Q40-Q44 & exploratory X1-X3 integration (Q46/Q47 strict validation: explicit missing flag FAILS non-zero,
+        # and Q42/Q43/Q44 summary numbers & verdicts are cross-checked directly against raw runs/016..018!)
         if not args.slim:
-            def _load_opt_v060(flag_name: str, val: Optional[str]) -> Optional[Dict[str, Any]]:
-                if val is None:
-                    return None
-                cleaned = require_nonempty_flag(flag_name, val)
-                p = resolve_path(cleaned)
+            def _load_v060(flag_name: str, cli_val: Optional[str], default_rel: str) -> Optional[Dict[str, Any]]:
+                explicit = cli_val is not None
+                val = require_nonempty_flag(flag_name, cli_val) if explicit else default_rel
+                p = resolve_path(val)
                 if not p.exists():
+                    if explicit:
+                        raise ValueError(f"Explicitly specified {flag_name} file does not exist: '{val}'")
                     return None
                 return json.loads(p.read_text(encoding="utf-8"))
 
-            q40_doc = _load_opt_v060("--q40", args.q40)
-            q42_doc = _load_opt_v060("--q42", args.q42)
-            q43_doc = _load_opt_v060("--q43", args.q43)
-            q44_doc = _load_opt_v060("--q44", args.q44)
-            x1_doc = _load_opt_v060("--x1", args.x1)
-            x2_doc = _load_opt_v060("--x2", args.x2)
-            x3_doc = _load_opt_v060("--x3", args.x3)
+            q40_doc = _load_v060("--q40", args.q40, "reports/q40_confidence_and_reversibility.json")
+            q42_doc = _load_v060("--q42", args.q42, "reports/q42_screening_selection.json")
+            q43_doc = _load_v060("--q43", args.q43, "reports/q43_confirmation_results.json")
+            q44_doc = _load_v060("--q44", args.q44, "reports/q44_return_retrain_results.json")
+            x1_doc = _load_v060("--x1", args.x1, "reports/x1_k4_who_changes_first.json")
+            x2_doc = _load_v060("--x2", args.x2, "reports/x2_schedule_decomposition.json")
+            x3_doc = _load_v060("--x3", args.x3, "reports/x3_boundary_generalization.json")
 
-            # Verify content hashes of Q42/Q43/Q44 against raw runs/016..018 when present
-            for doc_lbl, doc_obj in (("Q42", q42_doc), ("Q43", q43_doc), ("Q44", q44_doc)):
-                if doc_obj is not None and doc_obj.get("sourceRun") and doc_obj.get("sourceResultsContentSha256"):
-                    rp = resolve_path(doc_obj["sourceRun"]) / "results.json"
-                    if rp.exists():
-                        actual_sha = rv.canonical_results_content_sha256(json.loads(rp.read_text(encoding="utf-8")))
-                        if actual_sha != doc_obj["sourceResultsContentSha256"]:
-                            raise ValueError(
-                                f"{doc_lbl} report sourceResultsContentSha256 mismatch against {doc_obj['sourceRun']}/results.json!"
-                            )
+            reg_path = ROOT / "configs" / "archived_runs_registry.json"
+            reg_doc = json.loads(reg_path.read_text(encoding="utf-8")) if reg_path.exists() else None
+
+            def _verify_retention_summary_against_raw(doc_lbl: str, doc_obj: Dict[str, Any], expected_run: str, expected_cfg: str, slot_name: str) -> None:
+                src_run = doc_obj.get("sourceRun")
+                if not args.allow_custom_runs and src_run != expected_run:
+                    raise ValueError(f"{doc_lbl} report sourceRun={src_run!r} != expected '{expected_run}'")
+                rdir = resolve_path(src_run)
+                if not (rdir / "results.json").exists():
+                    raise ValueError(f"{doc_lbl} references missing raw run '{src_run}'")
+                if not args.allow_custom_runs and (ROOT / expected_cfg).exists():
+                    rv.validate_study_against_config(rdir, src_run, ROOT / expected_cfg, mode="retention_study", slot_label=slot_name)
+                _, raw_data, _ = rv.validate_manifested_run(rdir, expected_experiment="retention_study", require_complete=True)
+                actual_sha = rv.canonical_results_content_sha256(raw_data)
+                if actual_sha != doc_obj.get("sourceResultsContentSha256"):
+                    raise ValueError(f"{doc_lbl} report sourceResultsContentSha256 mismatch against {src_run}/results.json!")
+                if not args.allow_custom_runs and reg_doc is not None:
+                    rv.validate_against_archived_registry(slot_name, src_run, raw_data, reg_doc)
+
+                # Independently recompute primary numbers from raw directions & assert zero contradiction!
+                recs = sorted(raw_data["records"].values(), key=lambda r: int(r["pairIndex"]))
+                cps = list(recs[0]["checkpoints"])
+                i5k = cps.index(5000)
+                if doc_lbl == "Q43":
+                    cand = doc_obj.get("lockedCandidate")
+                    if not cand or cand not in recs[0]["arms"]:
+                        raise ValueError(f"Q43 invalid lockedCandidate={cand!r}")
+                    def _pdiff(a1: str, a2: str, metric: str) -> List[float]:
+                        out = []
+                        for r in recs:
+                            vals_d = []
+                            for d in ("AB", "BA"):
+                                p1 = r["directions"][d]["arms"][a1]["checkpoints"][i5k]
+                                p2 = r["directions"][d]["arms"][a2]["checkpoints"][i5k]
+                                v1 = float(p1[metric]) if metric in ("analytical", "greedy") else float(p1["returnToOriginal"][metric])
+                                v2 = float(p2[metric]) if metric in ("analytical", "greedy") else float(p2["returnToOriginal"][metric])
+                                vals_d.append(v1 - v2)
+                            out.append(0.5 * (vals_d[0] + vals_d[1]))
+                        return out
+                    g1_s = summarize(_pdiff(cand, "E", "meanRetention"))
+                    g2_s = summarize(_pdiff(cand, "E", "analytical"))
+                    g1_pass = bool(g1_s["ci95Low"] > 0.05)
+                    g2_pass = bool(g2_s["ci95Low"] > -0.03)
+                    both_pass = g1_pass and g2_pass
+                    exp_verdict = "CONFIRMED_DUAL_GATE_PASS" if both_pass else "UNCONFIRMED_GATE_FAILED"
+                    dg = doc_obj.get("dualGatesAt5000") or {}
+                    g1_doc = dg.get("gate1_origMeanGainVsE") or {}
+                    g2_doc = dg.get("gate2_newPartnerDiffVsE") or {}
+                    for lbl, a, b in (
+                        ("gate1.mean", g1_doc.get("mean"), g1_s["mean"]),
+                        ("gate1.ci95Low", g1_doc.get("ci95Low"), g1_s["ci95Low"]),
+                        ("gate1.ci95High", g1_doc.get("ci95High"), g1_s["ci95High"]),
+                        ("gate2.mean", g2_doc.get("mean"), g2_s["mean"]),
+                        ("gate2.ci95Low", g2_doc.get("ci95Low"), g2_s["ci95Low"]),
+                        ("gate2.ci95High", g2_doc.get("ci95High"), g2_s["ci95High"]),
+                    ):
+                        if a is None or abs(float(a) - float(b)) > 2e-5:
+                            raise ValueError(f"Q43 summary contradicts raw {src_run} on {lbl}: summary={a!r} vs raw={b:.8f}")
+                    if g1_doc.get("passed") is not g1_pass or g2_doc.get("passed") is not g2_pass:
+                        raise ValueError(f"Q43 summary gate pass booleans contradict raw {src_run}!")
+                    if dg.get("bothGatesPassed") is not both_pass or dg.get("verdict") != exp_verdict:
+                        raise ValueError(
+                            f"Q43 summary verdict/bothGatesPassed ({dg.get('verdict')!r}, {dg.get('bothGatesPassed')!r}) "
+                            f"contradicts raw {src_run} ({exp_verdict!r}, {both_pass!r})!"
+                        )
+                elif doc_lbl == "Q42":
+                    sel = doc_obj.get("selectedCandidate")
+                    if not sel or sel not in recs[0]["arms"]:
+                        raise ValueError(f"Q42 invalid selectedCandidate={sel!r}")
+                    sel_new = summarize([
+                        0.5 * (float(r["directions"]["AB"]["arms"][sel]["checkpoints"][i5k]["analytical"]) +
+                               float(r["directions"]["BA"]["arms"][sel]["checkpoints"][i5k]["analytical"]))
+                        for r in recs
+                    ])
+                    sel_doc_new = ((doc_obj.get("selectedSummary5k") or {}).get("newSoft") or {}).get("mean")
+                    if sel_doc_new is None or abs(float(sel_doc_new) - sel_new["mean"]) > 2e-5:
+                        raise ValueError(f"Q42 summary selectedSummary5k.newSoft contradicts raw {src_run}!")
+
+            if q42_doc is not None:
+                _verify_retention_summary_against_raw("Q42", q42_doc, "runs/016", "configs/retention_screening.json", "q42_screening")
+            if q43_doc is not None:
+                _verify_retention_summary_against_raw("Q43", q43_doc, "runs/017", "configs/retention_confirm.json", "q43_confirmation")
+            if q44_doc is not None:
+                src18 = q44_doc.get("sourceRun")
+                if not args.allow_custom_runs and src18 != "runs/018":
+                    raise ValueError(f"Q44 report sourceRun={src18!r} != expected 'runs/018'")
+                r18_dir = resolve_path(src18)
+                cfg18 = json.loads((ROOT / "configs/return_retrain.json").read_text(encoding="utf-8"))
+                src17_data = json.loads((resolve_path(cfg18["sourceConfirmRun"]) / "results.json").read_text(encoding="utf-8"))
+                _, raw18 = rv.validate_return_retrain_run(
+                    r18_dir, cfg18, src_confirm_data=src17_data, require_complete=True,
+                    registry_doc=(None if args.allow_custom_runs else reg_doc),
+                )
+                actual_sha18 = rv.canonical_results_content_sha256(raw18)
+                if actual_sha18 != q44_doc.get("sourceResultsContentSha256"):
+                    raise ValueError(f"Q44 report sourceResultsContentSha256 mismatch against {src18}/results.json!")
+                # Verify Q44 byArm last return mean matches raw runs/018!
+                recs18 = sorted(raw18["records"].values(), key=lambda r: int(r["pairIndex"]))
+                for arm18 in q44_doc.get("arms", []):
+                    raw_s_end = sum(
+                        0.5 * (float(r["directions"]["AB"]["arms"][arm18]["senderReturn"]["checkpoints"][-1]["soft"]) +
+                               float(r["directions"]["BA"]["arms"][arm18]["senderReturn"]["checkpoints"][-1]["soft"]))
+                        for r in recs18
+                    ) / len(recs18)
+                    doc_s_end = q44_doc["byArm"][arm18]["senderReturnCurveSoft"][-1]["mean"]
+                    if abs(float(doc_s_end) - raw_s_end) > 2e-5:
+                        raise ValueError(f"Q44 summary arm {arm18} senderReturn end={doc_s_end} contradicts raw {raw_s_end:.6f}!")
 
             v060_block = compact_v060_studies(q40_doc, q42_doc, q43_doc, q44_doc, x1_doc, x2_doc, x3_doc)
             if v060_block:
@@ -2797,6 +2898,17 @@ def main() -> int:
                 staged_writes.append((charts_dir / "q43_confirmation_gates.svg", build_q43_confirmation_svg(q43_doc)))
             if q44_doc is not None:
                 staged_writes.append((charts_dir / "q44_return_and_switchback.svg", build_q44_return_svg(q44_doc)))
+
+            # v0.7.0 Q50-Q53 & Y1-Y5 integration (additive when v0.7.0 verified reports exist!)
+            try:
+                import v070_report_bridge as v7b
+                v7_payload, v7_charts = v7b.build_v070_bundle(ROOT, reports_dir)
+                if v7_payload is not None:
+                    summary["v070BilateralStudies"] = v7_payload
+                for cname, csvg in v7_charts:
+                    staged_writes.append((charts_dir / cname, csvg))
+            except ImportError:
+                pass
 
         staged_writes.append((reports_dir / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2)))
         exp_js = (

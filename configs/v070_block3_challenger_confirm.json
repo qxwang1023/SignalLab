@@ -1,0 +1,61 @@
+{
+  "studyId": "v070_block3_challenger_confirm",
+  "protocolVersion": "v0.7.0-pre-reg-1",
+  "block3Mode": "P50_REPLICATION_NO_QUALIFIER",
+  "lockedChallenger": null,
+  "lockedFromBlock2PlanHash": "bf1b8b81c87a8ac4365c83eb2432bb13d8aa1c72e54e9628c095500a90d091cd",
+  "role": "Q51 pre-registered independent replication of P50 vs UL_S on block III (zero Block II candidates qualified)",
+  "algoVersion": "py-ref-v1",
+  "K": 8,
+  "noiseP": 0.0,
+  "numSeedPairs": 20,
+  "baseSeedA": 41001,
+  "baseSeedB": 42001,
+  "seedStep": 10,
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "primaryCheckpoint": 5000,
+  "checkpoints": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000,
+    15000
+  ],
+  "saveLogitsAt": [
+    5000,
+    15000
+  ],
+  "arms": [
+    "P50",
+    "UL_S",
+    "E"
+  ],
+  "challengerGatesVsP50": {
+    "gate1_N_ciLowGt": -0.01,
+    "gate2_W_ciLowGt": 0.0,
+    "risk_anyDirLeP50": true,
+    "risk_pairMeanLeP50": true
+  },
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

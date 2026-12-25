@@ -132,8 +132,10 @@ def prepare_and_guard_run_dir(
             store = create_empty_store(existing_manifest)
         return existing_manifest, store
 
-    # Fresh empty directory: atomically persist normalized run_manifest.json and config_used.json BEFORE batch 0
+    # Fresh empty directory: atomically persist normalized run_manifest.json, config_used.json,
+    # AND empty results.json BEFORE batch 0 so a valid directory NEVER lacks results.json (Q46).
     run_dir.mkdir(parents=True, exist_ok=True)
+    store = create_empty_store(manifest)
     atomic_write_json(manifest_path, manifest)
     atomic_write_json(
         run_dir / "config_used.json",
@@ -144,7 +146,7 @@ def prepare_and_guard_run_dir(
             "_planHash": manifest["planHash"],
         },
     )
-    store = create_empty_store(manifest)
+    atomic_write_json(results_path, store)
     return manifest, store
 
 

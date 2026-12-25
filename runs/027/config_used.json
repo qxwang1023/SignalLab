@@ -1,0 +1,104 @@
+{
+  "studyId": "v070_block4_return_switch",
+  "protocolVersion": "v0.7.0-pre-reg-1",
+  "role": "Q52 paired return mechanism probe (UL_S & UL_R, 2 RNG streams), budget-matched bilateral return, and 3-cycle repeated switching on block IV",
+  "algoVersion": "py-ref-v1",
+  "K": 8,
+  "noiseP": 0.0,
+  "numSeedPairs": 20,
+  "baseSeedA": 43001,
+  "baseSeedB": 44001,
+  "seedStep": 10,
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "pretrainEpisodes": 15000,
+  "initialNewEpisodes": 5000,
+  "part1_returnProbe": {
+    "baseArms": [
+      "UL_S",
+      "UL_R"
+    ],
+    "returnArms": [
+      "continue",
+      "reshrink",
+      "fresh",
+      "backup"
+    ],
+    "returnEpisodes": 2000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      500,
+      1000,
+      2000
+    ],
+    "rngStreams": [
+      "streamA",
+      "streamB"
+    ],
+    "streamBSeedOffset": 777777,
+    "reshrinkMultiplier": 0.03816793334918432,
+    "aucFirst500Formula": "((y0p+y50)*50/2 + (y50+y200)*150/2 + (y200+y500)*300/2) / 500",
+    "backupExtraStorageFloats": 64
+  },
+  "part2_bilateralReturn": {
+    "baseArms": [
+      "P50",
+      "P70",
+      "UL_S"
+    ],
+    "includeLockedChallengerIfDistinct": true,
+    "schedules": [
+      {
+        "name": "1k_each",
+        "perRoleReturnEpisodes": 1000,
+        "equalTotalContinueEpisodes": 2000,
+        "equalPerRoleContinueEpisodes": 1000
+      },
+      {
+        "name": "2k_each",
+        "perRoleReturnEpisodes": 2000,
+        "equalTotalContinueEpisodes": 4000,
+        "equalPerRoleContinueEpisodes": 2000
+      }
+    ],
+    "checkpoints": [
+      0,
+      50,
+      200,
+      500,
+      1000,
+      2000
+    ]
+  },
+  "part3_threeCycleSwitch": {
+    "baseArms": [
+      "P50",
+      "P70",
+      "UL_S",
+      "E",
+      "UL_S_reshrink"
+    ],
+    "includeLockedChallengerIfDistinct": true,
+    "cycles": 3,
+    "returnPerRoleEpisodes": 1000,
+    "newSegmentEpisodes": 2000,
+    "totalPost5kEpisodes": 12000
+  },
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

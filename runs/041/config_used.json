@@ -1,0 +1,49 @@
+{
+  "studyId": "v070_y12b_local_norm_confirm",
+  "protocolVersion": "v0.7.0-post-y12-confirm-1",
+  "status": "PRE_REGISTERED_EXPLORATORY_DISCOVERY_CONFIRMATION",
+  "role": "Large-sample (n=40 unseen pairs, 80 directions) independent confirmation of P50_LOCAL_NORM_1000 discovered in Y12 (runs/040), strictly separate from frozen Q50/Q51 confirmatory blocks",
+  "algoVersion": "py-ref-v1",
+  "K": 8,
+  "noiseP": 0.0,
+  "numSeedPairs": 40,
+  "baseSeedA": 74001,
+  "baseSeedB": 75001,
+  "seedStep": 10,
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 5000,
+  "arms": [
+    "UL_S",
+    "P50",
+    "P50_LOCAL_NORM_1000"
+  ],
+  "extraStorageDisclosure": {
+    "UL_S": "0 extra floats, 0 opponent access",
+    "P50": "0 extra floats, 0 opponent access",
+    "P50_LOCAL_NORM_1000": "1 scalar float per agent (own centered Frobenius norm ||L(0+)||_F), 0 weight backups, 0 opponent access, 0 old-partner access"
+  },
+  "preregisteredGates_df39": {
+    "tCrit95_df39": 2.0226909200367604,
+    "vs_UL_S_gate1_N_ciLow_gt": -0.03,
+    "vs_UL_S_gate2_W_ciLow_gt": 0.05,
+    "vs_P50_superiority_W_ciLow_gt": 0.02,
+    "vs_P50_nonInferiority_N_ciLow_gt": -0.01
+  },
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.0,
+    "initScale": 0.05
+  }
+}

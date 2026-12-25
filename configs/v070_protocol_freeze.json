@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "v070-protocol-freeze-v1",
+  "frozenAt": "2026-12-24T23:34:58+08:00",
+  "historicalRunSlotsChecked": [
+    "001",
+    "002",
+    "003",
+    "003b",
+    "004",
+    "005_full",
+    "006",
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012",
+    "013",
+    "014",
+    "015",
+    "016",
+    "017",
+    "018",
+    "019",
+    "020",
+    "021",
+    "022",
+    "023",
+    "reserved_X3c"
+  ],
+  "totalHistoricalUniqueSeeds": 604,
+  "totalPlannedUniqueTeamSeeds": 332,
+  "totalPlannedUniqueDirectionSeeds": 372,
+  "collisions": 0,
+  "plannedBlocks": {
+    "Block_I_Q50_runs024": {
+      "n": 20,
+      "first": [
+        37001,
+        38001
+      ],
+      "last": [
+        37191,
+        38191
+      ]
+    },
+    "Block_II_Q51_runs025": {
+      "n": 20,
+      "first": [
+        39001,
+        40001
+      ],
+      "last": [
+        39191,
+        40191
+      ]
+    },
+    "Block_III_Q51_runs026": {
+      "n": 20,
+      "first": [
+        41001,
+        42001
+      ],
+      "last": [
+        41191,
+        42191
+      ]
+    },
+    "Block_IV_Q52_runs027_028": {
+      "n": 20,
+      "first": [
+        43001,
+        44001
+      ],
+      "last": [
+        43191,
+        44191
+      ]
+    },
+    "Block_V_Q53_K4_runs029": {
+      "n": 20,
+      "first": [
+        45001,
+        46001
+      ],
+      "last": [
+        45191,
+        46191
+      ]
+    },
+    "Block_VI_Q53_p02_runs030": {
+      "n": 20,
+      "first": [
+        47001,
+        48001
+      ],
+      "last": [
+        47191,
+        48191
+      ]
+    },
+    "Block_VI_chaos_runs030": {
+      "n": 4,
+      "first": [
+        49001,
+        50001
+      ],
+      "last": [
+        49031,
+        50031
+      ]
+    },
+    "Exploratory_Y3_runs031": {
+      "n": 20,
+      "first": [
+        51001,
+        52001
+      ],
+      "last": [
+        51191,
+        52191
+      ]
+    },
+    "Exploratory_Y4_runs032": {
+      "n": 20,
+      "first": [
+        53001,
+        54001
+      ],
+      "last": [
+        53191,
+        54191
+      ]
+    },
+    "Pilot_isolated_tmp": {
+      "n": 2,
+      "first": [
+        61001,
+        62001
+      ],
+      "last": [
+        61011,
+        62011
+      ]
+    }
+  },
+  "frozenFileLfSha256": {
+    "configs/protocol_v070.md": "6ede6d83c20a260afca00d4594350e041696ec92aba795643012b3a2144bfde0",
+    "configs/v070_block1_p50_confirm.json": "f5fd3115b2130f8d9e074a5a743c2bcdf1f304643263a2b848b3b6f323c11504",
+    "configs/v070_block2_bilateral_screen.json": "9a414628e69f7393e2235d5164e7ee766b763461ae0cd260e66bdf6ecf9f5729",
+    "configs/v070_block4_return_switch.json": "3a98fb0182f53d55a2a7586e325090435aa5def5dc2cc02cec7ca9bf47367d6c",
+    "configs/v070_block5_k4.json": "1092a637c8ab4a1ada337cef63c313425749c4d5360032ae87f46f682ff8968f",
+    "configs/v070_block6_noise02.json": "292d05c7f9ac000696ab963d2db9067705ee276ff8c3af2500c9118d71281139",
+    "scripts/run_v070_study.py": "ceb3377fbe4ed0ac888ab86be08131623b69b4abd1f0baa1e6d7cafc9e863b9b",
+    "scripts/verify_q50_block1_independent.py": "f918eed0a42530a85b9e8111ba649a9dac623f468c8f0b598df0588897b0474d",
+    "scripts/analyze_q51_block2_screen.py": "2a5380833d41b0e03f89f957de89cef8fe8d7a03f27020e21950ab159b3c135a",
+    "scripts/verify_q51_block3_independent.py": "e4aedb9d9f591a5da2a1f550d19ebf45151d4bcadb37e14911c7bff6386a39ca",
+    "scripts/run_v070_block4_return_switch.py": "761dca8fd8e64e375380308aa50c6c2d31cf27da16812f9bcb5080bd228a54ed",
+    "scripts/verify_q52_block4_independent.py": "cc081c13c4a32866b25aac12ff9f8c9cd1441682756b5581f7bec0787287f894",
+    "scripts/verify_q53_boundaries_independent.py": "6bfabe1f9ceca2245ac78a591156cb9385f995475725d43995da9e7a4ba340bb"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "studyId": "v070_block6_noise02",
+  "protocolVersion": "v0.7.0-pre-reg-1",
+  "role": "Q53 noisy channel boundary K=8, p=0.2 (theoretical ceiling 80%, exact T(p)) + chaos invariant p=(K-1)/K on block VI",
+  "algoVersion": "py-ref-v1",
+  "K": 8,
+  "noiseP": 0.2,
+  "theoreticalCeiling": 0.8,
+  "numSeedPairs": 20,
+  "baseSeedA": 47001,
+  "baseSeedB": 48001,
+  "seedStep": 10,
+  "directions": ["AB", "BA"],
+  "pretrainEpisodes": 15000,
+  "readaptEpisodes": 15000,
+  "primaryCheckpoint": 5000,
+  "checkpoints": [0, 50, 200, 500, 1000, 2000, 3000, 5000, 15000],
+  "saveLogitsAt": [5000, 15000],
+  "baseArms": ["E", "UL_S", "P50"],
+  "includeLockedChallengerIfDistinct": true,
+  "chaosInvariantCheck": {
+    "KList": [2, 4, 8],
+    "numSeedPairs": 4,
+    "baseSeedA": 49001,
+    "baseSeedB": 50001,
+    "seedStep": 10,
+    "episodes": 2000
+  },
+  "trainer": {
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "noiseP": 0.2,
+    "initScale": 0.05
+  }
+}

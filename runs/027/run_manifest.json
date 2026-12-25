@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "signallab-v070-block4-return-v1",
+  "createdAt": "2026-12-24T23:52:21+08:00",
+  "studyId": "v070_block4_return_switch_return_probe_and_bilateral",
+  "sourceSeedBlock": "Block_IV_43001_44001",
+  "algoVersion": "py-ref-v1",
+  "planHash": "242b3e29840d5c1ad19454d833a1fd984bed709437c850fb625851a498e79a7c",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "185b1c01382afbda5bb2ebc67ab2c03b2fc5c0f95193d119ce4318889ecdcb51",
+  "effectiveSpec": {
+    "studyId": "v070_block4_return_switch_return_probe_and_bilateral",
+    "part": "return_probe_and_bilateral",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 43001,
+    "baseSeedB": 44001,
+    "seedStep": 10,
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "pretrainEpisodes": 15000,
+    "initialNewEpisodes": 5000,
+    "bilateralArms": [
+      "P50",
+      "P70",
+      "UL_S"
+    ],
+    "threeCycleArms": [
+      "P50",
+      "P70",
+      "UL_S",
+      "E",
+      "UL_S_reshrink",
+      "BACKUP_REF"
+    ],
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05
+    }
+  }
+}

@@ -435,13 +435,38 @@
         const rEarlier = SL.importExperimentJSON(JSON.stringify(earlierCp));
         assert(rEarlier.checkpoints[0].episodes === 0 && rEarlier.teamA.episodes === 125, 'Valid earlier checkpoint accepted');
 
-        // Q39 R7: Reject long-seed payload whose normalized re-export exceeds 2 MiB!
-        const bigSeedObj = JSON.parse(raw);
-        bigSeedObj.seedA = 'S'.repeat(1100000);
-        delete bigSeedObj.teamA.seed;
-        const bigSeedStr = JSON.stringify(bigSeedObj);
-        assert(SL.utf8ByteLength(bigSeedStr) < SL.MAX_JSON_BYTES, 'Raw input is < 2 MiB before seed duplication');
-        assertThrows(function () { SL.importExperimentJSON(bigSeedStr); }, 'Normalized re-export > 2 MiB must be rejected at import!');
+        // Q48 R7: Reject non-integer/string seeds ('abc', 'def', float, negative) so derived seeds can NEVER become NaN!
+        const abcSeed = JSON.parse(raw);
+        abcSeed.seedA = 'abc';
+        abcSeed.teamA.seed = 'abc';
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(abcSeed)); }, 'String seed "abc" rejected');
+
+        const defSeed = JSON.parse(raw);
+        defSeed.seedB = 'def';
+        defSeed.teamB.seed = 'def';
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(defSeed)); }, 'String seed "def" rejected');
+
+        const floatSeed = JSON.parse(raw);
+        floatSeed.seedA = 100.5;
+        floatSeed.teamA.seed = 100.5;
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(floatSeed)); }, 'Float seed rejected');
+
+        // Q48 R7: Exact 2 MiB real-download boundary check (accounting for sourceMode='imported' & ISO timestamp)!
+        const baseForLimit = JSON.parse(raw);
+        baseForLimit.meta = {};
+        baseForLimit.config.note = '';
+        const simEmpty = Object.assign({}, baseForLimit, { exportedAt: '2099-12-31T23:59:59.999Z', meta: { sourceMode: 'imported' } });
+        const overheadBytes = SL.utf8ByteLength(JSON.stringify(simEmpty, null, 2));
+        const maxNoteLen = SL.MAX_JSON_BYTES - overheadBytes;
+        const exactOkObj = JSON.parse(JSON.stringify(baseForLimit));
+        exactOkObj.config.note = 'a'.repeat(maxNoteLen);
+        const exactRestored = SL.importExperimentJSON(JSON.stringify(exactOkObj));
+        const realDl = SL.exportExperimentJSON(Object.assign({}, exactRestored, { meta: Object.assign({}, exactRestored.meta, { sourceMode: 'imported' }) }));
+        assert(SL.utf8ByteLength(realDl) === SL.MAX_JSON_BYTES, 'Exact 2 MiB real-download payload accepted & re-exportable');
+        const over1Obj = JSON.parse(JSON.stringify(baseForLimit));
+        over1Obj.config.note = 'a'.repeat(maxNoteLen + 1);
+        assert(SL.utf8ByteLength(JSON.stringify(over1Obj)) < SL.MAX_JSON_BYTES, 'Compact input is < 2 MiB before pretty-print + sourceMode');
+        assertThrows(function () { SL.importExperimentJSON(JSON.stringify(over1Obj)); }, 'Normalized download > 2 MiB by 1 byte MUST be rejected at import!');
       }
     },
     {

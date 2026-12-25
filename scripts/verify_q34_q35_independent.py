@@ -378,7 +378,15 @@ def verify_mechanisms_run_against_summary(
         exp_verdict = (
             "CLEAR_IMPROVEMENT"
             if st_eb5["ci95Low"] > 0.02
-            else ("CLEAR_REGRESSION" if st_eb5["ci95High"] < -0.02 else "UNCERTAIN")
+            else (
+                "CLEAR_REGRESSION"
+                if st_eb5["ci95High"] < -0.02
+                else (
+                    "WITHIN_PRACTICAL_BOUND"
+                    if (st_eb5["ci95Low"] >= -0.02 and st_eb5["ci95High"] <= 0.02)
+                    else "UNCERTAIN"
+                )
+            )
         )
         assert reported["primaryPracticalVerdict"] == exp_verdict, (
             f"{label}: primaryPracticalVerdict expected {exp_verdict}, got {reported['primaryPracticalVerdict']}"

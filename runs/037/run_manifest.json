@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "signallab-y9-continual-v1",
+  "createdAt": "2026-12-25T00:33:47+08:00",
+  "studyId": "v070_y9_continual_chain",
+  "planHash": "d7ee496a9e3ff99c7e8791c07c6f8f5f5b344961114ffc689de2e74ae3c9f17d",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "e13bf2c4088f406720189bf035c76cd69a7a2efd793b2f04208a2625a92060ec",
+  "effectiveSpec": {
+    "studyId": "v070_y9_continual_chain",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numTriples": 20,
+    "baseSeedA": 63001,
+    "baseSeedB": 64001,
+    "baseSeedC": 65001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "hopEpisodes": 5000,
+    "arms": [
+      "A_EACH",
+      "E_EACH",
+      "UL_S_EACH",
+      "P50_EACH",
+      "P70_EACH",
+      "P50_THEN_P70"
+    ]
+  }
+}

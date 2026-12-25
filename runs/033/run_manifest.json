@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "signallab-y6-anchor-v1",
+  "createdAt": "2026-12-25T00:19:33+08:00",
+  "studyId": "v070_y6_gentle_anchor_screen",
+  "planHash": "ab3fb32058a911130ff9af8ca575f7bd947fe926e68ec4ab6fe1f35e463b606c",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "5cf56e49f31ccd6d12cd6640a163ceb737d8279060482530c884ffc36e64166d",
+  "effectiveSpec": {
+    "studyId": "v070_y6_gentle_anchor_screen",
+    "mode": "screen",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 55001,
+    "baseSeedB": 56001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 5000,
+    "arms": [
+      "UL_S",
+      "P50",
+      "ANCH_001",
+      "ANCH_002",
+      "ANCH_003",
+      "ANCH_DEC_005_1500",
+      "ANCH_DEC_010_1500",
+      "ANCH_DEC_010_2500",
+      "ANCH_STEP_005_1500"
+    ]
+  }
+}

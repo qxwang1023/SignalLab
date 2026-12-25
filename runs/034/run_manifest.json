@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "signallab-y7-zero-storage-v1",
+  "createdAt": "2026-12-25T00:22:07+08:00",
+  "studyId": "v070_y7_zero_storage_screen",
+  "planHash": "083f0e1cf55be3aad498f447a2d402f29c97bd65ca7bd45c84f6bfaa93f6bbd6",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "dbeb1f8c29727599e9919d1b9b594890fef74448e91e2eacc4a6da40d9460d04",
+  "effectiveSpec": {
+    "studyId": "v070_y7_zero_storage_screen",
+    "mode": "screen",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 57001,
+    "baseSeedB": 58001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 5000,
+    "arms": [
+      "UL_S",
+      "P50",
+      "P50_MARG_040",
+      "P50_MARG_060",
+      "P50_ENT_005",
+      "P50_LR_10",
+      "P50_LR_12",
+      "P50_LR_WARM",
+      "P50_ROW_EQ",
+      "P50_STAGE_70x70"
+    ]
+  }
+}

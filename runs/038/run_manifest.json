@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "signallab-y10-noisy3c-v1",
+  "createdAt": "2026-12-25T00:35:47+08:00",
+  "studyId": "v070_y10_noisy_3cycle",
+  "planHash": "a6d85c1603db70a2236e1c6797748dab02ec36bbf0ea62e00bf9264e7d151586",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "f6c060780d3af75757e50f07ccce95bdfb01e5b5d19f6924f51612e95c7b9026",
+  "effectiveSpec": {
+    "studyId": "v070_y10_noisy_3cycle",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.1,
+    "ceiling": 0.9,
+    "numSeedPairs": 20,
+    "baseSeedA": 67001,
+    "baseSeedB": 68001,
+    "seedStep": 10,
+    "arms": [
+      "P50",
+      "P70",
+      "P50_LR_12",
+      "UL_S",
+      "UL_S_reshrink",
+      "E"
+    ]
+  }
+}

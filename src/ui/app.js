@@ -749,6 +749,7 @@
     if ($('tab-factorial')) $('tab-factorial').textContent = tr('tabFactorial');
     if ($('tab-mechanisms')) $('tab-mechanisms').textContent = tr('tabMechanisms');
     if ($('tab-retention')) $('tab-retention').textContent = tr('tabRetention');
+    if ($('tab-v070')) $('tab-v070').textContent = tr('tabV070');
     $('tab-pop').textContent = tr('tabPop');
     $('tab-noise').textContent = tr('tabNoise');
     $('tab-browser-batch').textContent = tr('tabBrowserBatch');
@@ -815,7 +816,14 @@
     $('val-bound').textContent = fmtPct(bound, 0);
     $('val-chance').textContent = (state.lang === 'en' ? 'Chance ' : '随机 ') + '12.5%';
     $('val-episodes').textContent = String(act.episodes);
-    $('val-k-pill').textContent = 'K=' + state.config.K;
+    const pendingK = Number($('ctrl-k').value);
+    if (Number.isInteger(pendingK) && pendingK !== state.config.K) {
+      $('val-k-pill').textContent = state.lang === 'en'
+        ? ('K=' + state.config.K + ' (pending K=' + pendingK + ')')
+        : ('K=' + state.config.K + '（待切换 K=' + pendingK + '）');
+    } else {
+      $('val-k-pill').textContent = 'K=' + state.config.K;
+    }
     $('channel-noise-badge').textContent = (state.lang === 'en' ? 'Noise p=' : '噪声 p=') + p.toFixed(2);
 
     // Determine episode to render (Guess vs Live Bench)
@@ -1594,11 +1602,14 @@
       };
 
       const eb5 = fm.primaryDiffEB5000;
+      const withinPractical = !!(eb5 && eb5.ci95Low >= -0.02 && eb5.ci95High <= 0.02);
       const verdictTxt = fm.primaryPracticalVerdict === 'CLEAR_IMPROVEMENT'
-        ? (isEn ? 'CLEAR PRACTICAL IMPROVEMENT (> +2.0 pp)' : '明确实际改善（95% 区间整体超过 +2.0 pp）')
+        ? (isEn ? 'CLEAR PRACTICAL IMPROVEMENT (95% CI > +2.0 pp)' : '明确实际改善（95% 区间整体超过 +2.0 pp）')
         : (fm.primaryPracticalVerdict === 'CLEAR_REGRESSION'
-          ? (isEn ? 'CLEAR REGRESSION (< -2.0 pp)' : '明确退步（95% 区间整体低于 −2.0 pp）')
-          : (isEn ? 'UNCERTAIN (CI crosses ±2.0 pp)' : '不确定（区间跨过 ±2.0 pp 界限）'));
+          ? (isEn ? 'CLEAR REGRESSION (95% CI < -2.0 pp)' : '明确退步（95% 区间整体低于 −2.0 pp）')
+          : (withinPractical
+            ? (isEn ? 'WITHIN ±2.0 pp PRACTICAL BOUND (entire 95% CI inside [−2.0, +2.0] pp)' : '未超 ±2.0 pp 实际界限（95% 区间整体落于 [−2.0, +2.0] pp 内）')
+            : (isEn ? 'UNCERTAIN (95% CI crosses ±2.0 pp boundary)' : '不确定（95% 区间跨过 ±2.0 pp 界限）')));
 
       const armLabels = {
         A: isEn ? 'A · Swapped Standard' : 'A · 旧策略标准更新',
@@ -1799,9 +1810,12 @@
           } else if (ex.primaryDiffEB5000) {
             const retB = ex.returnToOriginal && ex.returnToOriginal.B ? fmtPct(ex.returnToOriginal.B.meanRetention[i5].mean) : '—';
             const retE = ex.returnToOriginal && ex.returnToOriginal.E ? fmtPct(ex.returnToOriginal.E.meanRetention[i5].mean) : '—';
+            const exVerdictLbl = (ex.primaryDiffEB5000.ci95Low >= -0.02 && ex.primaryDiffEB5000.ci95High <= 0.02)
+              ? 'WITHIN_PRACTICAL_BOUND'
+              : ex.primaryPracticalVerdict;
             detail = 'K=' + ex.K + ', p=' + ex.noiseP + ' (bound ' + fmtPct(ex.exactUpperBound, 0) + ') · 5k: A=' + fmtPct(ex.byArm.A[i5].mean) +
               ', B=' + fmtPct(ex.byArm.B[i5].mean) + ', C=' + fmtPct(ex.byArm.C[i5].mean) + ', D=' + fmtPct(ex.byArm.D[i5].mean) +
-              ', E=' + fmtPct(ex.byArm.E[i5].mean) + ' · E−B=' + fmtPp(ex.primaryDiffEB5000) + ' [' + ex.primaryPracticalVerdict + '] · Orig@5k B=' + retB + ', E=' + retE;
+              ', E=' + fmtPct(ex.byArm.E[i5].mean) + ' · E−B=' + fmtPp(ex.primaryDiffEB5000) + ' [' + exVerdictLbl + '] · Orig@5k B=' + retB + ', E=' + retE;
           }
           return '<tr><td><strong>' + (extLabels[ek] || ek) + '</strong></td><td class="tabular">n=' + ex.nPairs + '</td><td>' + detail + '</td></tr>';
         }).join('');
@@ -1876,11 +1890,15 @@
 
     if (tab === 'retention') {
       const v6 = exp.v060RetentionStudies;
-      if (!v6 || !v6.q42 || !v6.q43 || !v6.q44) {
-        body.innerHTML = '<p class="muted">v0.6.0 retention &amp; return studies not loaded yet. Run report.py to embed Q40-Q44.</p>';
+      const isEn = state.lang === 'en';
+      if (!v6 || !v6.q42 || !v6.q43 || !v6.q44 || !v6.q43.dualGatesAt5000 || !v6.q43.dualGatesAt5000.gate1_origMeanGainVsE || !v6.q43.dualGatesAt5000.gate2_newPartnerDiffVsE) {
+        body.innerHTML =
+          '<div id="v060-headline-banner" class="batch-banner" style="background:#FFF8E7;border-left:4px solid #C27A2B;color:#18212B;margin-bottom:0.75rem;">' +
+          '<strong>' + (isEn ? 'Q43 Confirmation Data Missing: ' : 'Q43 确认数据缺失：') + '</strong>' +
+          (isEn ? 'Required v0.6.0 confirmation summary fields are absent. Run scripts/verify_q43_confirmation_independent.py and report.py.' : '缺少完整的 v0.6.0 确认集摘要字段，请运行独立复算与报告脚本生成。') +
+          '</div>';
         return;
       }
-      const isEn = state.lang === 'en';
       const fmtPp = function (stat) {
         return (stat.mean * 100 >= 0 ? '+' : '') + (stat.mean * 100).toFixed(2) + ' ± ' + (stat.halfCi95 * 100).toFixed(2) + ' pp';
       };
@@ -2016,12 +2034,44 @@
         }
       }
 
+      // Q48 N5 closure: compute Q43 banner dynamically from real gate thresholds, counts & verdict; detect contradictions!
+      const dg5 = q43.dualGatesAt5000;
+      const g1Thr = typeof g1.thresholdCiLow === 'number' ? g1.thresholdCiLow : 0.05;
+      const g2Thr = typeof g2.thresholdCiLow === 'number' ? g2.thresholdCiLow : -0.03;
+      const calcG1Pass = Number.isFinite(g1.ci95Low) && g1.ci95Low > g1Thr;
+      const calcG2Pass = Number.isFinite(g2.ci95Low) && g2.ci95Low > g2Thr;
+      const calcBothPass = calcG1Pass && calcG2Pass;
+      const expectedVerdict = calcBothPass ? 'CONFIRMED_DUAL_GATE_PASS' : 'UNCONFIRMED_GATE_FAILED';
+      const q43Contradictory =
+        (typeof dg5.bothGatesPassed === 'boolean' && dg5.bothGatesPassed !== calcBothPass) ||
+        (typeof g1.passed === 'boolean' && g1.passed !== calcG1Pass) ||
+        (typeof g2.passed === 'boolean' && g2.passed !== calcG2Pass) ||
+        (typeof dg5.verdict === 'string' && dg5.verdict !== expectedVerdict);
+      const bannerStyle = q43Contradictory
+        ? 'background:#FDECEC;border-left:4px solid #C0392B;color:#18212B;margin-bottom:0.75rem;'
+        : (calcBothPass
+          ? 'background:#EEF6F2;border-left:4px solid #2A7F62;color:#18212B;margin-bottom:0.75rem;'
+          : 'background:#FFF5EB;border-left:4px solid #C25A2B;color:#18212B;margin-bottom:0.75rem;');
+      const g1PosStr = (g1.posCount !== undefined && g1.n !== undefined) ? (g1.posCount + '/' + g1.n) : ('?/' + q43.nPairs);
+      const g2PosStr = (g2.posCount !== undefined && g2.n !== undefined) ? (g2.posCount + '/' + g2.n) : ('?/' + q43.nPairs);
+      const statusPhrase = q43Contradictory
+        ? (isEn
+          ? ('CONTRADICTORY SUMMARY (stored verdict=' + dg5.verdict + ', bothGatesPassed=' + dg5.bothGatesPassed + ' disagrees with numeric gates: G1=' + (calcG1Pass ? 'PASS' : 'FAIL') + ', G2=' + (calcG2Pass ? 'PASS' : 'FAIL') + ')')
+          : ('摘要判定矛盾（记录结论 ' + dg5.verdict + ' / bothGatesPassed=' + dg5.bothGatesPassed + ' 与数值门槛冲突：门槛1=' + (calcG1Pass ? '过' : '未过') + '，门槛2=' + (calcG2Pass ? '过' : '未过') + '）'))
+        : (calcBothPass
+          ? (isEn
+            ? ('PASSED both gates (OrigMean ' + g1PosStr + ' positive, NewSoft ' + g2PosStr + ' positive)')
+            : ('通过双门槛（原搭档 ' + g1PosStr + ' 对正向，新搭档 ' + g2PosStr + ' 对正向）'))
+          : (isEn
+            ? ('FAILED dual gates (UNCONFIRMED_GATE_FAILED — Gate 1 ' + (calcG1Pass ? 'PASS' : 'FAIL') + ' [' + g1PosStr + '+], Gate 2 ' + (calcG2Pass ? 'PASS' : 'FAIL') + ' [' + g2PosStr + '+])')
+            : ('未通过双门槛（UNCONFIRMED_GATE_FAILED — 门槛1' + (calcG1Pass ? '通过' : '未通过') + ' [' + g1PosStr + ' 正向]，门槛2' + (calcG2Pass ? '通过' : '未通过') + ' [' + g2PosStr + ' 正向]）')));
+
       body.innerHTML =
-        '<div id="v060-headline-banner" class="batch-banner" style="background:#EEF6F2;border-left:4px solid #2A7F62;color:#18212B;margin-bottom:0.75rem;">' +
+        '<div id="v060-headline-banner" class="batch-banner" style="' + bannerStyle + '">' +
           '<strong>' + (isEn ? 'Q43 Confirmatory Verdict (' + q43.sourceRun + ', n=' + q43.nPairs + ' unseen pairs): ' : 'Q43 独立确认结论（' + q43.sourceRun + '，全新 n=' + q43.nPairs + ' 对）：') + '</strong>' +
           (isEn
-            ? ('Locked candidate ' + cand + ' PASSED both gates (20/20 positive): OrigMean ' + fmtPp(g1) + ' ' + fmtCi(g1) + ', NewSoft ' + fmtPp(g2) + ' ' + fmtCi(g2) + '. MANDATORY CAVEAT: ' + bd.bilateralStatus + ' — ReceiverBack ' + fmtPct(bd.candidate_receiverBack.mean) + ' (frozen) vs SenderBack ' + fmtPct(bd.candidate_senderBack.mean) + ' (rewritten).')
-            : ('锁定候选 ' + cand + ' 通过双门槛（20/20 对正向）：原搭档均值 ' + fmtPp(g1) + ' ' + fmtCi(g1) + '，新搭档 ' + fmtPp(g2) + ' ' + fmtCi(g2) + '。<strong>重要边界披露（' + bd.bilateralStatus + '）：</strong>仅冻结接收者侧保住 ' + fmtPct(bd.candidate_receiverBack.mean) + '，更新发送者侧降至 ' + fmtPct(bd.candidate_senderBack.mean) + '（双侧均保请看筛选集 P50/P70）。')) +
+            ? ('Locked candidate ' + cand + ' ' + statusPhrase + ': OrigMean ' + fmtPp(g1) + ' ' + fmtCi(g1) + ', NewSoft ' + fmtPp(g2) + ' ' + fmtCi(g2) + '. MANDATORY CAVEAT: ' + bd.bilateralStatus + ' — ReceiverBack ' + fmtPct(bd.candidate_receiverBack.mean) + ' (frozen) vs SenderBack ' + fmtPct(bd.candidate_senderBack.mean) + ' (rewritten).')
+            : ('锁定候选 ' + cand + ' ' + statusPhrase + '：原搭档均值 ' + fmtPp(g1) + ' ' + fmtCi(g1) + '，新搭档 ' + fmtPp(g2) + ' ' + fmtCi(g2) + '。<strong>重要边界披露（' + bd.bilateralStatus + '）：</strong>仅冻结接收者侧保住 ' + fmtPct(bd.candidate_receiverBack.mean) + '，更新发送者侧降至 ' + fmtPct(bd.candidate_senderBack.mean) + '（双侧均保请看筛选集 P50/P70）。')) +
         '</div>' +
         q40Html +
         '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.94rem;">' +
@@ -2051,6 +2101,356 @@
         '<th>Arm</th><th>Pre-5k New</th><th>Pre-5k Orig</th><th>Return @2k Mean</th><th>Return @2k S / R</th><th>Switch-Back (Δ vs 5k)</th><th>+2k Ctrl New</th>' +
         '</tr></thead><tbody>' + q44Rows + '</tbody></table></div>' +
         extHtml;
+      return;
+    }
+
+    if (tab === 'v070') {
+      const v7 = exp.v070BilateralStudies;
+      const isEn = state.lang === 'en';
+      if (!v7 || !v7.q50_block1) {
+        body.innerHTML =
+          '<div id="v070-headline-banner" class="batch-banner" style="background:#FFF8E7;border-left:4px solid #C27A2B;color:#18212B;">' +
+          (isEn ? 'v0.7.0 Bilateral & Switching study data not generated yet.' : 'v0.7.0 双侧保留与切换研究数据尚未生成。') +
+          '</div>';
+        return;
+      }
+      if (!state.v070View) state.v070View = 'block1';
+      if (state.v070Ep === undefined) state.v070Ep = 5000;
+      if (!state.v070Dir) state.v070Dir = 'PAIR';
+      if (state.v070WeightIdx === undefined) state.v070WeightIdx = 2; // 50%
+      if (!state.v070WeightMetric) state.v070WeightMetric = 'W';
+
+      const fmtPp7 = function (st) {
+        return (st.mean * 100 >= 0 ? '+' : '') + (st.mean * 100).toFixed(2) + ' ± ' + (st.halfCi95 * 100).toFixed(2) + ' pp';
+      };
+      const fmtCi7 = function (st) {
+        return '[' + (st.ci95Low * 100 >= 0 ? '+' : '') + (st.ci95Low * 100).toFixed(2) + ', ' + (st.ci95High * 100 >= 0 ? '+' : '') + (st.ci95High * 100).toFixed(2) + '] pp';
+      };
+
+      const views = [
+        ['block1', isEn ? 'Block I · P50 Confirmation (024)' : '区块 I · P50 正式确认 (024)'],
+        ['block23', isEn ? 'Blocks II–III · 11-Arm Screen & Confirm (025/026)' : '区块 II–III · 11 组探索与独立确认 (025/026)'],
+        ['block4', isEn ? 'Block IV · Return Probe & 3-Cycle Switch (027/028)' : '区块 IV · 回访机制与三轮切换 (027/028)'],
+        ['bounds', isEn ? 'Blocks V–VI · K=4 / Noise p=0.2 & Y1–Y5' : '区块 V–VI · K=4 / 噪声边界与 Y1–Y5 探索'],
+        ['discovery', isEn ? 'Mechanisms & Sphere-Norm Breakthrough (Y6–Y13c)' : '深度机制与球面范数突破 (Y6–Y13c)']
+      ];
+      const viewBtns = views.map(function (v) {
+        const act = state.v070View === v[0] ? ' btn-primary' : '';
+        return '<button type="button" class="btn btn-sm v070-view-btn' + act + '" data-v7view="' + v[0] + '">' + v[1] + '</button>';
+      }).join(' ');
+
+      const q50 = v7.q50_block1;
+      const g1 = q50.dualGatesAt5000.gate1_N_P50_minus_UL_S;
+      const g2 = q50.dualGatesAt5000.gate2_W_P50_minus_UL_S;
+      const rk = q50.lowScoreRiskCheckAt5000;
+      const p50Pass = q50.dualGatesAt5000.bothGatesPassed;
+      const bannerCss = p50Pass
+        ? 'background:#EEF6F2;border-left:4px solid #2A7F62;color:#18212B;margin-bottom:0.75rem;'
+        : 'background:#FFF5EB;border-left:4px solid #C25A2B;color:#18212B;margin-bottom:0.75rem;';
+
+      let viewHtml = '';
+      if (state.v070View === 'block1') {
+        const weightKeys = ['0%', '25%', '50%', '75%', '100%'];
+        const wKey = weightKeys[state.v070WeightIdx] || '50%';
+        const wTable = state.v070WeightMetric === 'W' ? q50.weightedTablesAt5000.byW : q50.weightedTablesAt5000.byM;
+        const armOrder = Object.keys(q50.byArmAt5000);
+        const armRows = armOrder.map(function (a) {
+          const s = q50.byArmAt5000[a];
+          const wScore = wTable[a] ? wTable[a][wKey] : null;
+          return '<tr' + (a === 'P50' ? ' style="font-weight:700;background:rgba(42,127,98,0.08);"' : '') + '>' +
+            '<td><strong>' + a + '</strong></td>' +
+            '<td class="tabular">' + fmtPct(s.N.mean) + ' ± ' + fmtPct(s.N.halfCi95) + '</td>' +
+            '<td class="tabular">' + fmtPct(s.S.mean) + '</td>' +
+            '<td class="tabular">' + fmtPct(s.R.mean) + '</td>' +
+            '<td class="tabular">' + fmtPct(s.M.mean) + '</td>' +
+            '<td class="tabular"><strong>' + fmtPct(s.W.mean) + ' ± ' + fmtPct(s.W.halfCi95) + '</strong></td>' +
+            '<td class="tabular">' + s.pairMeanWLeChanceOf20 + '/20 (' + s.anyDirWLeChanceOf20 + '/20 any)</td>' +
+            '<td class="tabular"><strong>' + (wScore !== null ? fmtPct(wScore) : '—') + '</strong></td>' +
+            '</tr>';
+        }).join('');
+
+        // Interactive per-pair / per-direction / per-checkpoint drilldown (zero stale numbers on switch!)
+        const dd = (v7.pairDrilldown && v7.pairDrilldown.block1_024) || [];
+        const epChoices = [0, 50, 200, 500, 1000, 2000, 3000, 5000, 15000];
+        if (epChoices.indexOf(state.v070Ep) < 0) state.v070Ep = 5000;
+        const epBtns = epChoices.map(function (ep) {
+          return '<button type="button" class="btn btn-sm v070-ep-btn' + (state.v070Ep === ep ? ' btn-primary' : '') + '" data-v7ep="' + ep + '">' + ep + '</button>';
+        }).join(' ');
+        const dirBtns = ['PAIR', 'AB', 'BA'].map(function (dm) {
+          const lbl = dm === 'PAIR' ? (isEn ? 'Pair Mean' : '对均值') : dm;
+          return '<button type="button" class="btn btn-sm v070-dir-btn' + (state.v070Dir === dm ? ' btn-primary' : '') + '" data-v7dir="' + dm + '">' + lbl + '</button>';
+        }).join(' ');
+        const epKey = String(state.v070Ep);
+        const pairRows = dd.map(function (pr) {
+          const pick = function (arm) {
+            if (state.v070Dir === 'AB') return pr.dirs.AB[arm][epKey];
+            if (state.v070Dir === 'BA') return pr.dirs.BA[arm][epKey];
+            const a = pr.dirs.AB[arm][epKey], b = pr.dirs.BA[arm][epKey];
+            return [0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.5 * (a[2] + b[2]), 0.5 * (a[3] + b[3]), 0.5 * (a[4] + b[4])];
+          };
+          const p5 = pick('P50'), ul = pick('UL_S'), p7 = pick('P70'), e = pick('E');
+          return '<tr>' +
+            '<td class="tabular">' + pr.pairIndex + ' (' + pr.seedA + '/' + pr.seedB + ')</td>' +
+            '<td class="tabular">' + fmtPct(p5[0]) + ' / ' + fmtPct(p5[1]) + ' / ' + fmtPct(p5[2]) + ' / <strong>' + fmtPct(p5[4]) + '</strong></td>' +
+            '<td class="tabular">' + fmtPct(ul[0]) + ' / ' + fmtPct(ul[1]) + ' / ' + fmtPct(ul[2]) + ' / ' + fmtPct(ul[4]) + '</td>' +
+            '<td class="tabular">' + fmtPct(p7[0]) + ' / ' + fmtPct(p7[4]) + '</td>' +
+            '<td class="tabular">' + fmtPct(e[0]) + ' / ' + fmtPct(e[4]) + '</td>' +
+            '<td class="tabular"><strong>' + ((p5[4] - ul[4]) * 100 >= 0 ? '+' : '') + ((p5[4] - ul[4]) * 100).toFixed(1) + ' pp</strong></td>' +
+            '</tr>';
+        }).join('');
+
+        viewHtml =
+          '<div class="chart-img-frame"><img src="reports/charts/q50_block1_p50_confirm.svg" alt="Block I Confirmatory Tradeoff and Dual Gates" /></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin:0.5rem 0;">' +
+            '<label style="font-size:0.84rem;font-weight:600;">' + (isEn ? 'Old-Partner Weight: ' : '旧搭档权重：') + '<span id="v070-weight-val">' + wKey + '</span> ' +
+              '<input type="range" id="v070-weight-slider" min="0" max="4" step="1" value="' + state.v070WeightIdx + '" style="vertical-align:middle;" />' +
+            '</label>' +
+            '<button type="button" class="btn btn-sm v070-wmet-btn' + (state.v070WeightMetric === 'W' ? ' btn-primary' : '') + '" data-v7wm="W">' + (isEn ? 'Objective: Worst-Side W' : '目标：较差侧 W') + '</button>' +
+            '<button type="button" class="btn btn-sm v070-wmet-btn' + (state.v070WeightMetric === 'M' ? ' btn-primary' : '') + '" data-v7wm="M">' + (isEn ? 'Objective: Mean M (masks 1-side loss)' : '目标：均值 M（会掩盖单侧塌陷）') + '</button>' +
+          '</div>' +
+          '<div class="data-table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Arm</th><th>N @5k</th><th>S @5k</th><th>R @5k</th><th>M @5k</th><th>W = min(S,R)</th><th>W≤12.5% Risk</th><th>Weighted (' + wKey + ' ' + state.v070WeightMetric + ')</th>' +
+          '</tr></thead><tbody>' + armRows + '</tbody></table></div>' +
+          '<h4 style="margin:0.85rem 0 0.35rem;font-size:0.92rem;">' +
+            (isEn ? 'Per-Pair & Per-Direction Drill-Down (Block I, 37001/38001, Ep ' + state.v070Ep + ', ' + state.v070Dir + ')' : '逐对与逐方向明细（区块 I，37001/38001，回合 ' + state.v070Ep + '，视角 ' + state.v070Dir + '）') +
+          '</h4>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.45rem;">' + epBtns + ' &nbsp;|&nbsp; ' + dirBtns + '</div>' +
+          '<div class="data-table-wrap" id="v070-pair-table"><table class="data-table"><thead><tr>' +
+          '<th>Pair (Seeds)</th><th>P50 (N / S / R / W)</th><th>UL_S (N / S / R / W)</th><th>P70 (N / W)</th><th>E (N / W)</th><th>ΔW (P50−UL_S)</th>' +
+          '</tr></thead><tbody>' + pairRows + '</tbody></table></div>';
+      } else if (state.v070View === 'block23') {
+        const b2 = v7.q51_block2, b3 = v7.q51_block3;
+        if (!b2 || !b3) {
+          viewHtml = '<p class="muted">' + (isEn ? 'Block II/III data pending.' : '区块 II/III 数据尚未就绪。') + '</p>';
+        } else {
+          const r2 = b2.fullRankingAt5000.map(function (x, i) {
+            return '<tr' + (x.qualified ? ' style="font-weight:700;background:rgba(42,127,98,0.08);"' : '') + '>' +
+              '<td>#' + (i + 1) + ' ' + x.arm + (x.arm === b2.lockedChallenger ? ' ★' : '') + '</td>' +
+              '<td class="tabular">' + fmtPct(x.N_mean) + '</td>' +
+              '<td class="tabular">' + fmtPct(x.S_mean) + ' / ' + fmtPct(x.R_mean) + '</td>' +
+              '<td class="tabular"><strong>' + fmtPct(x.W_mean) + '</strong></td>' +
+              '<td class="tabular">' + x.anyDirWLeChanceOf20 + '/20 (' + x.totalDirsWLeChanceOf40 + '/40 dirs)</td>' +
+              '<td class="tabular">' + x.extraStorageFloats + ' floats</td>' +
+              '<td>' + (x.qualified ? 'QUALIFIED' : (x.isCandidate ? '—' : 'BASELINE')) + '</td>' +
+              '</tr>';
+          }).join('');
+          const r3 = Object.keys(b3.byArmAt5000).map(function (a) {
+            const s = b3.byArmAt5000[a];
+            return '<tr><td><strong>' + a + '</strong></td><td class="tabular">' + fmtPct(s.N.mean) + ' ± ' + fmtPct(s.N.halfCi95) + '</td>' +
+              '<td class="tabular">' + fmtPct(s.S.mean) + ' / ' + fmtPct(s.R.mean) + '</td>' +
+              '<td class="tabular"><strong>' + fmtPct(s.W.mean) + ' ± ' + fmtPct(s.W.halfCi95) + '</strong></td>' +
+              '<td class="tabular">' + s.pairMeanWLeChanceOf20 + '/20 (' + s.anyDirWLeChanceOf20 + '/20 any)</td></tr>';
+          }).join('');
+          const rep3 = b3.p50VsUlSReplication;
+          const ce3 = b3.challengerConfirmation;
+          viewHtml =
+            '<div class="chart-img-frame"><img src="reports/charts/q51_bilateral_screening_confirm.svg" alt="Block II Screening and Block III Confirmation" /></div>' +
+            '<p class="muted" style="font-size:0.83rem;margin:0.35rem 0;">' +
+              (isEn
+                ? ('Source: Block II runs/025 (39001/40001, fresh n=20) locked challenger=' + (b2.lockedChallenger || 'NONE') + ' -> Block III runs/026 (41001/42001, fresh n=20) mode=' + b3.block3Mode + ', verdict=' + b3.verdict + '. Independent P50−UL_S replication on Block III: N ' + fmtPp7(rep3.gate1_N_P50_minus_UL_S) + ', W ' + fmtPp7(rep3.gate2_W_P50_minus_UL_S) + ' (bothGates=' + rep3.bothGatesPassed + ', risk=' + rep3.riskPassed + ').' + (ce3 ? (' Challenger ' + ce3.challenger + ' − P50: N ' + fmtPp7(ce3.vsP50.N_diff) + ', W ' + fmtPp7(ce3.vsP50.W_diff) + ' -> ' + ce3.verdict + '.') : ''))
+                : ('数据来源：区块 II runs/025（39001/40001，全新 n=20）锁定挑战者=' + (b2.lockedChallenger || '无合格候选') + ' -> 区块 III runs/026（41001/42001，全新 n=20）模式=' + b3.block3Mode + '，结论=' + b3.verdict + '。区块 III 独立重复 P50−UL_S：N ' + fmtPp7(rep3.gate1_N_P50_minus_UL_S) + '，W ' + fmtPp7(rep3.gate2_W_P50_minus_UL_S) + '（双门=' + rep3.bothGatesPassed + '，风险=' + rep3.riskPassed + '）。' + (ce3 ? (' 挑战者 ' + ce3.challenger + ' − P50：N ' + fmtPp7(ce3.vsP50.N_diff) + '，W ' + fmtPp7(ce3.vsP50.W_diff) + ' -> ' + ce3.verdict + '。') : ''))) +
+            '</p>' +
+            '<h4 style="margin:0.65rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Block II · 11-Arm Screening Ranking (runs/025 @ 5,000 Ep)' : '区块 II · 11 组探索排名（runs/025，5,000 回合）') + '</h4>' +
+            '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Rank & Arm</th><th>N @5k</th><th>S / R @5k</th><th>W @5k</th><th>Low-Score Risk</th><th>Extra Storage</th><th>Status</th></tr></thead><tbody>' + r2 + '</tbody></table></div>' +
+            '<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Block III · Independent Confirmation (runs/026 @ 5,000 Ep)' : '区块 III · 独立样本确认（runs/026，5,000 回合）') + '</h4>' +
+            '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Arm</th><th>N @5k</th><th>S / R @5k</th><th>W @5k</th><th>W≤12.5% Risk</th></tr></thead><tbody>' + r3 + '</tbody></table></div>';
+        }
+      } else if (state.v070View === 'block4') {
+        const q52 = v7.q52_block4;
+        if (!q52) {
+          viewHtml = '<p class="muted">' + (isEn ? 'Block IV data pending.' : '区块 IV 数据尚未就绪。') + '</p>';
+        } else {
+          const p1Rows = [];
+          ['UL_S', 'UL_R'].forEach(function (u) {
+            ['streamA', 'streamB'].forEach(function (sn) {
+              const obj = q52.part1_returnProbe[u][sn];
+              const bm = obj.byMode;
+              const rfA = obj.contrasts.reshrink_minus_fresh_auc500;
+              const rfE = obj.contrasts.reshrink_minus_fresh_ep2000;
+              p1Rows.push(
+                '<tr><td><strong>' + u + ' · ' + sn + '</strong></td>' +
+                '<td class="tabular">' + fmtPct(bm.continue.ep2000.mean) + ' (' + bm.continue.nonReachersDirsOf40 + '/40 &lt;80%)</td>' +
+                '<td class="tabular">' + fmtPct(bm.reshrink.ep2000.mean) + ' (AUC ' + fmtPct(bm.reshrink.aucFirst500.mean) + ')</td>' +
+                '<td class="tabular">' + fmtPct(bm.fresh.ep2000.mean) + ' (AUC ' + fmtPct(bm.fresh.aucFirst500.mean) + ')</td>' +
+                '<td class="tabular"><strong>AUC ' + fmtPp7(rfA) + ' | 2k ' + fmtPp7(rfE) + '</strong></td>' +
+                '<td class="tabular">' + fmtPct(bm.backup.ep2000.mean) + ' (64 floats)</td>' +
+                '<td>' + obj.interpretation + '</td></tr>'
+              );
+            });
+          });
+          const p3 = q52.part3_threeCycleSwitch;
+          const p3Rows = p3 ? Object.keys(p3.byArm).map(function (a) {
+            const s = p3.byArm[a];
+            return '<tr><td><strong>' + a + '</strong></td><td>' + s.mechanismCategory + ' (' + s.extraStorageFloats + 'f)</td>' +
+              '<td class="tabular">' + fmtPct(s.meanCycleEndNewN.mean) + '</td>' +
+              '<td class="tabular">' + fmtPct(s.meanCycleEndOldW.mean) + '</td>' +
+              '<td class="tabular">' + fmtPct(s.meanSwitchBackInstantBoth.mean) + '</td>' +
+              '<td class="tabular">' + fmtPct(s.worstSegmentNewN.mean) + ' / ' + fmtPct(s.worstSegmentOldW.mean) + '</td></tr>';
+          }).join('') : '';
+          viewHtml =
+            '<div class="chart-img-frame"><img src="reports/charts/q52_return_and_3cycle.svg" alt="Block IV Return Mechanism and Three-Cycle Switching" /></div>' +
+            '<p class="muted" style="font-size:0.83rem;margin:0.35rem 0;">' +
+              (isEn ? 'Source: Block IV (runs/027 & runs/028 share seed block 43001/44001, n=20; NOT separate independent seed blocks). Separates zero-shot retention, training-driven relearning, and snapshot backup restore (extra storage disclosed).' : '数据来源：区块 IV（runs/027 与 runs/028 同源分支自 43001/44001，n=20，不重复计为独立样本）。严格区分无需训练即用、训练后重学与快照恢复（额外存储单列）。') +
+            '</p>' +
+            '<h4 style="margin:0.65rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Part 1 · Relearning vs Memory Recovery Probe (UL_S & UL_R, 2 RNG Streams)' : '第一部分 · 重学与记忆恢复辨别（UL_S 与 UL_R，双随机流）') + '</h4>' +
+            '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Base · Stream</th><th>Continue @2k</th><th>Reshrink @2k</th><th>Fresh Random @2k</th><th>Reshrink − Fresh</th><th>Backup Ref</th><th>Verdict</th></tr></thead><tbody>' + p1Rows.join('') + '</tbody></table></div>' +
+            '<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Part 3 · 3-Cycle Repeated Switching (runs/028, 3 × [1k+1k Ret + 2k New])' : '第三部分 · 三轮旧↔新反复切换（runs/028，3 × [1k+1k 回访 + 2k 新搭档]）') + '</h4>' +
+            '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Arm</th><th>Category (Extra Storage)</th><th>Cycle-End N</th><th>Cycle-End Old W</th><th>Switch Instant Both</th><th>Worst Seg N / Old W</th></tr></thead><tbody>' + p3Rows + '</tbody></table></div>';
+        }
+      } else if (state.v070View === 'discovery') {
+        const ex = v7.exploratory || {};
+        const y11 = ex.y11_gradientBifurcation;
+        const y13b = ex.y13b_norm1000Lr10Confirm;
+        const y13c = ex.y13c_stressTest;
+        const y7b = ex.y7b_lrHorizon;
+        const y8 = ex.y8_phaseDiagram;
+        if (!y11 || !y13b) {
+          viewHtml = '<p class="muted">' + (isEn ? 'Deep mechanism discovery studies (Y6–Y13c) pending.' : '深度机制探索（Y6–Y13c）数据尚未就绪。') + '</p>';
+        } else {
+          const y13bRows = ['UL_S', 'UL_S_LR10', 'P50', 'P50_LR10', 'P50_NORM_1000_LR10'].map(function (a) {
+            const s = y13b.byArmAt5000[a];
+            const r = s.lowScoreRisk;
+            const hi = a === 'P50_NORM_1000_LR10' ? ' style="font-weight:700;background:rgba(42,127,98,0.08);"' : '';
+            return '<tr' + hi + '><td><strong>' + a + '</strong></td>' +
+              '<td class="tabular">' + fmtPct(s.N.mean) + ' ± ' + fmtPct(s.N.halfCi95) + '</td>' +
+              '<td class="tabular">' + fmtPct(s.S.mean) + ' / ' + fmtPct(s.R.mean) + '</td>' +
+              '<td class="tabular"><strong>' + fmtPct(s.W.mean) + ' ± ' + fmtPct(s.W.halfCi95) + '</strong></td>' +
+              '<td class="tabular">' + r.dirsWLe125Of80 + '/80 (' + r.anyDirWLe125Of40 + '/40 pairs)</td>' +
+              '<td class="tabular">' + r.collDirsOf80 + '/80</td></tr>';
+          }).join('');
+          const cp50 = y13b.pairedContrasts.P50_NORM_1000_LR10_minus_P50;
+          const cp10 = y13b.pairedContrasts.P50_NORM_1000_LR10_minus_P50_LR10;
+          const culs = y13b.pairedContrasts.P50_NORM_1000_LR10_minus_UL_S;
+          const culs10 = y13b.pairedContrasts.P50_NORM_1000_LR10_minus_UL_S_LR10;
+
+          let stressRows = '';
+          if (y13c) {
+            const c3 = y13c.threeCycle_k8p0.byArm;
+            const n2 = y13c.noise02_k8.byArm;
+            const k4 = y13c.cap_k4p0.byArm;
+            stressRows =
+              '<tr><td>3-Cycle K=8 p=0 (044)</td><td class="tabular">' + fmtPct(c3.P50.meanEndN.mean) + ' / ' + fmtPct(c3.P50.worstOldW.mean) + '</td><td class="tabular"><strong>' + fmtPct(c3.P50_NORM_1000_LR10.meanEndN.mean) + ' / ' + fmtPct(c3.P50_NORM_1000_LR10.worstOldW.mean) + '</strong></td><td class="tabular">' + fmtPp7(y13c.threeCycle_k8p0.cand_minus_P50.meanEndN) + ' / ' + fmtPp7(y13c.threeCycle_k8p0.cand_minus_P50.worstOldW) + '</td></tr>' +
+              '<tr><td>Noise K=8 p=0.2 (ceil 80%)</td><td class="tabular">' + fmtPct(n2.P50.N.mean) + ' / ' + fmtPct(n2.P50.W.mean) + ' (' + n2.P50.dirsLe125Of40 + '/40)</td><td class="tabular"><strong>' + fmtPct(n2.P50_NORM_1000_LR10.N.mean) + ' / ' + fmtPct(n2.P50_NORM_1000_LR10.W.mean) + ' (' + n2.P50_NORM_1000_LR10.dirsLe125Of40 + '/40)</strong></td><td class="tabular"><strong>' + fmtPp7(y13c.noise02_k8.cand_minus_P50.N) + '</strong> / ' + fmtPp7(y13c.noise02_k8.cand_minus_P50.W) + '</td></tr>' +
+              '<tr><td>Bottleneck K=4 p=0 (ceil 50%)</td><td class="tabular">' + fmtPct(k4.P50.N.mean) + ' / ' + fmtPct(k4.P50.W.mean) + ' (' + k4.P50.dirsLe125Of40 + '/40)</td><td class="tabular"><strong>' + fmtPct(k4.P50_NORM_1000_LR10.N.mean) + ' / ' + fmtPct(k4.P50_NORM_1000_LR10.W.mean) + ' (' + k4.P50_NORM_1000_LR10.dirsLe125Of40 + '/40)</strong></td><td class="tabular"><strong>' + fmtPp7(y13c.cap_k4p0.cand_minus_P50.N) + '</strong> / ' + fmtPp7(y13c.cap_k4p0.cand_minus_P50.W) + '</td></tr>';
+          }
+
+          const bullets = [];
+          const h2 = y11.partB_causalHop2NormMatch;
+          bullets.push(isEn
+            ? ('<li><strong>Y11 Gradient-Norm Bifurcation &amp; Causal Hop-2 Rescue (runs/039):</strong> Mild 0.54 norm ratio (AS_35_65) flips into 80%/20% gradient share by ep 25–500 (W=9.5%). At Hop 2 (A→B→C), veteran/fresh norm ratio is ' + h2.vetOverFreshNormRatio.mean.toFixed(3) + '; restoring norm parity (P50_HOP2_NORM_MATCH, 0 extra policy backups) lifts Hop-2 bilateral W from ' + fmtPct(h2.byMode.P50_HOP2_RAW.hop2_W_vetB1_vs_freshC.mean) + ' to <strong>' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.hop2_W_vetB1_vs_freshC.mean) + '</strong> (' + fmtPp7(h2.contrasts.NORM_MATCH_minus_RAW_W_B1vsC) + ') and doubles 2-hop Team A retention (' + fmtPct(h2.byMode.P50_HOP2_RAW.vetBack0_mean.mean) + ' → ' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.vetBack0_mean.mean) + ').</li>')
+            : ('<li><strong>Y11 梯度范数分叉与 Hop-2 因果验证（runs/039）：</strong>轻微 0.54 范数比（AS_35_65）在 25–500 回合即放大为 80%/20% 梯度失衡（W=9.5%）。三队连续迁移第 2 跳（A→B→C）中，老兵与新搭档范数比为 ' + h2.vetOverFreshNormRatio.mean.toFixed(3) + '；匹配范数（P50_HOP2_NORM_MATCH，0 权重备份）将双侧 W 从 ' + fmtPct(h2.byMode.P50_HOP2_RAW.hop2_W_vetB1_vs_freshC.mean) + ' 因果提升至 <strong>' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.hop2_W_vetB1_vs_freshC.mean) + '</strong>（' + fmtPp7(h2.contrasts.NORM_MATCH_minus_RAW_W_B1vsC) + '），2 跳原搭档保留率翻倍（' + fmtPct(h2.byMode.P50_HOP2_RAW.vetBack0_mean.mean) + ' → ' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.vetBack0_mean.mean) + '）。</li>'));
+          if (y7b) {
+            const p15 = y7b.at15000.byArm.P50, u15 = y7b.at15000.byArm.UL_S;
+            bullets.push(isEn
+              ? ('<li><strong>Y7b Long-Horizon 15,000-Ep Stability (runs/035):</strong> At 15k ep, canonical P50 completely closes the N gap (' + fmtPct(p15.N.mean) + ' vs UL_S ' + fmtPct(u15.N.mean) + ', +0.00 pp) while holding W=' + fmtPct(p15.W.mean) + ' (zero late forgetting drift from 30.67% at 5k).</li>')
+              : ('<li><strong>Y7b 15,000 回合长时稳定性（runs/035）：</strong>在 15k 回合，标准 P50 完全追平新搭档 N（' + fmtPct(p15.N.mean) + ' 对 UL_S ' + fmtPct(u15.N.mean) + '，差 +0.00 pp），同时 W 稳定在 ' + fmtPct(p15.W.mean) + '（相对 5k 的 30.67% 零遗忘漂移）。</li>'));
+          }
+          if (y8) {
+            const k2 = y8.regimes.k2_p0.byArmAt5000, p1 = y8.regimes.k8_p01.byArmAt5000;
+            bullets.push(isEn
+              ? ('<li><strong>Y8 Full Capacity &amp; Noise Phase Diagram (runs/036):</strong> At K=2 (ceil 25%), no-shrink A (' + fmtPct(k2.A.N.mean) + ' / ' + fmtPct(k2.A.W.mean) + ') dominates P50 (' + fmtPct(k2.P50.N.mean) + ' / ' + fmtPct(k2.P50.W.mean) + '); at K=8 p=0.1 (ceil 90%), P50−UL_S N is −3.78 pp, W +17.29 pp (' + fmtPct(p1.P50.N.mean) + ' / ' + fmtPct(p1.P50.W.mean) + ').</li>')
+              : ('<li><strong>Y8 容量与噪声完整相图（runs/036）：</strong>在 K=2（上限 25%）下，不收缩 A（' + fmtPct(k2.A.N.mean) + ' / ' + fmtPct(k2.A.W.mean) + '）全面优于 P50（' + fmtPct(k2.P50.N.mean) + ' / ' + fmtPct(k2.P50.W.mean) + '）；在 K=8 p=0.1（上限 90%）下，P50−UL_S 为 N −3.78 pp、W +17.29 pp。</li>'));
+          }
+
+          viewHtml =
+            '<div class="batch-banner" style="background:#EEF6F2;border-left:4px solid #2A7F62;color:#18212B;margin-bottom:0.65rem;">' +
+              '<strong>' + (isEn ? 'Post-Q51 Discovery &amp; Large-Sample Confirmation (Y13b runs/043, n=40 unseen pairs / 80 dirs, strictly separate from frozen Q50–Q51): ' : 'Q51 后机制发现与大样本独立确认（Y13b runs/043，全新 n=40 对 / 80 方向，与冻结 Q50–Q51 严格分列）：') + '</strong>' +
+              '<strong>P50_NORM_1000_LR10</strong> (' + (isEn ? '1 scalar float ||L(0+)||_F per agent, 0 weight backups, 0 opponent access' : '每方仅存 1 个自身标量范数 ||L(0+)||_F，0 权重备份，0 搭档访问') + ') → ' +
+              'vs P50: N <strong>' + fmtPp7(cp50.N) + '</strong>, W <strong>' + fmtPp7(cp50.W) + '</strong> (' + cp50.W.posCount + '/40+); ' +
+              'vs UL_S: N ' + fmtPp7(culs.N) + ', W ' + fmtPp7(culs.W) + '; ' +
+              'vs matched UL_S_LR10: N ' + fmtPp7(culs10.N) + '; vs matched P50_LR10: W <strong>' + fmtPp7(cp10.W) + '</strong>, N ' + fmtPp7(cp10.N) + '.' +
+            '</div>' +
+            '<div class="chart-img-frame"><img src="reports/charts/v070_y11_y13_discovery.svg" alt="Gradient-Norm Bifurcation, Causal Hop-2 Rescue, and Large-Sample Sphere-Norm Confirmation" /></div>' +
+            '<h4 style="margin:0.65rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Y13b · Fair-Matched Large-Sample Confirmation (runs/043, n=40 unseen pairs / 80 dirs, raw-logits max|err|=' + y13b.rawLogitsMaxAbsError.toExponential(1) + ')' : 'Y13b · 公平匹配大样本独立确认（runs/043，全新 n=40 对 / 80 方向，原始 logits 复算误差 ' + y13b.rawLogitsMaxAbsError.toExponential(1) + '）') + '</h4>' +
+            '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Arm</th><th>N @5k</th><th>S / R @5k</th><th>W @5k</th><th>Low-Score Risk (≤12.5%)</th><th>7/8 Collisions</th></tr></thead><tbody>' + y13bRows + '</tbody></table></div>' +
+            (stressRows ? ('<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Y13c · Multi-Regime Stress Tests (runs/044, n=20 unseen pairs)' : 'Y13c · 多边界压力测试（runs/044，全新 n=20 对）') + '</h4><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Regime</th><th>P50 (N / W)</th><th>P50_NORM_1000_LR10 (N / W)</th><th>Paired Δ (N / W)</th></tr></thead><tbody>' + stressRows + '</tbody></table></div>') : '') +
+            '<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Key Mechanistic Findings (Y6–Y11)' : '核心机制发现（Y6–Y11）') + '</h4>' +
+            '<ul style="font-size:0.83rem;margin:0.2rem 0 0.4rem 1.2rem;line-height:1.5;">' + bullets.join('') + '</ul>';
+        }
+      } else {
+        const q53 = v7.q53_boundaries, ex = v7.exploratory || {};
+        if (!q53) {
+          viewHtml = '<p class="muted">' + (isEn ? 'Boundary studies pending.' : '边界研究数据尚未就绪。') + '</p>';
+        } else {
+          const mkB = function (blk, label) {
+            return Object.keys(blk.byArmAt5000).map(function (a) {
+              const s = blk.byArmAt5000[a];
+              return '<tr><td>' + label + '</td><td><strong>' + a + '</strong></td>' +
+                '<td class="tabular">' + fmtPct(blk.theoreticalCeiling, 0) + '</td>' +
+                '<td class="tabular">' + fmtPct(s.N.mean) + ' (' + fmtPct(s.N_relToCeiling) + ' ceil)</td>' +
+                '<td class="tabular">' + fmtPct(s.M.mean) + '</td>' +
+                '<td class="tabular"><strong>' + fmtPct(s.W.mean) + '</strong> (' + fmtPct(s.W_relToCeiling) + ' ceil)</td>' +
+                '<td class="tabular">' + s.totalDirsWLeChanceOf40 + '/40</td></tr>';
+            }).join('');
+          };
+          const bRows = mkB(q53.block5_k4_p0, 'Block V · K=4, p=0 (029)') + mkB(q53.block6_k8_p02, 'Block VI · K=8, p=0.2 (030)');
+          const yBullets = [];
+          if (ex.y1_recodingFrontier) {
+            const fr = ex.y1_recodingFrontier.informedOfflineBijectionFrontierK8;
+            const p50y1 = ex.y1_recodingFrontier.byArmAt5000.P50.actualVsFrontier;
+            const ulsy1 = ex.y1_recodingFrontier.byArmAt5000.UL_S.actualVsFrontier;
+            yBullets.push('<li><strong>Y1 (8! DP Frontier & Recoding):</strong> Offline informed max W=' + fmtPct(fr.maxW.mean) + ', max M=' + fmtPct(fr.maxM.mean) + ' (K=4 brute-force 100/100 exact); P50 reaches W_greedy=' + fmtPct(p50y1.W_greedy.mean) + ' (' + fmtPct(p50y1.wCaptureRatioOfFrontier) + ' of frontier) vs UL_S ' + fmtPct(ulsy1.W_greedy.mean) + ' (' + fmtPct(ulsy1.wCaptureRatioOfFrontier) + ').</li>');
+          }
+          if (ex.y3_oldRehearsal && ex.y3_oldRehearsal.byArm) {
+            const r5 = ex.y3_oldRehearsal.byArm.P50_reh5_interleaved;
+            const r10 = ex.y3_oldRehearsal.byArm.P50_reh10_interleaved;
+            const c5 = ex.y3_oldRehearsal.byArm.P50_ctrl_5000;
+            yBullets.push('<li><strong>Y3 (Exploratory 5%/10% Old-Partner Rehearsal, runs/031, extra-access disclosed):</strong> Zero-access P50 ctrl N=' + fmtPct(c5.N.mean) + '/W=' + fmtPct(c5.W.mean) + ' vs 5% interleaved N=' + fmtPct(r5.N.mean) + '/W=' + fmtPct(r5.W.mean) + ' vs 10% interleaved N=' + fmtPct(r10.N.mean) + '/W=' + fmtPct(r10.W.mean) + '.</li>');
+          }
+          if (ex.y5_externalAudit) {
+            yBullets.push('<li><strong>Y5 (External Standalone Reader & Edge Audit):</strong> allPassed=' + ex.y5_externalAudit.allPassed + ', Block I max|err|=' + ex.y5_externalAudit.minimalReaderBlock1_clean.maxAbsError.toExponential(1) + ', Block VI (p=0.2) max|err|=' + ex.y5_externalAudit.minimalReaderBlock6_noise02.maxAbsError.toExponential(1) + '.</li>');
+          }
+          viewHtml =
+            (ex.y1_recodingFrontier ? '<div class="chart-img-frame"><img src="reports/charts/q53_boundaries_and_frontier.svg" alt="Capacity and Noise Boundaries Alongside Eight-Factorial Frontier" /></div>' : '') +
+            '<p class="muted" style="font-size:0.83rem;margin:0.35rem 0;">' +
+              (isEn ? 'Boundary studies reported strictly separately from K=8 p=0 confirmation. K=4 exact single-symbol ceiling is 50%; K=8 p=0.2 exact ceiling is 80%; chaos p=(K−1)/K verified exact 12.50%.' : '边界研究与主条件严格分列。K=4 单符号上限严格为 50%，K=8 p=0.2 理论上限严格为 80%，混沌边界 p=(K−1)/K 精确验证 12.50%。') +
+            '</p>' +
+            '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Boundary Block</th><th>Arm</th><th>Ceiling</th><th>N @5k (% Ceil)</th><th>M @5k</th><th>W @5k (% Ceil)</th><th>Dirs ≤12.5%</th></tr></thead><tbody>' + bRows + '</tbody></table></div>' +
+            (yBullets.length ? ('<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Exploratory Extensions Y1–Y5 (Strictly Separate From Confirmatory Verdicts)' : '探索性扩展 Y1–Y5（与正式确认结论严格分列）') + '</h4><ul style="font-size:0.83rem;margin:0.2rem 0 0.4rem 1.2rem;line-height:1.5;">' + yBullets.join('') + '</ul>') : '');
+        }
+      }
+
+      body.innerHTML =
+        '<div id="v070-headline-banner" class="batch-banner" style="' + bannerCss + '">' +
+          '<strong>' + (isEn ? 'Q50 Block I Confirmatory Verdict (runs/024, fresh n=20, 37001/38001): ' : 'Q50 区块 I 正式确认结论（runs/024，全新 n=20，37001/38001）：') + '</strong>' +
+          'P50 − UL_S @5k: N ' + fmtPp7(g1) + ' ' + fmtCi7(g1) + ' (' + (q50.dualGatesAt5000.gate1Passed ? 'PASS' : 'FAIL') + '), ' +
+          'W ' + fmtPp7(g2) + ' ' + fmtCi7(g2) + ' (' + (q50.dualGatesAt5000.gate2Passed ? 'PASS' : 'FAIL') + ') → <strong>' + q50.verdict + '</strong> | ' +
+          (isEn ? 'Low-score risk: ' : '低分风险检查：') + 'P50 pair-mean≤12.5%=' + rk.P50_pairMeanWLeChanceOf20 + '/20, any-dir=' + rk.P50_anyDirWLeChanceOf20 + '/20 vs UL_S ' + rk.UL_S_anyDirWLeChanceOf20 + '/20 → <strong>' + q50.riskCheckBadge + '</strong>.' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.65rem;">' + viewBtns + '</div>' +
+        viewHtml;
+
+      body.querySelectorAll('.v070-view-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.v070View = btn.getAttribute('data-v7view');
+          renderBatchPanel();
+        });
+      });
+      body.querySelectorAll('.v070-ep-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.v070Ep = Number(btn.getAttribute('data-v7ep'));
+          renderBatchPanel();
+        });
+      });
+      body.querySelectorAll('.v070-dir-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.v070Dir = btn.getAttribute('data-v7dir');
+          renderBatchPanel();
+        });
+      });
+      body.querySelectorAll('.v070-wmet-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.v070WeightMetric = btn.getAttribute('data-v7wm');
+          renderBatchPanel();
+        });
+      });
+      const wSlider = $('v070-weight-slider');
+      if (wSlider) {
+        wSlider.addEventListener('input', function (ev) {
+          state.v070WeightIdx = Number(ev.target.value);
+          renderBatchPanel();
+        });
+      }
       return;
     }
 
@@ -2288,18 +2688,22 @@
     el.textContent = message;
   }
 
+  function buildDownloadJSONString() {
+    return SL.exportExperimentJSON({
+      seedA: state.seedA,
+      seedB: state.seedB,
+      config: state.config,
+      activePairing: state.activePairing,
+      teamA: state.teamA,
+      teamB: state.teamB,
+      checkpoints: state.checkpoints,
+      meta: Object.assign({}, state.snapshotMeta || {}, { sourceMode: state.sourceMode })
+    });
+  }
+
   function handleExportJSON() {
     try {
-      const jsonStr = SL.exportExperimentJSON({
-        seedA: state.seedA,
-        seedB: state.seedB,
-        config: state.config,
-        activePairing: state.activePairing,
-        teamA: state.teamA,
-        teamB: state.teamB,
-        checkpoints: state.checkpoints,
-        meta: { sourceMode: state.sourceMode }
-      });
+      const jsonStr = buildDownloadJSONString();
       const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2331,6 +2735,7 @@
       state.teamB = restored.teamB;
       state.activePairing = restored.activePairing;
       state.checkpoints = stampCheckpoints(restored.checkpoints || []);
+      state.snapshotMeta = restored.meta ? Object.assign({}, restored.meta) : {};
       state.sourceMode = 'imported';
       state.selectedSymbol = 0;
       syncControlsFromState();
@@ -2476,20 +2881,21 @@
       nSlider.value = String(clamped);
       $('ctrl-noise-val').textContent = clamped.toFixed(3).replace(/0$/, '');
       if (nextK !== state.config.K) {
-        // Q39 R8 closure: changing K while training or readapting (even at noiseP=0!) MUST cancel incompatible active compute
-        // and clearly indicate that K is pending reset/apply so old K never silently keeps training!
+        // Q48 R8 closure: changing K while training or readapting (or paused in AB/BA readapt, even at noiseP=0!)
+        // MUST cancel active compute, clear readapt state, AND refresh sampled matrix + current single-episode
+        // so displayed episode/explanation NEVER reference a cleared readapt policy!
         if (state.isTraining || state.isReadapting) stopAllCompute();
         clearReadaptState();
         if (state.config.noiseP > maxNoise) {
           state.config = SL.mergeConfig(Object.assign({}, state.config, { noiseP: clamped }));
-          refreshSampledMatrixCache();
-          sampleLiveBenchEpisode();
         }
+        refreshSampledMatrixCache();
+        sampleLiveBenchEpisode();
         renderAll();
         showToast(
           state.lang === 'en'
-            ? ('Pending K=' + nextK + ' (active model is K=' + state.config.K + '). Active run paused; click Apply & Reset to switch.')
-            : ('待应用容量 K=' + nextK + '（当前模型仍为 K=' + state.config.K + '）。已停止当前任务，请点击「重置并从零开始」以切换。'),
+            ? ('Pending K=' + nextK + ' (active model is K=' + state.config.K + '). Active/readapt task cleared; click Apply & Reset to switch.')
+            : ('待应用容量 K=' + nextK + '（当前模型仍为 K=' + state.config.K + '）。已停止当前任务并恢复当前模型显示，请点击「重置并从零开始」以切换。'),
           true
         );
       } else if (state.config.noiseP > maxNoise) {
@@ -2693,15 +3099,7 @@
       Bridge.simulateWorkerErrorOnce();
     },
     exportJSON: function () {
-      return SL.exportExperimentJSON({
-        seedA: state.seedA,
-        seedB: state.seedB,
-        config: state.config,
-        activePairing: state.activePairing,
-        teamA: state.teamA,
-        teamB: state.teamB,
-        checkpoints: state.checkpoints
-      });
+      return buildDownloadJSONString();
     },
     importJSONText: handleImportJSONText
   };

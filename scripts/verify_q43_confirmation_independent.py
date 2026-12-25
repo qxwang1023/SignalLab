@@ -72,23 +72,28 @@ def summarize(vals: Sequence[float]) -> Dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Independent non-reporter verification for Q43 confirmation study.")
+    ap = argparse.ArgumentParser(
+        description="Read-only independent non-reporter verification for Q43 confirmation study (writes only with explicit --out/--pairs-csv or --write-default)."
+    )
     ap.add_argument("--run-dir", type=str, default=str(ROOT / "runs/017"))
     ap.add_argument("--config", type=str, default=str(ROOT / "configs/retention_confirm.json"))
-    ap.add_argument("--out", type=str, default=str(ROOT / "reports/q43_confirmation_results.json"))
-    ap.add_argument("--pairs-csv", type=str, default=str(ROOT / "reports/q43_confirmation_pairs.csv"))
+    ap.add_argument("--out", type=str, default=None, help="Optional explicit output path for recomputed JSON (default: read-only verification against reports/q43_confirmation_results.json)")
+    ap.add_argument("--pairs-csv", type=str, default=None, help="Optional explicit output path for recomputed CSV (default: read-only verification against reports/q43_confirmation_pairs.csv)")
+    ap.add_argument("--write-default", action="store_true", help="Explicitly write to default reports/q43_confirmation_{results.json,pairs.csv} (for blank-slate cleanroom rebuilds)")
+    ap.add_argument("--allow-custom-run", action="store_true", help="Allow non-archived custom confirmation runs outside configs/archived_runs_registry.json")
     args = ap.parse_args()
 
     cfg_p = Path(args.config).resolve()
     run_dir = Path(args.run_dir).resolve()
-    out_json = Path(args.out).resolve()
-    out_csv = Path(args.pairs_csv).resolve()
+    out_json = Path(args.out).resolve() if args.out else (ROOT / "reports/q43_confirmation_results.json" if args.write_default else None)
+    out_csv = Path(args.pairs_csv).resolve() if args.pairs_csv else (ROOT / "reports/q43_confirmation_pairs.csv" if args.write_default else None)
     assert cfg_p.exists(), f"Missing frozen confirmation config {cfg_p}"
     assert (run_dir / "results.json").exists() and (run_dir / "run_manifest.json").exists(), f"Missing {run_dir}"
 
     cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
     man = json.loads((run_dir / "run_manifest.json").read_text(encoding="utf-8"))
     raw = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
+    assert raw.get("planHash") == man.get("planHash"), "017 results.json planHash contradicts run_manifest.json!"
 
     # Verify runs/017 strictly matches frozen configs/retention_confirm.json & is disjoint from runs/016!
     spec = man["effectiveSpec"]
@@ -106,6 +111,19 @@ def main() -> int:
     cps = list(cfg["checkpoints"])
     i5k = cps.index(5000)
     i15k = cps.index(15000)
+    K_val = int(cfg["K"])
+    noise_p = float((cfg.get("trainer") or {}).get("noiseP", 0.0))
+
+    # Verify archived registry canonical hash when planHash matches frozen archived 017 (unless --allow-custom-run)
+    reg_p = ROOT / "configs/archived_runs_registry.json"
+    if not args.allow_custom_run and reg_p.exists():
+        reg = json.loads(reg_p.read_text(encoding="utf-8"))
+        q43_slot = (reg.get("slots") or {}).get("q43_confirmation")
+        if q43_slot and q43_slot.get("planHash") == man.get("planHash"):
+            act_sha = canonical_content_sha256(raw)
+            assert act_sha == q43_slot["canonicalContentSha256"], (
+                f"runs/017 canonical content SHA mismatch vs frozen registry ({act_sha[:16]} != {q43_slot['canonicalContentSha256'][:16]})!"
+            )
 
     # Verify seed values strictly match frozen confirmation config (baseSeedA/B + i*seedStep)
     for i, r in enumerate(recs):
@@ -120,15 +138,57 @@ def main() -> int:
         seeds17 = {(r["seedA"], r["seedB"]) for r in recs}
         assert seeds16.isdisjoint(seeds17), "FATAL: runs/017 seeds overlap runs/016 screening set!"
 
-    # Verify frozen-side 0-drift on UL_S / UL_R if selected!
+    # Independent per-node mathematical consistency, bounds, 0-drift, returnToOriginal & RNG sync check (Q46/Q47)!
     for r in recs:
+        pi = int(r["pairIndex"])
         for d in ("AB", "BA"):
             dd = r["directions"][d]
+            exp_ds = (int(r["seedA"]) * 31 + int(r["seedB"])) if d == "AB" else (int(r["seedB"]) * 31 + int(r["seedA"]))
+            assert int(dd["dirSeed"]) == exp_ds, f"017 pair {pi} {d} dirSeed mismatch!"
             aobj = dd["arms"][cand]
             if not aobj["updateReceiver"]:
-                assert aobj["finalReceiverFingerprint"] == dd["swappedInitReceiverFingerprint"], f"017 pair {r['pairIndex']} {d} frozen receiver drifted!"
+                assert aobj["finalReceiverFingerprint"] == dd["swappedInitReceiverFingerprint"], f"017 pair {pi} {d} frozen receiver drifted!"
             if not aobj["updateSender"]:
-                assert aobj["finalSenderFingerprint"] == dd["swappedInitSenderFingerprint"], f"017 pair {r['pairIndex']} {d} frozen sender drifted!"
+                assert aobj["finalSenderFingerprint"] == dd["swappedInitSenderFingerprint"], f"017 pair {pi} {d} frozen sender drifted!"
+            for ci, ep in enumerate(cps):
+                rngs_at_ci = set()
+                for arm in arms:
+                    pt = dd["arms"][arm]["checkpoints"][ci]
+                    assert int(pt["episodes"]) == ep, f"017 pair {pi} {d} {arm}[{ci}] ep mismatch"
+                    a_val = float(pt["analytical"])
+                    g_val = float(pt["greedy"])
+                    s_ent = float(pt["senderEntropyNats"])
+                    r_ent = float(pt["receiverEntropyNats"])
+                    assert math.isfinite(a_val) and 0.0 <= a_val <= 1.0, f"017 pair {pi} {d} {arm} ep={ep} bad analytical={a_val}"
+                    assert math.isfinite(g_val) and 0.0 <= g_val <= 1.0, f"017 pair {pi} {d} {arm} ep={ep} bad greedy={g_val}"
+                    assert math.isfinite(s_ent) and 0.0 <= s_ent <= math.log(K_val) + 1e-5
+                    assert math.isfinite(r_ent) and 0.0 <= r_ent <= math.log(8) + 1e-5
+                    gs = [int(v) for v in pt["greedySenderMap"]]
+                    gr = [int(v) for v in pt["greedyReceiverMap"]]
+                    assert len(gs) == 8 and len(gr) == K_val
+                    g_hits = sum(1 for t in range(8) if gr[gs[t]] == t)
+                    if noise_p == 0.0:
+                        assert abs(g_val - g_hits / 8.0) <= 1e-6, f"017 pair {pi} {d} {arm} ep={ep} greedy vs maps mismatch"
+                    # Universal entropy-greedy mathematical bounds (catches 0.98549->0.001 even without registry!)
+                    if g_hits > 0:
+                        math_lo = (1.0 - noise_p) * (g_hits / 8.0) * math.exp(-(8.0 * s_ent + K_val * r_ent) / float(g_hits))
+                        assert a_val >= math_lo - 1e-5, (
+                            f"017 pair {pi} {d} {arm} ep={ep}: analytical={a_val:.6f} violates universal entropy-greedy lower bound {math_lo:.6f}!"
+                        )
+                    if noise_p == 0.0:
+                        math_hi = min(1.0, (g_hits / 8.0) + s_ent + ((8.0 - g_hits) / 8.0) * (1.0 - math.exp(-K_val * r_ent)))
+                        assert a_val <= math_hi + 1e-5, (
+                            f"017 pair {pi} {d} {arm} ep={ep}: analytical={a_val:.6f} violates universal entropy-greedy upper bound {math_hi:.6f}!"
+                        )
+                    if arm != "C":
+                        rto = pt["returnToOriginal"]
+                        sb, rb = float(rto["senderBack"]), float(rto["receiverBack"])
+                        mr, ws = float(rto["meanRetention"]), float(rto["worstSide"])
+                        assert 0.0 <= sb <= 1.0 and 0.0 <= rb <= 1.0
+                        assert abs(mr - 0.5 * (sb + rb)) <= 1e-6, f"017 pair {pi} {d} {arm} ep={ep} meanRetention mismatch"
+                        assert abs(ws - min(sb, rb)) <= 1e-6, f"017 pair {pi} {d} {arm} ep={ep} worstSide mismatch"
+                    rngs_at_ci.add(int(pt["rngState"]))
+                assert len(rngs_at_ci) == 1, f"017 pair {pi} {d} ep={ep} cross-arm rngState mismatch: {rngs_at_ci}"
 
     def pair_vals(arm: str, ci: int, metric: str) -> List[float]:
         out = []
@@ -331,13 +391,12 @@ def main() -> int:
             ),
         }
 
-    # Write CSV
+    # Build CSV string (write ONLY if explicit --pairs-csv or --write-default was passed; strictly read-only by default!)
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=list(pair_rows_detail[0].keys()), lineterminator="\n")
     w.writeheader()
     w.writerows(pair_rows_detail)
-    out_csv.parent.mkdir(parents=True, exist_ok=True)
-    out_csv.write_text(buf.getvalue(), encoding="utf-8")
+    csv_text = buf.getvalue()
 
     out_doc = {
         "schemaVersion": "signallab.q43.v1",
@@ -380,8 +439,23 @@ def main() -> int:
         "softVsGreedyDivergenceExamples": soft_greedy_divergences[:15],
         "screeningVsConfirmation": screen_vs_confirm,
     }
-    out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(out_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if out_csv is not None:
+        out_csv.parent.mkdir(parents=True, exist_ok=True)
+        out_csv.write_text(csv_text, encoding="utf-8")
+    if out_json is not None:
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(out_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        # Read-only verification mode: cross-check existing reports/q43_confirmation_{results.json,pairs.csv} WITHOUT modifying disk!
+        def_json = ROOT / "reports/q43_confirmation_results.json"
+        def_csv = ROOT / "reports/q43_confirmation_pairs.csv"
+        if def_json.exists():
+            existing_doc = json.loads(def_json.read_text(encoding="utf-8"))
+            assert existing_doc == out_doc, "Read-only mismatch: existing reports/q43_confirmation_results.json contradicts raw runs/017 recomputation!"
+        if def_csv.exists():
+            existing_csv = def_csv.read_text(encoding="utf-8").replace("\r\n", "\n")
+            assert existing_csv == csv_text, "Read-only mismatch: existing reports/q43_confirmation_pairs.csv contradicts raw runs/017 recomputation!"
 
     print(f"\n================ Q43 INDEPENDENT CONFIRMATION (runs/017, n=20 fresh pairs, LOCKED={cand}) ================")
     print(f"  Verdict: {verdict}")

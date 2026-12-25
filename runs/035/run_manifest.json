@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "signallab-y7b-lr-horizon-v1",
+  "createdAt": "2026-12-25T00:25:28+08:00",
+  "studyId": "v070_y7b_lr_horizon_confirm",
+  "planHash": "15148414d3f4460d5a3afc920f554d91bc69701202187de0a48490fb503961e2",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "c42339ecc08ea9c991ba35aba316cd211050376fe32cbbbe487f24ece6ca55e0",
+  "effectiveSpec": {
+    "studyId": "v070_y7b_lr_horizon_confirm",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 59001,
+    "baseSeedB": 60001,
+    "seedStep": 10,
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "arms": [
+      "UL_S",
+      "UL_S_LR_12",
+      "P50",
+      "P50_LR_12",
+      "P50_LR12_M060",
+      "P50_LR12_E005",
+      "P50_LR12_M060_E005"
+    ]
+  }
+}

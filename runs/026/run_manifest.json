@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "signallab-v070-study-v1",
+  "createdAt": "2026-12-24T23:47:57+08:00",
+  "studyId": "v070_block3_challenger_confirm",
+  "algoVersion": "py-ref-v1",
+  "planHash": "188fbbf7a544ec6beafdd22ccab77d0c1b449b67e859e4f615bb846a5c719e52",
+  "coreLfSha256": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+  "runnerLfSha256": "ceb3377fbe4ed0ac888ab86be08131623b69b4abd1f0baa1e6d7cafc9e863b9b",
+  "effectiveSpec": {
+    "studyId": "v070_block3_challenger_confirm",
+    "protocolVersion": "v0.7.0-pre-reg-1",
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "numSeedPairs": 20,
+    "baseSeedA": 41001,
+    "baseSeedB": 42001,
+    "seedStep": 10,
+    "directions": [
+      "AB",
+      "BA"
+    ],
+    "pretrainEpisodes": 15000,
+    "readaptEpisodes": 15000,
+    "primaryCheckpoint": 5000,
+    "checkpoints": [
+      0,
+      50,
+      200,
+      500,
+      1000,
+      2000,
+      3000,
+      5000,
+      15000
+    ],
+    "saveLogitsAt": [
+      5000,
+      15000
+    ],
+    "arms": [
+      "P50",
+      "UL_S",
+      "E"
+    ],
+    "trainer": {
+      "lr": 8.0,
+      "batchSize": 25,
+      "baselineWindow": 20,
+      "entropyStart": 0.15,
+      "entropyEnd": 0.0,
+      "entropyDecayEpisodes": 8000,
+      "marginalEntropyStart": 0.25,
+      "marginalEntropyEnd": 0.0,
+      "marginalEntropyDecayEpisodes": 8000,
+      "noiseP": 0.0,
+      "initScale": 0.05
+    }
+  }
+}

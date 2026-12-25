@@ -41,6 +41,8 @@ FORBIDDEN_FILENAMES = {
     "07_SignalLab_Review.md",
     "08_SignalLab.md",
     "08_SignalLab_Review.md",
+    "09_SignalLab.md",
+    "09_SignalLab_Review.md",
     "NIGHT.md",
     "STATE.json",
     "QUEUE.md",
@@ -62,6 +64,8 @@ FORBIDDEN_SUBSTRINGS = [x for x in [
     "07_SignalLab_Review" + ".md",
     "08_SignalLab" + ".md",
     "08_SignalLab_Review" + ".md",
+    "09_SignalLab" + ".md",
+    "09_SignalLab_Review" + ".md",
     "review-night-",
 ] if x]
 
@@ -100,6 +104,14 @@ Q44_EXTRA_FILES = [
     "reports/charts/q42_screening_tradeoff.svg",
     "reports/charts/q43_confirmation_gates.svg",
     "reports/charts/q44_return_and_switchback.svg",
+]
+
+Q53_EXTRA_FILES = [
+    "reports/charts/q50_block1_p50_confirm.svg",
+    "reports/charts/q51_bilateral_screening_confirm.svg",
+    "reports/charts/q52_return_and_3cycle.svg",
+    "reports/charts/q53_boundaries_and_frontier.svg",
+    "reports/charts/v070_y11_y13_discovery.svg",
 ]
 
 
@@ -336,6 +348,7 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
                     "scripts/qa_browser_v041.py",
                     "scripts/qa_browser_v050.py",
                     "scripts/qa_browser_v060.py",
+                    "scripts/qa_browser_v070.py",
                     "scripts/run_browser_tests.py",
                 }:
                     for bad in FORBIDDEN_SUBSTRINGS:
@@ -356,11 +369,13 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
         has_q27 = "runs/010/results.json" in runs_index
         has_q34 = "runs/011/results.json" in runs_index
         has_q44 = "runs/016/results.json" in runs_index and "runs/017/results.json" in runs_index
+        has_v070 = "runs/024/results.json" in runs_index and "runs/026/results.json" in runs_index
         expected_outputs = (
             list(BASELINE_16_FILES)
             + (list(Q27_EXTRA_FILES) if has_q27 else [])
             + (list(Q34_EXTRA_FILES) if has_q34 else [])
             + (list(Q44_EXTRA_FILES) if has_q44 else [])
+            + (list(Q53_EXTRA_FILES) if has_v070 else [])
         )
         for rel in expected_outputs:
             p = restore_dir / rel
@@ -372,11 +387,48 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
                 qp = restore_dir / q43_rel
                 if qp.exists():
                     qp.unlink()
+            q43_cmd = [sys.executable, "-S", "scripts/verify_q43_confirmation_independent.py"]
+            if "--write-default" in (restore_dir / "scripts/verify_q43_confirmation_independent.py").read_text(encoding="utf-8"):
+                q43_cmd.append("--write-default")
             p_q43 = subprocess.run(
-                [sys.executable, "-S", "scripts/verify_q43_confirmation_independent.py"],
+                q43_cmd,
                 cwd=str(restore_dir), text=True, capture_output=True, check=False,
             )
             assert p_q43.returncode == 0, f"[{env_label}] Q43 independent rebuild failed:\n{p_q43.stdout}\n{p_q43.stderr}"
+
+        if has_v070:
+            # Blank-slate clean-room rebuild of all v0.7.0 Q50-Q53 derived reports & CSVs directly from archived raw runs!
+            for v7_rel in (
+                "reports/q50_block1_p50_confirm.json", "reports/q50_block1_pairs.csv",
+                "reports/q51_block2_screening.json", "reports/q51_block2_screening.csv",
+                "reports/q51_block3_confirm.json", "reports/q51_block3_pairs.csv",
+                "reports/q52_return_and_switching.json", "reports/q53_boundaries.json",
+            ):
+                vp = restore_dir / v7_rel
+                if vp.exists():
+                    vp.unlink()
+            v7_rebuilds = [
+                [sys.executable, "-S", "scripts/verify_q50_block1_independent.py", "--out", "reports/q50_block1_p50_confirm.json", "--pairs-csv", "reports/q50_block1_pairs.csv"],
+                [sys.executable, "-S", "scripts/analyze_q51_block2_screen.py", "--out", "reports/q51_block2_screening.json", "--csv", "reports/q51_block2_screening.csv"],
+                [sys.executable, "-S", "scripts/verify_q51_block3_independent.py", "--out", "reports/q51_block3_confirm.json", "--pairs-csv", "reports/q51_block3_pairs.csv"],
+            ]
+            if "runs/027/results.json" in runs_index and "runs/028/results.json" in runs_index:
+                v7_rebuilds.append([sys.executable, "-S", "scripts/verify_q52_block4_independent.py", "--out", "reports/q52_return_and_switching.json"])
+            if "runs/029/results.json" in runs_index and "runs/030/results.json" in runs_index:
+                v7_rebuilds.append([sys.executable, "-S", "scripts/verify_q53_boundaries_independent.py", "--out", "reports/q53_boundaries.json"])
+            if "runs/041/results.json" in runs_index and (restore_dir / "scripts/verify_y12b_confirm_independent.py").exists():
+                p41 = restore_dir / "reports/y12b_local_norm_confirm.json"
+                if p41.exists():
+                    p41.unlink()
+                v7_rebuilds.append([sys.executable, "-S", "scripts/verify_y12b_confirm_independent.py", "--run-dir", "runs/041", "--out", "reports/y12b_local_norm_confirm.json"])
+            if "runs/043/results.json" in runs_index and (restore_dir / "scripts/verify_y13b_confirm_independent.py").exists():
+                p43 = restore_dir / "reports/y13b_norm1000_lr10_confirm.json"
+                if p43.exists():
+                    p43.unlink()
+                v7_rebuilds.append([sys.executable, "-S", "scripts/verify_y13b_confirm_independent.py", "--run-dir", "runs/043", "--out", "reports/y13b_norm1000_lr10_confirm.json"])
+            for rcmd in v7_rebuilds:
+                pr7 = subprocess.run(rcmd, cwd=str(restore_dir), text=True, capture_output=True, check=False)
+                assert pr7.returncode == 0, f"[{env_label}] v0.7.0 blank-slate rebuild failed ({rcmd}):\n{pr7.stdout}\n{pr7.stderr}"
 
         cmd = [
             sys.executable, "-u", "report.py",
@@ -449,6 +501,11 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
                 rt_txt = cdp.eval_js("document.getElementById('batch-panel-body').textContent")
                 exp_g1 = f"{rebuilt_summary['v060RetentionStudies']['q43']['dualGatesAt5000']['gate1_origMeanGainVsE']['mean']*100:+.2f}"
                 assert exp_g1 in rt_txt and "SINGLE_SIDE_PROTECTED_ONLY" in rt_txt, f"[{env_label}] v0.6.0 retention tab missing {exp_g1}"
+            if has_v070:
+                cdp.eval_js("document.querySelector('#batch-tabs [data-tab=\"v070\"]').click();")
+                v7_txt = cdp.eval_js("document.getElementById('batch-panel-body').textContent")
+                exp_v7 = rebuilt_summary["v070BilateralStudies"]["q50_block1"]["verdict"]
+                assert exp_v7 in v7_txt, f"[{env_label}] v0.7.0 tab missing {exp_v7}"
             assert len(cdp.console_errors) == 0 and len(cdp.exceptions) == 0, f"[{env_label}] Browser errors: {cdp.console_errors} {cdp.exceptions}"
 
         print(
