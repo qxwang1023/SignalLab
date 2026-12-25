@@ -1,9 +1,9 @@
 # Version 007
 
-- Created: `2026-12-25T14:53:58+08:00`
+- Created: `2026-12-25T15:17:56+08:00`
 - Summary: v0.7.0-rc: Q46-Q48 P0/P1 integrity & browser closures; Q49-Q53 pre-registered bilateral retention (Blocks I-VI), return mechanism probe & 3-cycle switching; Y1-Y14 combinatorial 8! frontier, gradient-norm bifurcation, causal Hop-2 rescue (+16.36pp) & n=40 confirmed P50_NORM_1000_LR10
 - Files bundled: 217
-- Bundle SHA-256: `b745e613093b13d143b7bdabcfe45b86eac899752fb32f20680fd5e8220c8176`
+- Bundle SHA-256: `479e963ea4554937114ca9119243e27439add7536070ab01a8a6f4967e79a394`
 - Referenced runs:
   - `runs/002/config_used.json` (3000 bytes, sha256 `5121ba205678fa09...`, lfSha256 `5ec3184472622dde...`)
   - `runs/002/results.json` (387075 bytes, sha256 `a1f0a73c3bca34c4...`, lfSha256 `12e5de87a952447b...`)

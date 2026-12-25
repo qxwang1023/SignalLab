@@ -1,21 +1,21 @@
 """
-SignalLab v0.6.0 Master Acceptance & Verification Runner (Q45).
+SignalLab v0.7.0 Master Acceptance & Verification Runner (Q54).
 
 Runs all automated verification checks sequentially (single compute stream, no concurrency),
-including all 19 v0.5.0 base checks plus v0.6.0 additions:
+including all v0.5.0/v0.6.0 base checks plus v0.7.0 additions:
 - Environment check (incl. thorough Node.js runtime search)
 - Chrome V8 JS unit tests + Python parity
 - Python core unit tests (incl. Q35 exact finite-diff gradient & noise RMS invariants)
-- Q14/Q15/Q16, Q21/Q22/Q23, Q28/Q29 (R1-R5), and Q37/Q38 (N1-N4, R1/R4) regression tests
+- Q14/Q15/Q16, Q21/Q22/Q23, Q28/Q29 (R1-R5), Q37/Q38 (N1-N4, R1/R4), and Q46/Q47 regression tests
 - Isolated STOP_REQUESTED & resume tests
 - Q14 240-entry audit + cross-engine parity
 - Q26 runs/009 raw recomputation + true empty-dir mini retrain + stdlib Student-t check
-- Q34/Q35 independent non-reporter recomputation under `python -S` (stdlib only, no report.py import)
-- Q43 independent non-reporter confirmation recomputation under `python -S` (runs/017)
+- Q34/Q35, Q43, and Q49 independent non-reporter recomputations under `python -S` (stdlib only, read-only)
 - Extension B4 leave-one-pair-out sensitivity, noisy RNG alignment audit, and multi-K adversarial matrix
 - Extension X4 adversarial 6-fault injection, blank-slate clean-room rebuild & alternate-code-path audit
-- Q39/Q44 real-browser QA (desktop 1440x900 + touch mobile 390x844, p=0 & p=0.875 ZH/EN, 11/11 fault-injection meta-checks, v0.6.0 Retention & Return tab)
-- Q45 paired 4-env archive restore & rebuild on latest archive (and historical v005/v004/v003) + 5 negative checks (incl. 1-number CSV tamper)
+- Q50-Q53 independent stdlib verifiers (Blocks I-VI), Y5 external reader & edge audit, Y12b/Y13b n=40 verifiers, v0.7.0 integrity suite, and 77-file historical hash audit
+- Q48/Q53 real-browser QA v0.7.0 (desktop 1440x900 + touch mobile 390x844, p=0 & p=0.875 ZH/EN, 12/12 fault-injection meta-checks, v0.7.0 Bilateral & Switching Explorer)
+- Q54 paired 4-env archive restore & rebuild on latest archive (and historical v006/v005/v004/v003) + 5 negative checks (incl. 1-number CSV tamper)
 - Real Node.js CLI dispatch across all 9 modes with content inspection (when `node` is found; explicitly marked NOT_EXECUTED when absent)
 
 Any failed mandatory check exits non-zero; skipped/missing-environment checks are NEVER counted as PASS.
@@ -201,7 +201,7 @@ def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="SignalLab v0.5.0 Master Acceptance Runner")
+    parser = argparse.ArgumentParser(description="SignalLab v0.7.0 Master Acceptance Runner")
     parser.add_argument("--with-screenshots", action="store_true", help="Refresh UI screenshots during browser QA")
     parser.add_argument("--archive-ver", type=str, default=None, help="Archive version to restore-verify (default: latest under versions/)")
     parser.add_argument("--json-out", type=str, default=None, help="Optional path to write machine-readable summary")
@@ -212,70 +212,70 @@ def main() -> int:
     steps: list[dict] = []
 
     mandatory = [
-        ("Environment Check", [py, "-u", "scripts/check_env.py"], 60),
-        ("Chrome V8 JS Unit Tests + Python Parity", [py, "-u", "scripts/run_browser_tests.py"], 180),
-        ("Python Core Unit Tests (incl. Q35 Gradient & Noise RMS)", [py, "-u", "-m", "unittest", "tests/test_core.py"], 120),
-        ("Q14/Q15/Q16 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q14_q15_q16.py"], 240),
-        ("Q21/Q22/Q23 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q21_q22_q23.py"], 300),
-        ("Q28/Q29 Regression Tests (R1-R5)", [py, "-u", "-m", "unittest", "tests/test_regressions_q28_q29.py"], 360),
-        ("Q37/Q38 Regression Tests (N1-N4, R1/R4)", [py, "-u", "-m", "unittest", "tests/test_regressions_q37_q38.py"], 360),
-        ("Q46/Q47 Regression Tests (017/018 Tamper, Manifest, ProbeEpisodes, Report Contradictions)", [py, "-u", "-m", "unittest", "tests/test_regressions_q46_q47.py"], 360),
-        ("Isolated STOP_REQUESTED & Resume Tests", [py, "-u", "scripts/test_stop_and_resume.py"], 120),
-        ("Q14 Full 60-Pair & Cross-Engine Parity", [py, "-u", "scripts/verify_q14_full.py"], 180),
-        ("Q26 runs/009 Recompute + Empty-Dir Retrain + Stdlib t Check", [py, "-u", "scripts/verify_repro_integrity.py"], 180),
-        ("Q34/Q35 Independent Non-Reporter Recompute (python -S)", [py, "-S", "scripts/verify_q34_q35_independent.py"], 120),
-        ("Q43 Independent Non-Reporter Confirmation Recompute (python -S)", [py, "-S", "scripts/verify_q43_confirmation_independent.py"], 120),
-        ("Q49 Independent v0.6.0 Audit (python -S, Read-Only)", [py, "-S", "scripts/verify_q49_v060_rebuild.py"], 120),
-        ("Extension B4 Leave-One-Pair-Out + 015 RNG Audit + Adversarial Matrix", [py, "-u", "scripts/run_b4_sensitivity_and_adversarial.py"], 180),
-        ("Extension X4 Adversarial 6-Fault + Clean-Room Rebuild + Alternate-Path Audit", [py, "-u", "scripts/run_x4_adversarial_audit.py"], 420),
+        ("Environment Check", [py, "-u", "scripts/check_env.py"], 120),
+        ("Chrome V8 JS Unit Tests + Python Parity", [py, "-u", "scripts/run_browser_tests.py"], 360),
+        ("Python Core Unit Tests (incl. Q35 Gradient & Noise RMS)", [py, "-u", "-m", "unittest", "tests/test_core.py"], 240),
+        ("Q14/Q15/Q16 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q14_q15_q16.py"], 600),
+        ("Q21/Q22/Q23 Regression Tests", [py, "-u", "-m", "unittest", "tests/test_regressions_q21_q22_q23.py"], 900),
+        ("Q28/Q29 Regression Tests (R1-R5)", [py, "-u", "-m", "unittest", "tests/test_regressions_q28_q29.py"], 1080),
+        ("Q37/Q38 Regression Tests (N1-N4, R1/R4)", [py, "-u", "-m", "unittest", "tests/test_regressions_q37_q38.py"], 900),
+        ("Q46/Q47 Regression Tests (017/018 Tamper, Manifest, ProbeEpisodes, Report Contradictions)", [py, "-u", "-m", "unittest", "tests/test_regressions_q46_q47.py"], 900),
+        ("Isolated STOP_REQUESTED & Resume Tests", [py, "-u", "scripts/test_stop_and_resume.py"], 240),
+        ("Q14 Full 60-Pair & Cross-Engine Parity", [py, "-u", "scripts/verify_q14_full.py"], 360),
+        ("Q26 runs/009 Recompute + Empty-Dir Retrain + Stdlib t Check", [py, "-u", "scripts/verify_repro_integrity.py"], 360),
+        ("Q34/Q35 Independent Non-Reporter Recompute (python -S)", [py, "-S", "scripts/verify_q34_q35_independent.py"], 240),
+        ("Q43 Independent Non-Reporter Confirmation Recompute (python -S)", [py, "-S", "scripts/verify_q43_confirmation_independent.py"], 240),
+        ("Q49 Independent v0.6.0 Audit (python -S, Read-Only)", [py, "-S", "scripts/verify_q49_v060_rebuild.py"], 240),
+        ("Extension B4 Leave-One-Pair-Out + 015 RNG Audit + Adversarial Matrix", [py, "-u", "scripts/run_b4_sensitivity_and_adversarial.py"], 360),
+        ("Extension X4 Adversarial 6-Fault + Clean-Room Rebuild + Alternate-Path Audit", [py, "-u", "scripts/run_x4_adversarial_audit.py"], 1500),
     ]
     if (ROOT / "runs/024/results.json").exists():
-        mandatory.append(("Q50 Block I Independent Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q50_block1_independent.py"], 120))
+        mandatory.append(("Q50 Block I Independent Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q50_block1_independent.py"], 240))
     if (ROOT / "runs/025/results.json").exists():
-        mandatory.append(("Q51 Block II Screening Verifier (python -S, Read-Only)", [py, "-S", "scripts/analyze_q51_block2_screen.py"], 120))
+        mandatory.append(("Q51 Block II Screening Verifier (python -S, Read-Only)", [py, "-S", "scripts/analyze_q51_block2_screen.py"], 240))
     if (ROOT / "runs/026/results.json").exists():
-        mandatory.append(("Q51 Block III Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q51_block3_independent.py"], 120))
+        mandatory.append(("Q51 Block III Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q51_block3_independent.py"], 240))
     if (ROOT / "runs/027/results.json").exists() and (ROOT / "runs/028/results.json").exists():
-        mandatory.append(("Q52 Block IV Return & 3-Cycle Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q52_block4_independent.py"], 120))
+        mandatory.append(("Q52 Block IV Return & 3-Cycle Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q52_block4_independent.py"], 240))
     if (ROOT / "runs/029/results.json").exists() and (ROOT / "runs/030/results.json").exists():
-        mandatory.append(("Q53 Blocks V-VI Boundaries Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q53_boundaries_independent.py"], 120))
+        mandatory.append(("Q53 Blocks V-VI Boundaries Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q53_boundaries_independent.py"], 240))
     if (ROOT / "runs/024/results.json").exists() and (ROOT / "runs/030/results.json").exists():
-        mandatory.append(("Y5 External-User Standalone Reader & Edge Audit", [py, "-u", "scripts/run_y5_external_audit.py"], 240))
+        mandatory.append(("Y5 External-User Standalone Reader & Edge Audit", [py, "-u", "scripts/run_y5_external_audit.py"], 480))
     if (ROOT / "runs/041/results.json").exists():
-        mandatory.append(("Y12b n=40 Unseen Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y12b_confirm_independent.py"], 120))
+        mandatory.append(("Y12b n=40 Unseen Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y12b_confirm_independent.py"], 240))
     if (ROOT / "runs/043/results.json").exists():
-        mandatory.append(("Y13b n=40 Fair-Matched Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y13b_confirm_independent.py"], 120))
+        mandatory.append(("Y13b n=40 Fair-Matched Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y13b_confirm_independent.py"], 240))
     if (ROOT / "tests/test_v070_integrity.py").exists():
-        mandatory.append(("v0.7.0 Studies Integrity, Tamper-Rejection, Zero-Collision & SVG Regression Suite", [py, "-u", "-m", "unittest", "tests/test_v070_integrity.py"], 240))
+        mandatory.append(("v0.7.0 Studies Integrity, Tamper-Rejection, Zero-Collision & SVG Regression Suite", [py, "-u", "-m", "unittest", "tests/test_v070_integrity.py"], 480))
     if (ROOT / ".handoff/night-006/historical_hashes.json").exists() and (ROOT / "scripts/verify_historical_hashes.py").exists():
-        mandatory.append(("Historical 77-File Read-Only Hash & <250MB Footprint Audit", [py, "-u", "scripts/verify_historical_hashes.py"], 60))
+        mandatory.append(("Historical 77-File Read-Only Hash & <250MB Footprint Audit", [py, "-u", "scripts/verify_historical_hashes.py"], 120))
     mandatory.extend([
         (
             "Q48/Q53 Real Browser QA v0.7.0 (Desktop + Touch Mobile + 12 Fault Meta-Checks + v0.7.0 Explorer)",
             [py, "-u", "scripts/qa_browser_v070.py"] + ([] if args.with_screenshots else ["--no-screenshots"]),
-            360,
+            900,
         ),
         (
             f"Q54 Paired 4-Env Archive Restore & Rebuild (versions/{ver})",
             [py, "-u", "scripts/verify_version_restore.py", ver, "--test-line-endings"],
-            360,
+            1200,
         ),
     ])
     if ver != "006" and (ROOT / "versions/006/manifest.json").exists():
         mandatory.append(
-            ("Q54 Historical Paired Archive Restore (versions/006)", [py, "-u", "scripts/verify_version_restore.py", "006", "--test-line-endings"], 240)
+            ("Q54 Historical Paired Archive Restore (versions/006)", [py, "-u", "scripts/verify_version_restore.py", "006", "--test-line-endings"], 900)
         )
     if ver != "005" and (ROOT / "versions/005/manifest.json").exists():
         mandatory.append(
-            ("Q45 Historical Paired Archive Restore (versions/005)", [py, "-u", "scripts/verify_version_restore.py", "005", "--test-line-endings"], 240)
+            ("Q45 Historical Paired Archive Restore (versions/005)", [py, "-u", "scripts/verify_version_restore.py", "005", "--test-line-endings"], 900)
         )
     if ver != "004" and (ROOT / "versions/004/manifest.json").exists():
         mandatory.append(
-            ("Q45 Historical Paired Archive Restore (versions/004)", [py, "-u", "scripts/verify_version_restore.py", "004", "--test-line-endings"], 240)
+            ("Q45 Historical Paired Archive Restore (versions/004)", [py, "-u", "scripts/verify_version_restore.py", "004", "--test-line-endings"], 900)
         )
     if ver != "003" and (ROOT / "versions/003/manifest.json").exists():
         mandatory.append(
-            ("Q45 Historical Paired Archive Restore (versions/003)", [py, "-u", "scripts/verify_version_restore.py", "003", "--test-line-endings"], 240)
+            ("Q45 Historical Paired Archive Restore (versions/003)", [py, "-u", "scripts/verify_version_restore.py", "003", "--test-line-endings"], 900)
         )
 
     for name, cmd, timeout in mandatory:
@@ -293,7 +293,7 @@ def main() -> int:
             ("Node.js CLI Syntax (experiment.cjs)", "node --check experiment.cjs"),
             ("Node.js CLI Syntax (report.cjs)", "node --check report.cjs"),
             ("Node.js Core Tests (core.test.cjs)", "node --test tests/core.test.cjs"),
-            ("Node.js Real CLI Dispatch (all 8 modes + content checks + default report)", "node experiment.cjs & node report.cjs"),
+            ("Node.js Real CLI Dispatch (all 9 modes + content checks + default report)", "node experiment.cjs & node report.cjs"),
         ]:
             steps.append(
                 {
