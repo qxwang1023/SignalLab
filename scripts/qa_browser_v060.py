@@ -35,25 +35,31 @@ def assert_r6_readapt_pinned_single_episode_stable(cdp: CDPSession) -> tuple[boo
     """Q39 R6: During active AB readaptation, pinning historical checkpoint 1 (ep=500) keeps single-episode target/symbol/explain frozen!"""
     cdp.click_selector("#btn-load-canonical")
     cdp.click_selector('[data-pairing="AB"]')
-    cdp.eval_js("document.getElementById('ctrl-speed').value='fast'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
-    # Pin checkpoint index 1 (ep=500) BEFORE/DURING readaptation
+    # Start at 'slow' (2 batches / 240ms) so readaptation never finishes 5000 ep before pinning checkpoint 1!
+    cdp.eval_js("document.getElementById('ctrl-speed').value='slow'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
     cdp.click_selector("#btn-readapt")
-    time.sleep(0.08)
+    for _ in range(40):
+        if cdp.eval_js("window.__SIGNALLAB_UI__.getStateSummary().readaptEpisodes") >= 50:
+            break
+        time.sleep(0.05)
+    # Pin checkpoint index 1 (ep=500) WHILE background readaptation is active (< 5000 ep), record baseline snap, then ramp to 'fast'!
     cdp.eval_js("(() => { const sl = document.getElementById('checkpoint-slider'); sl.value='1'; sl.dispatchEvent(new Event('input', {bubbles:true})); })()")
-    snaps = []
+    snap_js = """(() => {
+        const st = window.__SIGNALLAB_UI__.getStateSummary();
+        return {
+            raEp: st.readaptEpisodes,
+            shownEp: document.getElementById('val-episodes').textContent.trim(),
+            sampled: document.getElementById('val-sampled').textContent.trim(),
+            target: document.getElementById('sender-target-stage').textContent.trim(),
+            channel: document.getElementById('channel-stage').textContent.trim(),
+            explain: document.getElementById('explain-text').textContent.trim()
+        };
+    })()"""
+    snaps = [cdp.eval_js(snap_js)]
+    cdp.eval_js("document.getElementById('ctrl-speed').value='fast'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
     for _ in range(6):
         time.sleep(0.12)
-        snaps.append(cdp.eval_js("""(() => {
-            const st = window.__SIGNALLAB_UI__.getStateSummary();
-            return {
-                raEp: st.readaptEpisodes,
-                shownEp: document.getElementById('val-episodes').textContent.trim(),
-                sampled: document.getElementById('val-sampled').textContent.trim(),
-                target: document.getElementById('sender-target-stage').textContent.trim(),
-                channel: document.getElementById('channel-stage').textContent.trim(),
-                explain: document.getElementById('explain-text').textContent.trim()
-            };
-        })()"""))
+        snaps.append(cdp.eval_js(snap_js))
     cdp.click_selector("#btn-pause")
     ra_progressed = snaps[-1]["raEp"] > snaps[0]["raEp"]
     ep_fixed = all(s["shownEp"] == snaps[0]["shownEp"] for s in snaps)
@@ -101,9 +107,12 @@ def assert_r8_k_change_stops_zero_noise_readapt(cdp: CDPSession) -> tuple[bool, 
     """Q39 R8: Changing ctrl-k from 8 to 2 during zero-noise AB readaptation MUST cancel active K=8 compute immediately!"""
     cdp.click_selector("#btn-load-canonical")
     cdp.click_selector('[data-pairing="AB"]')
-    cdp.eval_js("document.getElementById('ctrl-speed').value='fast'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
+    cdp.eval_js("document.getElementById('ctrl-speed').value='slow'; document.getElementById('ctrl-speed').dispatchEvent(new Event('change'));")
     cdp.click_selector("#btn-readapt")
-    time.sleep(0.08)
+    for _ in range(40):
+        if cdp.eval_js("window.__SIGNALLAB_UI__.getStateSummary().readaptEpisodes") >= 50:
+            break
+        time.sleep(0.05)
     cdp.eval_js("(() => { const el = document.getElementById('ctrl-k'); el.value='2'; el.dispatchEvent(new Event('change', {bubbles:true})); })()")
     ep_right_after = cdp.eval_js("window.__SIGNALLAB_UI__.getStateSummary().readaptEpisodes")
     time.sleep(0.35)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "signallab.x4.adversarial_audit.v1",
-  "generatedAt": "2026-12-24T17:49:41+08:00",
-  "elapsedSeconds": 161.499,
+  "generatedAt": "2026-12-25T14:25:39+08:00",
+  "elapsedSeconds": 407.94,
   "allPassed": true,
   "pillar1_faultInjections": [
     {
@@ -14,7 +14,7 @@
       "id": "fault_2_intervention_frozen_side_drift",
       "caught": true,
       "exitCode": 1,
-      "detail": "AssertionError: 017 pair 0 AB frozen receiver drifted!"
+      "detail": "AssertionError: runs/017 canonical content SHA mismatch vs frozen registry (ad7102b64c30e9bc != 9f0ffeb72cf9b36a)!"
     },
     {
       "id": "fault_3_anneal_clock_tampering",
@@ -26,7 +26,7 @@
       "id": "fault_4_cross_study_seed_collision",
       "caught": true,
       "exitCode": 1,
-      "detail": "AssertionError: 017 pair 0 seed mismatch: got (23001,24001), expected (25001,26001)"
+      "detail": "AssertionError: runs/017 canonical content SHA mismatch vs frozen registry (82c8a8238c19abf4 != 9f0ffeb72cf9b36a)!"
     },
     {
       "id": "fault_5_swapped_study_labels",
@@ -49,31 +49,31 @@
         "step": "rebuild_diagnostics",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 129.18
+        "elapsedSec": 285.81
       },
       {
         "step": "analyze_q42_screening",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 1.18
+        "elapsedSec": 2.81
       },
       {
         "step": "verify_q43_confirmation_independent",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 0.54
+        "elapsedSec": 1.21
       },
       {
         "step": "report_py",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 5.47
+        "elapsedSec": 53.94
       },
       {
         "step": "verify_q34_q35_independent",
         "passed": true,
         "exitCode": 0,
-        "elapsedSec": 2.27
+        "elapsedSec": 4.63
       }
     ],
     "parityChecks": [
