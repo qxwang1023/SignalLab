@@ -1,0 +1,202 @@
+{
+  "checkedUtc": "2026-12-26T04:24:41+00:00",
+  "plan": "97e214a3765877e45ac4a90e7d73a51f7e2974176da9e51300d68881eab997b9",
+  "summary": "a7beb49c90d7f5a3eec719126b605a64e142552c5bcad48626755be62ab8384a",
+  "selection": {
+    "all": [
+      {
+        "arm": "Keep65",
+        "order": 6,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Low50",
+        "order": 13,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Keep60",
+        "order": 5,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Strong50",
+        "order": 8,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Keep55",
+        "order": 4,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Long50",
+        "order": 9,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Fixed50",
+        "order": 15,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "GuardBal",
+        "order": 1,
+        "bits": 176,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Keep50",
+        "order": 3,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "High50",
+        "order": 14,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      },
+      {
+        "arm": "SoftCol50",
+        "order": 11,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      },
+      {
+        "arm": "FullCol50",
+        "order": 12,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      },
+      {
+        "arm": "Keep45",
+        "order": 2,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      },
+      {
+        "arm": "Light50",
+        "order": 7,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      },
+      {
+        "arm": "Short55",
+        "order": 10,
+        "bits": 48,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      },
+      {
+        "arm": "ResetBal",
+        "order": 0,
+        "bits": 0,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      }
+    ],
+    "winner": "Keep65"
+  }
+}

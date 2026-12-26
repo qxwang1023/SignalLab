@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
 import run_validation as rv
+from study_archive import read_resume
 from run_v070_study import atomic_write_json, atomic_write_pretty_json, lf_sha256
 from verify_q50_block1_independent import diff_lists, mean_ci_t19
 
@@ -229,11 +230,11 @@ def main() -> int:
         if not args.resume:
             print(f"[ERROR] {run_dir} non-empty; pass --resume", file=sys.stderr)
             return 2
-        old_m = json.loads(mp.read_text(encoding="utf-8"))
-        if old_m["planHash"] != plan_hash or old_m["coreLfSha256"] != manifest["coreLfSha256"]:
-            print("[ERROR] Y3 manifest mismatch", file=sys.stderr)
+        try:
+            store = read_resume(run_dir, plan_hash, __file__)
+        except (KeyError, TypeError, ValueError) as exc:
+            print(f"[ERROR] Cannot resume {run_dir}: {exc}", file=sys.stderr)
             return 2
-        store = json.loads(rp.read_text(encoding="utf-8"))
     else:
         run_dir.mkdir(parents=True, exist_ok=True)
         atomic_write_pretty_json(mp, manifest)

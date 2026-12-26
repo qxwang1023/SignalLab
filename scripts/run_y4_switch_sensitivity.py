@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
 import run_validation as rv
+from study_archive import read_resume
 from run_v070_block4_return_switch import clone_policy, eval_acc, make_fresh_policy, scale_policy_inplace, train_to_5k_state
 from run_v070_study import ONE_SHOT_FULL_ALPHA, atomic_write_json, atomic_write_pretty_json, lf_sha256
 from verify_q50_block1_independent import diff_lists, mean_ci_t19
@@ -173,8 +174,11 @@ def main() -> int:
         if not args.resume:
             print(f"[ERROR] {run_dir} non-empty; pass --resume", file=sys.stderr)
             return 2
-        store = json.loads(rp.read_text(encoding="utf-8"))
-        assert store["planHash"] == plan_hash
+        try:
+            store = read_resume(run_dir, plan_hash, __file__)
+        except (KeyError, TypeError, ValueError) as exc:
+            print(f"[ERROR] Cannot resume {run_dir}: {exc}", file=sys.stderr)
+            return 2
     else:
         run_dir.mkdir(parents=True, exist_ok=True)
         atomic_write_pretty_json(mp, manifest)

@@ -1,0 +1,33 @@
+{
+  "schema": "unannounced-returns-1",
+  "block": "062",
+  "plan": "58d4dd646b81ace2b2fec060ba2b0745477e4ccc4875a60d5ea95ba2c5a9d500",
+  "arms": [
+    "Current",
+    "Original",
+    "Known",
+    "Toggle",
+    "Miss2",
+    "Conflict2",
+    "Vote2",
+    "AllVote2",
+    "Miss3",
+    "Conflict3",
+    "Vote3",
+    "AllVote3",
+    "Miss4",
+    "Conflict4",
+    "Vote4",
+    "AllVote4",
+    "Roles23",
+    "Banks23",
+    "Roles32",
+    "Banks32",
+    "Roles34",
+    "Banks34",
+    "Roles43",
+    "Banks43"
+  ],
+  "n": 48,
+  "record": "Each byte covers two ticks. Low nibble first. See returns.md."
+}

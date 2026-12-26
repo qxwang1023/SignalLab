@@ -15,14 +15,15 @@ import json
 import sys
 from pathlib import Path
 
+from study_archive import read_study
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from verify_q50_block1_independent import analytic_acc, diff_lists, get_pt, mean_ci_t19, softmax_mat
 
 
 def analyze_boundary(run_dir: Path, ceiling: float) -> dict:
-    manifest = json.loads((run_dir / "run_manifest.json").read_text(encoding="utf-8"))
-    store = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
+    manifest, store = read_study(run_dir, 29 if ceiling == 0.50 else 30)
     spec = manifest["effectiveSpec"]
     assert store["planHash"] == manifest["planHash"]
     rows = sorted(store["records"].values(), key=lambda r: r["pairIndex"])

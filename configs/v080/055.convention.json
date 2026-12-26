@@ -1,0 +1,93 @@
+{
+  "plan": "9b7a7d85e304feb540f956431d925b6c33faa7ae2305bdb7d606fec962e4054e",
+  "summary": "e8e62382e29d1dabb1ec77bf42c7c6a4952d18adb56e7a0d6c009c98521e5397",
+  "selection": {
+    "all": [
+      {
+        "arm": "Split800",
+        "length": 800,
+        "tests": {
+          "N": true,
+          "W": true,
+          "success": true,
+          "lowPairs": true,
+          "lowDirections": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Split400",
+        "length": 400,
+        "tests": {
+          "N": true,
+          "W": true,
+          "success": true,
+          "lowPairs": true,
+          "lowDirections": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Split300",
+        "length": 300,
+        "tests": {
+          "N": true,
+          "W": true,
+          "success": true,
+          "lowPairs": true,
+          "lowDirections": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Split200",
+        "length": 200,
+        "tests": {
+          "N": true,
+          "W": true,
+          "success": true,
+          "lowPairs": true,
+          "lowDirections": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Split150",
+        "length": 150,
+        "tests": {
+          "N": true,
+          "W": true,
+          "success": true,
+          "lowPairs": true,
+          "lowDirections": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Split100",
+        "length": 100,
+        "tests": {
+          "N": true,
+          "W": true,
+          "success": true,
+          "lowPairs": true,
+          "lowDirections": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Split50",
+        "length": 50,
+        "tests": {
+          "N": true,
+          "W": false,
+          "success": true,
+          "lowPairs": false,
+          "lowDirections": false
+        },
+        "eligible": false
+      }
+    ],
+    "winner": "Split800"
+  }
+}

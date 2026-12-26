@@ -1,0 +1,309 @@
+{
+  "screen": "5772370cc8881f4b66952124a6311385aba5b990d5273f78c027f1934a1db2ac",
+  "results": [
+    {
+      "length": 50,
+      "clean": {
+        "directions": 160,
+        "wrong": 132,
+        "disagree": 118,
+        "different": 119,
+        "changedLater": 0,
+        "probeHits": 7842
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 151,
+        "disagree": 146,
+        "different": 146,
+        "changedLater": 0,
+        "probeHits": 5507
+      },
+      "eligible": false
+    },
+    {
+      "length": 75,
+      "clean": {
+        "directions": 160,
+        "wrong": 45,
+        "disagree": 38,
+        "different": 38,
+        "changedLater": 0,
+        "probeHits": 15061
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 139,
+        "disagree": 128,
+        "different": 128,
+        "changedLater": 0,
+        "probeHits": 10185
+      },
+      "eligible": false
+    },
+    {
+      "length": 100,
+      "clean": {
+        "directions": 160,
+        "wrong": 3,
+        "disagree": 2,
+        "different": 2,
+        "changedLater": 0,
+        "probeHits": 22906
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 107,
+        "disagree": 98,
+        "different": 98,
+        "changedLater": 0,
+        "probeHits": 15799
+      },
+      "eligible": false
+    },
+    {
+      "length": 125,
+      "clean": {
+        "directions": 160,
+        "wrong": 1,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 30890
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 81,
+        "disagree": 68,
+        "different": 68,
+        "changedLater": 0,
+        "probeHits": 21486
+      },
+      "eligible": false
+    },
+    {
+      "length": 150,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 38888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 47,
+        "disagree": 42,
+        "different": 42,
+        "changedLater": 0,
+        "probeHits": 27421
+      },
+      "eligible": false
+    },
+    {
+      "length": 175,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 46888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 31,
+        "disagree": 27,
+        "different": 27,
+        "changedLater": 0,
+        "probeHits": 33852
+      },
+      "eligible": false
+    },
+    {
+      "length": 200,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 54888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 15,
+        "disagree": 13,
+        "different": 13,
+        "changedLater": 0,
+        "probeHits": 40141
+      },
+      "eligible": false
+    },
+    {
+      "length": 225,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 62888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 8,
+        "disagree": 7,
+        "different": 7,
+        "changedLater": 0,
+        "probeHits": 46279
+      },
+      "eligible": false
+    },
+    {
+      "length": 250,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 70888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 6,
+        "disagree": 4,
+        "different": 4,
+        "changedLater": 0,
+        "probeHits": 52438
+      },
+      "eligible": false
+    },
+    {
+      "length": 300,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 86888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 1,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 65370
+      },
+      "eligible": false
+    },
+    {
+      "length": 350,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 102888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 78464
+      },
+      "eligible": true
+    },
+    {
+      "length": 400,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 118888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 91043
+      },
+      "eligible": true
+    },
+    {
+      "length": 500,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 150888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 116829
+      },
+      "eligible": true
+    },
+    {
+      "length": 600,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 182888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 142325
+      },
+      "eligible": true
+    },
+    {
+      "length": 800,
+      "clean": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 246888
+      },
+      "noisy": {
+        "directions": 160,
+        "wrong": 0,
+        "disagree": 0,
+        "different": 0,
+        "changedLater": 0,
+        "probeHits": 193524
+      },
+      "eligible": true
+    }
+  ],
+  "selected": 350,
+  "cleanScreen": true,
+  "archivedInteractionsChecked": 512000,
+  "dateUtc": "2026-12-26T07:16:10+00:00"
+}

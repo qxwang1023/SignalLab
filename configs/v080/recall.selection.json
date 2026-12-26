@@ -1,0 +1,285 @@
+{
+  "design": "2980a97c2a1d9e381470621032d47e3bd0cf324f5df89b50d6d99def515a7c7e",
+  "result": "fca14a116eef1eba43d4e6e470da5df2f357d1cf6b75064169fe5b398be424d7",
+  "checked": "672beb4ae3928b198d99c17384e2216fb8904958073f566e1524327196695acf",
+  "selection": {
+    "winner": "UL10@90",
+    "qualified": 13,
+    "all": [
+      {
+        "name": "UL10@90",
+        "base": "UL10",
+        "cutoff": 0.9,
+        "order": 5,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "UL10@95",
+        "base": "UL10",
+        "cutoff": 0.95,
+        "order": 6,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "UL10@85",
+        "base": "UL10",
+        "cutoff": 0.85,
+        "order": 4,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "UL10@75",
+        "base": "UL10",
+        "cutoff": 0.75,
+        "order": 3,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "N10@75",
+        "base": "N10",
+        "cutoff": 0.75,
+        "order": 10,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "N10@90",
+        "base": "N10",
+        "cutoff": 0.9,
+        "order": 12,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "N10@85",
+        "base": "N10",
+        "cutoff": 0.85,
+        "order": 11,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "N10@95",
+        "base": "N10",
+        "cutoff": 0.95,
+        "order": 13,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "N10@65",
+        "base": "N10",
+        "cutoff": 0.65,
+        "order": 9,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "N10@55",
+        "base": "N10",
+        "cutoff": 0.55,
+        "order": 8,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "UL10@65",
+        "base": "UL10",
+        "cutoff": 0.65,
+        "order": 2,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "N10@45",
+        "base": "N10",
+        "cutoff": 0.45,
+        "order": 7,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "UL10@55",
+        "base": "UL10",
+        "cutoff": 0.55,
+        "order": 1,
+        "tests": {
+          "new": true,
+          "weak": true,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": true
+      },
+      {
+        "name": "Keep65@95",
+        "base": "Keep65",
+        "cutoff": 0.95,
+        "order": 20,
+        "tests": {
+          "new": false,
+          "weak": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false
+      },
+      {
+        "name": "Keep65@65",
+        "base": "Keep65",
+        "cutoff": 0.65,
+        "order": 16,
+        "tests": {
+          "new": true,
+          "weak": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false
+      },
+      {
+        "name": "Keep65@75",
+        "base": "Keep65",
+        "cutoff": 0.75,
+        "order": 17,
+        "tests": {
+          "new": true,
+          "weak": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false
+      },
+      {
+        "name": "Keep65@85",
+        "base": "Keep65",
+        "cutoff": 0.85,
+        "order": 18,
+        "tests": {
+          "new": true,
+          "weak": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false
+      },
+      {
+        "name": "Keep65@90",
+        "base": "Keep65",
+        "cutoff": 0.9,
+        "order": 19,
+        "tests": {
+          "new": true,
+          "weak": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false
+      },
+      {
+        "name": "Keep65@55",
+        "base": "Keep65",
+        "cutoff": 0.55,
+        "order": 15,
+        "tests": {
+          "new": true,
+          "weak": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false
+      },
+      {
+        "name": "Keep65@45",
+        "base": "Keep65",
+        "cutoff": 0.45,
+        "order": 14,
+        "tests": {
+          "new": true,
+          "weak": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false
+      },
+      {
+        "name": "UL10@45",
+        "base": "UL10",
+        "cutoff": 0.45,
+        "order": 0,
+        "tests": {
+          "new": true,
+          "weak": false,
+          "directions": false,
+          "pairs": false
+        },
+        "eligible": false
+      }
+    ]
+  },
+  "checkedUtc": "2026-12-26T05:38:17+00:00"
+}

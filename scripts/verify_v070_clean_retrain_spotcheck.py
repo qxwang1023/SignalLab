@@ -21,15 +21,21 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def max_numeric_diff(a: Any, b: Any, path: str = "") -> tuple[float, str]:
+    if type(a) is not type(b):
+        raise ValueError(f"Type mismatch at {path}")
     if isinstance(a, bool) or isinstance(b, bool):
         assert a == b, f"Bool mismatch at {path}: {a} != {b}"
         return 0.0, ""
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
-        d = abs(float(a) - float(b))
+        if not (math.isfinite(a) and math.isfinite(b)):
+            raise ValueError(f"Non-finite value at {path}")
+        d = abs(a - b)
         return d, (path if d > 0 else "")
     if isinstance(a, dict) and isinstance(b, dict):
         mx, mp = 0.0, ""
-        for k in sorted(set(a.keys()) & set(b.keys())):
+        if a.keys() != b.keys():
+            raise ValueError(f"Key mismatch at {path}: {sorted(a.keys() ^ b.keys())}")
+        for k in sorted(a):
             if k in ("elapsedSeconds", "createdAt", "updatedAt"):
                 continue
             d, p = max_numeric_diff(a[k], b[k], f"{path}.{k}")
@@ -49,6 +55,8 @@ def max_numeric_diff(a: Any, b: Any, path: str = "") -> tuple[float, str]:
 
 
 def main() -> int:
+    if not __debug__:
+        raise RuntimeError("Run this check without -O")
     tmp_base = ROOT / ".tmp"
     tmp_base.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="v070_retrain_", dir=str(tmp_base)))

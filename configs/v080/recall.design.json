@@ -1,0 +1,128 @@
+{
+  "schema": "selective-sender-1",
+  "protocol": "d2bdd7555fd591215f5bbf46ae60c89c52da076134ba00a47fa87084058e48f5",
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82",
+    "selective_analysis.py": "455589277a80b99c52e49ab028cd1e8f5f244c4dd33c612d15a74978a3746056",
+    "verify_selective.py": "de137f2f3dfe902354d852bbcd15f732d7d35fd33b3eb08e41e97e4fc9dbef70",
+    "selective_studies.py": "6027b5d1f43d4c9594be550585d326cbf08488da88be48c08b098766e7fe44bb",
+    "return_studies.py": "7d09d8691bae967924ae5f38fffd6a6aa06b8bb4d04f9ebb51ee1b6f00dd400d",
+    "bilateral_capacity.py": "05fa0810415bc52ebb89f4076fc49e10f5e7a4d4ff4e3c722d97b3a60ceb3e1d"
+  },
+  "conditions": {
+    "067": [
+      410001,
+      120,
+      4,
+      0.0
+    ],
+    "068": [
+      420001,
+      40,
+      4,
+      0.2
+    ],
+    "069": [
+      430001,
+      40,
+      8,
+      0.0
+    ]
+  },
+  "grid": {
+    "UL10@45": {
+      "base": "UL10",
+      "cutoff": 0.45
+    },
+    "UL10@55": {
+      "base": "UL10",
+      "cutoff": 0.55
+    },
+    "UL10@65": {
+      "base": "UL10",
+      "cutoff": 0.65
+    },
+    "UL10@75": {
+      "base": "UL10",
+      "cutoff": 0.75
+    },
+    "UL10@85": {
+      "base": "UL10",
+      "cutoff": 0.85
+    },
+    "UL10@90": {
+      "base": "UL10",
+      "cutoff": 0.9
+    },
+    "UL10@95": {
+      "base": "UL10",
+      "cutoff": 0.95
+    },
+    "N10@45": {
+      "base": "N10",
+      "cutoff": 0.45
+    },
+    "N10@55": {
+      "base": "N10",
+      "cutoff": 0.55
+    },
+    "N10@65": {
+      "base": "N10",
+      "cutoff": 0.65
+    },
+    "N10@75": {
+      "base": "N10",
+      "cutoff": 0.75
+    },
+    "N10@85": {
+      "base": "N10",
+      "cutoff": 0.85
+    },
+    "N10@90": {
+      "base": "N10",
+      "cutoff": 0.9
+    },
+    "N10@95": {
+      "base": "N10",
+      "cutoff": 0.95
+    },
+    "Keep65@45": {
+      "base": "Keep65",
+      "cutoff": 0.45
+    },
+    "Keep65@55": {
+      "base": "Keep65",
+      "cutoff": 0.55
+    },
+    "Keep65@65": {
+      "base": "Keep65",
+      "cutoff": 0.65
+    },
+    "Keep65@75": {
+      "base": "Keep65",
+      "cutoff": 0.75
+    },
+    "Keep65@85": {
+      "base": "Keep65",
+      "cutoff": 0.85
+    },
+    "Keep65@90": {
+      "base": "Keep65",
+      "cutoff": 0.9
+    },
+    "Keep65@95": {
+      "base": "Keep65",
+      "cutoff": 0.95
+    }
+  },
+  "development": "060",
+  "earlierEvidence": "dbe64caa6d2a796979fa81e7ae31f680c4841ef9c79b8ff5fbee64b6260db6b7",
+  "registeredUtc": "2026-12-26T05:38:15+00:00"
+}

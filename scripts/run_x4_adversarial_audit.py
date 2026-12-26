@@ -612,7 +612,7 @@ def run_cleanroom_recovery(sandbox: Path) -> Dict[str, Any]:
     print(f"  [cleanroom] verify_q43_confirmation_independent rc={rc4} ({steps[-1]['elapsedSec']}s)", flush=True)
     # Step 4: Run report.py from blank slate
     ts = time.perf_counter()
-    rc2, o2, e2 = run_cmd([sys.executable, "-S", str(cr / "report.py")], cwd=cr)
+    rc2, o2, e2 = run_cmd([sys.executable, "-S", str(cr / "report.py"), "--legacy-q43"], cwd=cr)
     steps.append({"step": "report_py", "passed": rc2 == 0, "exitCode": rc2, "elapsedSec": round(time.perf_counter() - ts, 2)})
     print(f"  [cleanroom] report.py rc={rc2} ({steps[-1]['elapsedSec']}s)", flush=True)
     # Step 5: Independent Q34-Q35 verifier

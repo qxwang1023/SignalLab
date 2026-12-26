@@ -20,6 +20,8 @@ import math
 import statistics as st
 from pathlib import Path
 
+from study_archive import read_study
+
 if not __debug__:
     raise RuntimeError("Run without -O so all assertions execute.")
 
@@ -105,8 +107,7 @@ def get_pt(rec: dict, d: str, arm: str, ep: int) -> dict:
 
 
 def verify_and_analyze_block1(run_dir: Path, expected_cfg_path: Path | None = None) -> tuple[dict, list[dict]]:
-    manifest = json.loads((run_dir / "run_manifest.json").read_text(encoding="utf-8"))
-    store = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
+    manifest, store = read_study(run_dir, 24)
     spec = manifest["effectiveSpec"]
     assert store["planHash"] == manifest["planHash"]
     if expected_cfg_path is not None:

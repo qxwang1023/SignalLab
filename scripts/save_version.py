@@ -23,6 +23,8 @@ TEXT_EXTENSIONS = {".py", ".js", ".cjs", ".json", ".csv", ".svg", ".md", ".html"
 
 PUBLIC_PATHS = [
     "index.html",
+    "partners.html",
+    "returns.html",
     "experiment.py",
     "experiment.cjs",
     "report.py",
@@ -93,6 +95,18 @@ PUBLIC_PATHS = [
     "reports/y13c_stress_test.json",
     "reports/y14_sphere_robustness.json",
     "reports/v070_clean_retrain_spotcheck.json",
+    "reports/v080_bilateral.json",
+    "reports/v080_directions.csv",
+    "reports/v080_switches.csv",
+    "reports/v080_returns.json",
+    "reports/v080_returns.csv",
+    "reports/v080_selective.json",
+    "reports/v080_selective.csv",
+    "reports/v080_deployment.json",
+    "reports/v080_deployment.csv",
+    "reports/v080_compact.csv",
+    "reports/v080_findings.md",
+    "reports/v080_findings.en.md",
 ]
 
 EXCLUDED_NAMES = {
@@ -144,7 +158,10 @@ def collect_files() -> list[Path]:
             files.append(p)
         else:
             for sub in sorted(p.rglob("*")):
-                if sub.is_file() and not any(part in EXCLUDED_NAMES for part in sub.parts) and sub.suffix != ".pyc":
+                # Ignore private paths *inside* this checkout. A clean build can itself
+                # live under another project's .tmp directory.
+                parts = sub.relative_to(ROOT).parts
+                if sub.is_file() and not any(part in EXCLUDED_NAMES for part in parts) and sub.suffix != ".pyc":
                     files.append(sub)
     return sorted(set(files))
 
@@ -158,6 +175,27 @@ def next_version_dir() -> Path:
             existing.append(int(d.name))
     nxt = (max(existing) + 1) if existing else 1
     return v_root / f"{nxt:03d}"
+
+
+def release_runs():
+    """Index only the registered inputs, including early studies used for seed checks."""
+    from bilateral_report_bridge import validate_release
+    from study_archive import read
+    from verify_historical_hashes import verify_history
+    verify_history(ROOT)
+    validate_release(ROOT)
+    required = {*PUBLIC_PATHS, "data/bilateral_data.js", "data/returns_data.js",
+                "data/selective_data.js", "data/deployment_data.js",
+                "reports/charts/v080_partner_tradeoff.svg", "reports/charts/v080_partner_tradeoff_en.svg"}
+    for name in required:
+        if not (ROOT / name).exists():
+            raise ValueError(f"Missing milestone input {name}")
+    old = read(ROOT / "configs/v080_history.json")
+    new = read(ROOT / "configs/v080_release.json")["raw"]
+    paths = sorted([k for k in old if k.startswith("runs/")] + list(new))
+    if len(paths) != len(set(paths)) or any(not (ROOT / k).is_file() for k in paths):
+        raise ValueError("Incomplete or duplicated indexed inputs")
+    return paths
 
 
 def create_version(summary: str, runs_index: list[str]) -> Path:
@@ -252,13 +290,15 @@ def verify_version(ver_name: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--summary", type=str, default="Milestone snapshot")
-    parser.add_argument("--runs", nargs="*", default=[])
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--runs", nargs="*", default=[])
+    selection.add_argument("--full", action="store_true", help="Index all registered historical and 0.8 run inputs")
     parser.add_argument("--verify", type=str, default=None)
     args = parser.parse_args()
     if args.verify:
         verify_version(args.verify)
         return 0
-    v_dir = create_version(args.summary, args.runs)
+    v_dir = create_version(args.summary, release_runs() if args.full else args.runs)
     verify_version(v_dir.name)
     return 0
 

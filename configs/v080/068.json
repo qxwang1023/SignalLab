@@ -1,0 +1,268 @@
+{
+  "schema": "signallab-08-f64le",
+  "block": "068",
+  "protocol": "2980a97c2a1d9e381470621032d47e3bd0cf324f5df89b50d6d99def515a7c7e",
+  "prior": "3dbe23ee0e20df43e0808c88b6e4fe91da203aba839e12fca1eee1bb54c69ce3",
+  "winner": "UL10@90",
+  "selected": {
+    "base": "UL10",
+    "cutoff": 0.9
+  },
+  "n": 40,
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 4,
+    "noiseP": 0.2,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "seeds": [
+    {
+      "A": 420001,
+      "B": 422001
+    },
+    {
+      "A": 420011,
+      "B": 422011
+    },
+    {
+      "A": 420021,
+      "B": 422021
+    },
+    {
+      "A": 420031,
+      "B": 422031
+    },
+    {
+      "A": 420041,
+      "B": 422041
+    },
+    {
+      "A": 420051,
+      "B": 422051
+    },
+    {
+      "A": 420061,
+      "B": 422061
+    },
+    {
+      "A": 420071,
+      "B": 422071
+    },
+    {
+      "A": 420081,
+      "B": 422081
+    },
+    {
+      "A": 420091,
+      "B": 422091
+    },
+    {
+      "A": 420101,
+      "B": 422101
+    },
+    {
+      "A": 420111,
+      "B": 422111
+    },
+    {
+      "A": 420121,
+      "B": 422121
+    },
+    {
+      "A": 420131,
+      "B": 422131
+    },
+    {
+      "A": 420141,
+      "B": 422141
+    },
+    {
+      "A": 420151,
+      "B": 422151
+    },
+    {
+      "A": 420161,
+      "B": 422161
+    },
+    {
+      "A": 420171,
+      "B": 422171
+    },
+    {
+      "A": 420181,
+      "B": 422181
+    },
+    {
+      "A": 420191,
+      "B": 422191
+    },
+    {
+      "A": 420201,
+      "B": 422201
+    },
+    {
+      "A": 420211,
+      "B": 422211
+    },
+    {
+      "A": 420221,
+      "B": 422221
+    },
+    {
+      "A": 420231,
+      "B": 422231
+    },
+    {
+      "A": 420241,
+      "B": 422241
+    },
+    {
+      "A": 420251,
+      "B": 422251
+    },
+    {
+      "A": 420261,
+      "B": 422261
+    },
+    {
+      "A": 420271,
+      "B": 422271
+    },
+    {
+      "A": 420281,
+      "B": 422281
+    },
+    {
+      "A": 420291,
+      "B": 422291
+    },
+    {
+      "A": 420301,
+      "B": 422301
+    },
+    {
+      "A": 420311,
+      "B": 422311
+    },
+    {
+      "A": 420321,
+      "B": 422321
+    },
+    {
+      "A": 420331,
+      "B": 422331
+    },
+    {
+      "A": 420341,
+      "B": 422341
+    },
+    {
+      "A": 420351,
+      "B": 422351
+    },
+    {
+      "A": 420361,
+      "B": 422361
+    },
+    {
+      "A": 420371,
+      "B": 422371
+    },
+    {
+      "A": 420381,
+      "B": 422381
+    },
+    {
+      "A": 420391,
+      "B": 422391
+    }
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "steps": [
+    0,
+    500,
+    2000,
+    5000
+  ],
+  "pretrain": 15000,
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82",
+    "selective_analysis.py": "455589277a80b99c52e49ab028cd1e8f5f244c4dd33c612d15a74978a3746056",
+    "verify_selective.py": "de137f2f3dfe902354d852bbcd15f732d7d35fd33b3eb08e41e97e4fc9dbef70",
+    "selective_studies.py": "6027b5d1f43d4c9594be550585d326cbf08488da88be48c08b098766e7fe44bb",
+    "return_studies.py": "7d09d8691bae967924ae5f38fffd6a6aa06b8bb4d04f9ebb51ee1b6f00dd400d",
+    "bilateral_capacity.py": "05fa0810415bc52ebb89f4076fc49e10f5e7a4d4ff4e3c722d97b3a60ceb3e1d"
+  },
+  "arms": [
+    "UL10",
+    "N10",
+    "Keep65"
+  ],
+  "methods": {
+    "UL10": {
+      "lr": 10.0,
+      "unilateral": true,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "N10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Keep65": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    }
+  },
+  "registeredUtc": "2026-12-26T05:40:10+00:00"
+}

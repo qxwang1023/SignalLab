@@ -20,13 +20,17 @@ import json
 import math
 import os
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-try:
-    from scipy import stats as _scipy_stats
-except ImportError:
-    _scipy_stats = None
+# Preserve the reference report's last bit in all supported environments.
+# Two-sided .95 quantiles for the sample sizes in the historical report.
+REFERENCE_T95 = {
+    3: 3.1824463052837078, 5: 2.5705818356363146, 9: 2.262157162798205,
+    11: 2.200985160091639, 15: 2.1314495455597755, 19: 2.0930240544083087,
+    39: 2.022690920036761,
+}
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -87,12 +91,13 @@ def _reg_inc_beta(a: float, b: float, x: float) -> float:
     return 1.0 - bt * _betacf(b, a, 1.0 - x) / b
 
 
+@lru_cache(maxsize=256)
 def t_crit_95(df: int) -> float:
-    """Exact two-tailed 95% Student-t critical value (uses SciPy when installed, else exact pure-stdlib beta CDF)."""
+    """Two-tailed Student t cutoff, independent of optional installed packages."""
     if df <= 0:
         return 0.0
-    if _scipy_stats is not None:
-        return float(_scipy_stats.t.ppf(0.975, df=df))
+    if df in REFERENCE_T95:
+        return REFERENCE_T95[df]
     # Pure-stdlib exact inversion: P(|T_df| > t) = I_{df/(df+t^2)}(df/2, 0.5) = 0.05
     lo, hi = 0.0, 20.0
     while _reg_inc_beta(df / 2.0, 0.5, df / (df + hi * hi)) > 0.05:
@@ -2485,6 +2490,7 @@ def main() -> int:
     parser.add_argument("--x2", type=str, default=None)
     parser.add_argument("--x3", type=str, default=None)
     parser.add_argument("--slim", action="store_true", help="Explicitly omit forgetting/factorial/mechanisms outputs (requires non-default --out-dir and --data-dir)")
+    parser.add_argument("--legacy-q43", action="store_true", help="Rebuild the isolated historical X4 fixture through Q43 only")
     parser.add_argument("--allow-custom-runs", action="store_true", help="Allow non-archived custom study runs outside configs/archived_runs_registry.json")
     parser.add_argument("--out-dir", type=str, default="reports")
     parser.add_argument("--data-dir", type=str, default="data")
@@ -2889,6 +2895,11 @@ def main() -> int:
                     if abs(float(doc_s_end) - raw_s_end) > 2e-5:
                         raise ValueError(f"Q44 summary arm {arm18} senderReturn end={doc_s_end} contradicts raw {raw_s_end:.6f}!")
 
+            if not (args.allow_custom_runs or args.legacy_q43):
+                from study_archive import check_previous
+                check_previous(ROOT, {"q40": q40_doc, "q42": q42_doc, "q43": q43_doc,
+                                      "q44": q44_doc, "x1": x1_doc, "x2": x2_doc, "x3": x3_doc})
+
             v060_block = compact_v060_studies(q40_doc, q42_doc, q43_doc, q44_doc, x1_doc, x2_doc, x3_doc)
             if v060_block:
                 summary["v060RetentionStudies"] = v060_block
@@ -2899,16 +2910,20 @@ def main() -> int:
             if q44_doc is not None:
                 staged_writes.append((charts_dir / "q44_return_and_switchback.svg", build_q44_return_svg(q44_doc)))
 
-            # v0.7.0 Q50-Q53 & Y1-Y5 integration (additive when v0.7.0 verified reports exist!)
-            try:
+            # Never ingest files from a previous invocation's output directory.
+            # Only the X4 historical fixture intentionally ends at run 018.
+            if args.legacy_q43 and (ROOT / "runs/024").exists():
+                raise ValueError("--legacy-q43 is restricted to the historical X4 fixture")
+            if not args.legacy_q43:
                 import v070_report_bridge as v7b
-                v7_payload, v7_charts = v7b.build_v070_bundle(ROOT, reports_dir)
-                if v7_payload is not None:
-                    summary["v070BilateralStudies"] = v7_payload
+                v7_payload, v7_charts = v7b.build_v070_bundle(ROOT, ROOT / "reports")
+                summary["v070BilateralStudies"] = v7_payload
                 for cname, csvg in v7_charts:
                     staged_writes.append((charts_dir / cname, csvg))
-            except ImportError:
-                pass
+                from bilateral_report_bridge import build_bundle
+                v8_index, v8_files = build_bundle(ROOT, reports_dir, data_dir)
+                summary["v080PartnerStudies"] = v8_index
+                staged_writes.extend(v8_files)
 
         staged_writes.append((reports_dir / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2)))
         exp_js = (

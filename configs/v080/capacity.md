@@ -1,0 +1,9 @@
+# K=4 follow-up · 060 and 061
+
+The independent 052 boundary test found no W advantage for Keep65 over N10 and more low directions. Pretraining with four symbols gave centered norms near 15 for either role. The public radius 11 in Keep65 was calibrated on eight symbols, for which pretrained norms were near 22. Another challenge is that an eight-target sender can have uninformative rows in a four-symbol channel. Replacing every row with an equally certain action may discard useful differences.
+
+We freeze a separate 24-pair development block 060 to vary radius, confidence reset, the local guard and column balance. The first four arms are controls, including the failed eight-symbol candidate. An eligible new method must have mean N within 0.5 percentage points of N10 or higher, a W gain of 1.5 points or more, and no additional low pairs or directions. Rank eligible results by higher W, fewer low directions, higher N, lower memory and earlier method order. No observations from 052 enter this ranking.
+
+Use 80 fresh pairs in block 061. Take the single eligible winner, otherwise repeat N10 versus Keep65 with the same extra controls. Compare a new candidate to N10 and Keep65 individually. Use the base protocol's matched-rate limits of −1 point for N and +2 for W. Record low directions and require no increase to recommend a switch. Scores are absolute percentages with a 50% ceiling. Keep this follow-up separate from the main 8-symbol confirmation.
+
+Team seeds start at 210001/212001 for 060 and 215001/217001 for 061, with step 10. Check against the full historical inventory, the prospective v0.8 schedule and the excluded pilots. Pretrain for 15,000 and run 5,000 interactions at K=4 with zero noise, using the standard learner, checkpoint schedule, equal interaction budgets and independent endpoint checks.

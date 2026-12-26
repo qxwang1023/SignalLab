@@ -14,6 +14,8 @@ import math
 import statistics as st
 from pathlib import Path
 
+from study_archive import read_study
+
 if not __debug__:
     raise RuntimeError("Run without -O so all assertions execute.")
 
@@ -62,7 +64,7 @@ def main() -> int:
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
-    d = json.loads((Path(args.run_dir) / "results.json").read_text(encoding="utf-8"))
+    _, d = read_study(Path(args.run_dir), 43)
     rows = sorted(d["records"].values(), key=lambda r: r["pairIndex"])
     assert [r["pairIndex"] for r in rows] == list(range(40))
 
@@ -85,6 +87,8 @@ def main() -> int:
                 ra, rg = eval_from_logits(s_orig, lr)
                 w, wg = min(sa, ra), min(sg, rg)
                 max_err = max(max_err, abs(ns - ao["N"]), abs(sa - ao["S"]), abs(ra - ao["R"]), abs(w - ao["W"]), abs(ng - ao["N_greedy"]), abs(wg - ao["W_greedy"]))
+                max_err = max(max_err, abs((sa + ra) / 2 - ao["M"]),
+                              abs(sg - ao["S_greedy"]), abs(rg - ao["R_greedy"]))
                 assert max_err < 1e-12, f"Raw-logits mismatch: {max_err}"
                 dvals.append((ns, sa, ra, 0.5 * (sa + ra), w, wg))
                 w_dirs.append(w)

@@ -1,0 +1,47 @@
+{
+  "schema": "signallab-08-f64le",
+  "block": "058",
+  "plan": "2cb6ed36c3326f629f88150bc1b8870ccc6ea44156058b6456cfb0fbeb757f1c",
+  "n": 40,
+  "arms": [
+    "UL10",
+    "P10",
+    "N10",
+    "Keep65",
+    "Fast12",
+    "Fast14",
+    "Fast16",
+    "Fast18",
+    "Pulse14",
+    "Pulse16",
+    "Ease14",
+    "Ease16",
+    "Quick14",
+    "Quick16",
+    "Small14",
+    "Small16",
+    "Wide14",
+    "MoreCol14",
+    "MoreCol16",
+    "MoreCol18"
+  ],
+  "steps": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000
+  ],
+  "encoding": "base64 little-endian float64. 8 x K sender then K x 8 receiver. Row major.",
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe"
+  }
+}

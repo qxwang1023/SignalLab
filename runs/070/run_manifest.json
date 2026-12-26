@@ -1,0 +1,26 @@
+{
+  "schema": "calibrated-switches-1",
+  "n": 80,
+  "block": "070",
+  "plan": "8ed31ec78893b34e49d921f8c440f200ac387f5642d7602ccdc652481d5b0351",
+  "arms": [
+    "Current",
+    "Known",
+    "Toggle",
+    "Conflict2",
+    "Conflict3",
+    "Cal1",
+    "Track"
+  ],
+  "cases": [
+    "long-0-0",
+    "long-0-20",
+    "long-20-0",
+    "long-20-20",
+    "short-0-0",
+    "short-0-20",
+    "short-20-0",
+    "short-20-20"
+  ],
+  "perPairBranches": 4
+}

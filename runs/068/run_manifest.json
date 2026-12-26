@@ -1,0 +1,33 @@
+{
+  "schema": "signallab-08-f64le",
+  "block": "068",
+  "plan": "1b323c1784cac86d1a56ee4a336c9caf71e3d53022d9be7265f3f91a853b5a5c",
+  "n": 40,
+  "arms": [
+    "UL10",
+    "N10",
+    "Keep65"
+  ],
+  "steps": [
+    0,
+    500,
+    2000,
+    5000
+  ],
+  "encoding": "base64 little-endian float64. 8 x K sender then K x 8 receiver. Row major.",
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82",
+    "selective_analysis.py": "455589277a80b99c52e49ab028cd1e8f5f244c4dd33c612d15a74978a3746056",
+    "verify_selective.py": "de137f2f3dfe902354d852bbcd15f732d7d35fd33b3eb08e41e97e4fc9dbef70",
+    "selective_studies.py": "6027b5d1f43d4c9594be550585d326cbf08488da88be48c08b098766e7fe44bb",
+    "return_studies.py": "7d09d8691bae967924ae5f38fffd6a6aa06b8bb4d04f9ebb51ee1b6f00dd400d",
+    "bilateral_capacity.py": "05fa0810415bc52ebb89f4076fc49e10f5e7a4d4ff4e3c722d97b3a60ceb3e1d"
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "block": "054",
+  "schema": "signallab-08-f64le",
+  "protocol": "34d39715d1d82a5d088066ae6cafb986322a6f5e75c021c6510b309787fee506",
+  "purpose": "cycles",
+  "n": 40,
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "pretrain": 15000,
+  "steps": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000
+  ],
+  "seeds": [
+    {
+      "A": 150001,
+      "B": 152001
+    },
+    {
+      "A": 150011,
+      "B": 152011
+    },
+    {
+      "A": 150021,
+      "B": 152021
+    },
+    {
+      "A": 150031,
+      "B": 152031
+    },
+    {
+      "A": 150041,
+      "B": 152041
+    },
+    {
+      "A": 150051,
+      "B": 152051
+    },
+    {
+      "A": 150061,
+      "B": 152061
+    },
+    {
+      "A": 150071,
+      "B": 152071
+    },
+    {
+      "A": 150081,
+      "B": 152081
+    },
+    {
+      "A": 150091,
+      "B": 152091
+    },
+    {
+      "A": 150101,
+      "B": 152101
+    },
+    {
+      "A": 150111,
+      "B": 152111
+    },
+    {
+      "A": 150121,
+      "B": 152121
+    },
+    {
+      "A": 150131,
+      "B": 152131
+    },
+    {
+      "A": 150141,
+      "B": 152141
+    },
+    {
+      "A": 150151,
+      "B": 152151
+    },
+    {
+      "A": 150161,
+      "B": 152161
+    },
+    {
+      "A": 150171,
+      "B": 152171
+    },
+    {
+      "A": 150181,
+      "B": 152181
+    },
+    {
+      "A": 150191,
+      "B": 152191
+    },
+    {
+      "A": 150201,
+      "B": 152201
+    },
+    {
+      "A": 150211,
+      "B": 152211
+    },
+    {
+      "A": 150221,
+      "B": 152221
+    },
+    {
+      "A": 150231,
+      "B": 152231
+    },
+    {
+      "A": 150241,
+      "B": 152241
+    },
+    {
+      "A": 150251,
+      "B": 152251
+    },
+    {
+      "A": 150261,
+      "B": 152261
+    },
+    {
+      "A": 150271,
+      "B": 152271
+    },
+    {
+      "A": 150281,
+      "B": 152281
+    },
+    {
+      "A": 150291,
+      "B": 152291
+    },
+    {
+      "A": 150301,
+      "B": 152301
+    },
+    {
+      "A": 150311,
+      "B": 152311
+    },
+    {
+      "A": 150321,
+      "B": 152321
+    },
+    {
+      "A": 150331,
+      "B": 152331
+    },
+    {
+      "A": 150341,
+      "B": 152341
+    },
+    {
+      "A": 150351,
+      "B": 152351
+    },
+    {
+      "A": 150361,
+      "B": 152361
+    },
+    {
+      "A": 150371,
+      "B": 152371
+    },
+    {
+      "A": 150381,
+      "B": 152381
+    },
+    {
+      "A": 150391,
+      "B": 152391
+    }
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "bilateral_switches.py": "cfd07d75e3eb908a116bc301c491aff1fdfca403589a20b505e5612636500ec4"
+  },
+  "registeredUtc": "2026-12-26T04:33:26+00:00",
+  "hypothesis": "With the same 5k Keep65 start, separate immediate use, relearning, and explicit restoration. Compare each switching branch with the same active-update schedule on the new partnership.",
+  "prior": {
+    "selection048": "40f6ade5f3037efffbe1910e26e801654d1bfa6d1b34351d03f7d77e0d45d5b9"
+  },
+  "details": {
+    "primary": [
+      "Keep65",
+      "Plain"
+    ],
+    "secondary": [
+      [
+        "Recall",
+        "Keep65"
+      ],
+      [
+        "Keep65",
+        "N10"
+      ]
+    ],
+    "initialEpisodes": 5000,
+    "cycles": 3,
+    "episodeBudgetPerCycle": 4000,
+    "updatesPerRolePerCycle": 3000,
+    "clock": "Reset recent baseline and episode counters per segment.",
+    "segments": [
+      "1000 sender only",
+      "1000 receiver only",
+      "2000 bilateral"
+    ],
+    "laterSteps": {
+      "singleRole": [
+        0,
+        200,
+        1000
+      ],
+      "bilateral": [
+        0,
+        200,
+        2000
+      ]
+    },
+    "access": "Recall uses a known switch cue and two private top-action vectors per agent. Other arms do not load snapshots.",
+    "modes": {
+      "P10": {
+        "first": {
+          "lr": 10.0,
+          "unilateral": false,
+          "radiusS": "self",
+          "radiusR": "self",
+          "until": 0,
+          "equalize": false,
+          "balance": 0.0,
+          "balanceUntil": 0,
+          "floor": 0.0,
+          "strength": 0.0,
+          "guardUntil": 0,
+          "earlyLR": 0.0,
+          "earlyUntil": 0
+        },
+        "style": "reapply"
+      },
+      "N10": {
+        "first": {
+          "lr": 10.0,
+          "unilateral": false,
+          "radiusS": "self",
+          "radiusR": "self",
+          "until": 1000,
+          "equalize": false,
+          "balance": 0.0,
+          "balanceUntil": 0,
+          "floor": 0.0,
+          "strength": 0.0,
+          "guardUntil": 0,
+          "earlyLR": 0.0,
+          "earlyUntil": 0
+        },
+        "style": "reapply"
+      },
+      "Keep65": {
+        "first": {
+          "lr": 10.0,
+          "unilateral": false,
+          "radiusS": 11.0,
+          "radiusR": 11.0,
+          "until": 1000,
+          "equalize": true,
+          "balance": 0.25,
+          "balanceUntil": 1500,
+          "floor": 0.65,
+          "strength": 1.5,
+          "guardUntil": 1500,
+          "earlyLR": 0.0,
+          "earlyUntil": 0
+        },
+        "style": "reapply"
+      },
+      "Plain": {
+        "first": {
+          "lr": 10.0,
+          "unilateral": false,
+          "radiusS": 11.0,
+          "radiusR": 11.0,
+          "until": 1000,
+          "equalize": true,
+          "balance": 0.25,
+          "balanceUntil": 1500,
+          "floor": 0.65,
+          "strength": 1.5,
+          "guardUntil": 1500,
+          "earlyLR": 0.0,
+          "earlyUntil": 0
+        },
+        "style": "plain"
+      },
+      "OnlyNew": {
+        "first": {
+          "lr": 10.0,
+          "unilateral": false,
+          "radiusS": 11.0,
+          "radiusR": 11.0,
+          "until": 1000,
+          "equalize": true,
+          "balance": 0.25,
+          "balanceUntil": 1500,
+          "floor": 0.65,
+          "strength": 1.5,
+          "guardUntil": 1500,
+          "earlyLR": 0.0,
+          "earlyUntil": 0
+        },
+        "style": "onlyNew"
+      },
+      "Recall": {
+        "first": {
+          "lr": 10.0,
+          "unilateral": false,
+          "radiusS": 11.0,
+          "radiusR": 11.0,
+          "until": 1000,
+          "equalize": true,
+          "balance": 0.25,
+          "balanceUntil": 1500,
+          "floor": 0.65,
+          "strength": 1.5,
+          "guardUntil": 1500,
+          "earlyLR": 0.0,
+          "earlyUntil": 0
+        },
+        "style": "recall"
+      }
+    }
+  },
+  "analysisAtRegistration": {
+    "analyze_switches.py": "6e214504bc40e8ac82ec3bd8ce2378e3451135a603d90c8d8befeb4469f63998",
+    "verify_switches.py": "c141e7780fecc09fc3c964af675bc0671250ba68f79fe658198f36ef61f12ba1"
+  },
+  "arms": [
+    "P10",
+    "N10",
+    "Keep65",
+    "Plain",
+    "OnlyNew",
+    "Recall"
+  ],
+  "candidate": "Keep65",
+  "candidates": [],
+  "comparisons": [],
+  "methods": {
+    "P10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "N10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Keep65": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Plain": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "OnlyNew": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Recall": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    }
+  },
+  "memory": {
+    "P10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "N10": {
+      "sender": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      }
+    },
+    "Keep65": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      }
+    },
+    "Plain": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      }
+    },
+    "OnlyNew": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      }
+    },
+    "Recall": {
+      "sender": {
+        "indices": 16,
+        "float64": 0,
+        "bitsIfPacked": 48
+      },
+      "receiver": {
+        "indices": 16,
+        "float64": 0,
+        "bitsIfPacked": 48
+      }
+    }
+  }
+}

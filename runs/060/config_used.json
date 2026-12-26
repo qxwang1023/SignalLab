@@ -1,0 +1,742 @@
+{
+  "block": "060",
+  "schema": "signallab-08-f64le",
+  "protocol": "34d39715d1d82a5d088066ae6cafb986322a6f5e75c021c6510b309787fee506",
+  "purpose": "capacity-screen",
+  "n": 24,
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 4,
+    "noiseP": 0.0,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "seeds": [
+    {
+      "A": 210001,
+      "B": 212001
+    },
+    {
+      "A": 210011,
+      "B": 212011
+    },
+    {
+      "A": 210021,
+      "B": 212021
+    },
+    {
+      "A": 210031,
+      "B": 212031
+    },
+    {
+      "A": 210041,
+      "B": 212041
+    },
+    {
+      "A": 210051,
+      "B": 212051
+    },
+    {
+      "A": 210061,
+      "B": 212061
+    },
+    {
+      "A": 210071,
+      "B": 212071
+    },
+    {
+      "A": 210081,
+      "B": 212081
+    },
+    {
+      "A": 210091,
+      "B": 212091
+    },
+    {
+      "A": 210101,
+      "B": 212101
+    },
+    {
+      "A": 210111,
+      "B": 212111
+    },
+    {
+      "A": 210121,
+      "B": 212121
+    },
+    {
+      "A": 210131,
+      "B": 212131
+    },
+    {
+      "A": 210141,
+      "B": 212141
+    },
+    {
+      "A": 210151,
+      "B": 212151
+    },
+    {
+      "A": 210161,
+      "B": 212161
+    },
+    {
+      "A": 210171,
+      "B": 212171
+    },
+    {
+      "A": 210181,
+      "B": 212181
+    },
+    {
+      "A": 210191,
+      "B": 212191
+    },
+    {
+      "A": 210201,
+      "B": 212201
+    },
+    {
+      "A": 210211,
+      "B": 212211
+    },
+    {
+      "A": 210221,
+      "B": 212221
+    },
+    {
+      "A": 210231,
+      "B": 212231
+    }
+  ],
+  "pretrain": 15000,
+  "steps": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "bilateral_capacity.py": "05fa0810415bc52ebb89f4076fc49e10f5e7a4d4ff4e3c722d97b3a60ceb3e1d"
+  },
+  "analysisAtRegistration": {
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82"
+  },
+  "prior": {
+    "boundary052": "1d08b4bf8659d51c89ba5e870d9ba0119d094334f39d1fff2ffe4e7cc219afb1"
+  },
+  "details": {
+    "screen": [
+      "K4Fixed",
+      "K4Reset",
+      "K4Reset45",
+      "K4ResetFree",
+      "K4Own",
+      "K4Own45",
+      "K4Own55",
+      "K4Own75",
+      "K4OnlyColumns",
+      "K4SoftColumns",
+      "K4NoColumns",
+      "K4Light45",
+      "K4Short",
+      "K4Receiver",
+      "K4Sender",
+      "K4Fast"
+    ],
+    "protocolHash": "72d83a3f2fbf2be26ff4aceac4efef1c2753ca8b2bb397b021ca5da8754b0ff2"
+  },
+  "arms": [
+    "UL10",
+    "P10",
+    "N10",
+    "Keep65",
+    "K4Fixed",
+    "K4Reset",
+    "K4Reset45",
+    "K4ResetFree",
+    "K4Own",
+    "K4Own45",
+    "K4Own55",
+    "K4Own75",
+    "K4OnlyColumns",
+    "K4SoftColumns",
+    "K4NoColumns",
+    "K4Light45",
+    "K4Short",
+    "K4Receiver",
+    "K4Sender",
+    "K4Fast"
+  ],
+  "candidate": null,
+  "candidates": [],
+  "comparisons": [],
+  "methods": {
+    "UL10": {
+      "lr": 10.0,
+      "unilateral": true,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "P10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "N10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Keep65": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Fixed": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 7.5,
+      "radiusR": 7.5,
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Reset": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 7.5,
+      "radiusR": 7.5,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Reset45": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 7.5,
+      "radiusR": 7.5,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.45,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4ResetFree": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 7.5,
+      "radiusR": 7.5,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Own": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Own45": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.45,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Own55": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.55,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Own75": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.75,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4OnlyColumns": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4SoftColumns": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.08,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4NoColumns": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Light45": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.45,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Short": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 500,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 750,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 750,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Receiver": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 7.2,
+      "radiusR": 7.8,
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Sender": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 7.8,
+      "radiusR": 7.2,
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "K4Fast": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 14.0,
+      "earlyUntil": 1000
+    }
+  },
+  "memory": {
+    "UL10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "P10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "N10": {
+      "sender": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      }
+    },
+    "Keep65": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    },
+    "K4Fixed": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    },
+    "K4Reset": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    },
+    "K4Reset45": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    },
+    "K4ResetFree": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "K4Own": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4Own45": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4Own55": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4Own75": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4OnlyColumns": {
+      "sender": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      }
+    },
+    "K4SoftColumns": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4NoColumns": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4Light45": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4Short": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    },
+    "K4Receiver": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    },
+    "K4Sender": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    },
+    "K4Fast": {
+      "sender": {
+        "float64": 1,
+        "indices": 8,
+        "bitsIfPacked": 80
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 4,
+        "bitsIfPacked": 76
+      }
+    }
+  },
+  "registeredUtc": "2026-12-26T04:37:36+00:00"
+}

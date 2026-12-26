@@ -123167,7 +123167,7 @@
       "y8_phaseDiagram": {
         "schemaVersion": "y8-phase-diagram-v1",
         "sourceRun": "runs/036",
-        "seedRange": "61001/62001 (n=20 unseen pairs)",
+        "seedRange": "61001/62001 (20 pairs including two pilot seed pairs)",
         "regimes": {
           "k2_p0": {
             "regimeId": "k2_p0",
@@ -123779,7 +123779,11 @@
               }
             }
           }
-        }
+        },
+        "pilotOverlapIndices": [
+          0,
+          1
+        ]
       },
       "y9_continualChain": {
         "schemaVersion": "y9-continual-chain-v1",
@@ -160930,5 +160934,644 @@
         }
       ]
     }
+  },
+  "v080PartnerStudies": {
+    "studies": {
+      "046": {
+        "n": 80,
+        "arms": [
+          "UL8",
+          "UL10",
+          "P8",
+          "P10",
+          "N8",
+          "N10"
+        ],
+        "endpoint": 5000,
+        "kind": "replication"
+      },
+      "047": {
+        "n": 24,
+        "arms": [
+          "UL10",
+          "P10",
+          "N10",
+          "Fixed11",
+          "Reset11",
+          "TiltS",
+          "TiltR",
+          "Bal25",
+          "Bal100",
+          "BalFree",
+          "ResetBal",
+          "Guard35",
+          "Guard45",
+          "GuardBal",
+          "First8",
+          "First12"
+        ],
+        "endpoint": 5000,
+        "kind": "screen",
+        "selection": "ResetBal"
+      },
+      "048": {
+        "n": 24,
+        "arms": [
+          "UL10",
+          "P10",
+          "N10",
+          "ResetBal",
+          "GuardBal",
+          "Keep45",
+          "Keep50",
+          "Keep55",
+          "Keep60",
+          "Keep65",
+          "Light50",
+          "Strong50",
+          "Long50",
+          "Short55",
+          "SoftCol50",
+          "FullCol50",
+          "Low50",
+          "High50",
+          "Fixed50"
+        ],
+        "endpoint": 5000,
+        "kind": "refine",
+        "selection": "Keep65"
+      },
+      "049": {
+        "n": 120,
+        "arms": [
+          "UL10",
+          "P8",
+          "P10",
+          "N10",
+          "Keep65"
+        ],
+        "endpoint": 5000,
+        "kind": "confirmation"
+      },
+      "050": {
+        "n": 40,
+        "arms": [
+          "UL10",
+          "P8",
+          "P10",
+          "N10",
+          "Keep65"
+        ],
+        "endpoint": 15000,
+        "kind": "horizon"
+      },
+      "051": {
+        "n": 40,
+        "arms": [
+          "UL10",
+          "P8",
+          "P10",
+          "N10",
+          "Keep65"
+        ],
+        "endpoint": 5000,
+        "kind": "noise"
+      },
+      "052": {
+        "n": 40,
+        "arms": [
+          "UL10",
+          "P8",
+          "P10",
+          "N10",
+          "Keep65"
+        ],
+        "endpoint": 5000,
+        "kind": "capacity"
+      },
+      "053": {
+        "n": 40,
+        "arms": [
+          "P8",
+          "P8Match",
+          "P10",
+          "P10N10",
+          "P10Keep",
+          "N10",
+          "Keep65"
+        ],
+        "endpoint": 5000,
+        "kind": "chain"
+      },
+      "054": {
+        "n": 40,
+        "arms": [
+          "P10",
+          "N10",
+          "Keep65",
+          "Plain",
+          "OnlyNew",
+          "Recall"
+        ],
+        "endpoint": 3,
+        "kind": "cycles"
+      },
+      "055": {
+        "n": 24,
+        "arms": [
+          "UL10",
+          "N10",
+          "Keep65",
+          "Ease16",
+          "Split50",
+          "Split100",
+          "Split150",
+          "Split200",
+          "Split300",
+          "Split400",
+          "Split800",
+          "Whole",
+          "Sender"
+        ],
+        "endpoint": 5000,
+        "kind": "separate-channel-exploration",
+        "selection": "Split800"
+      },
+      "056": {
+        "n": 80,
+        "arms": [
+          "UL10",
+          "N10",
+          "Keep65",
+          "Ease16",
+          "Split800",
+          "Whole",
+          "Sender"
+        ],
+        "endpoint": 5000,
+        "kind": "separate-channel-test"
+      },
+      "057": {
+        "n": 40,
+        "arms": [
+          "UL10",
+          "N10",
+          "Keep65",
+          "Ease16",
+          "Split800",
+          "Split1200",
+          "Whole",
+          "Sender"
+        ],
+        "endpoint": 5000,
+        "kind": "separate-channel-noise"
+      },
+      "058": {
+        "n": 40,
+        "arms": [
+          "UL10",
+          "P10",
+          "N10",
+          "Keep65",
+          "Fast12",
+          "Fast14",
+          "Fast16",
+          "Fast18",
+          "Pulse14",
+          "Pulse16",
+          "Ease14",
+          "Ease16",
+          "Quick14",
+          "Quick16",
+          "Small14",
+          "Small16",
+          "Wide14",
+          "MoreCol14",
+          "MoreCol16",
+          "MoreCol18"
+        ],
+        "endpoint": 5000,
+        "kind": "additional-robustness",
+        "selection": "Ease16"
+      },
+      "059": {
+        "n": 40,
+        "arms": [
+          "UL10",
+          "P10",
+          "N10",
+          "Keep65",
+          "Ease16",
+          "N10Schedule"
+        ],
+        "endpoint": 5000,
+        "kind": "additional-robustness"
+      },
+      "060": {
+        "n": 24,
+        "arms": [
+          "UL10",
+          "P10",
+          "N10",
+          "Keep65",
+          "K4Fixed",
+          "K4Reset",
+          "K4Reset45",
+          "K4ResetFree",
+          "K4Own",
+          "K4Own45",
+          "K4Own55",
+          "K4Own75",
+          "K4OnlyColumns",
+          "K4SoftColumns",
+          "K4NoColumns",
+          "K4Light45",
+          "K4Short",
+          "K4Receiver",
+          "K4Sender",
+          "K4Fast"
+        ],
+        "endpoint": 5000,
+        "kind": "capacity-screen",
+        "selection": null
+      },
+      "061": {
+        "n": 80,
+        "arms": [
+          "UL10",
+          "P10",
+          "N10",
+          "Keep65"
+        ],
+        "endpoint": 5000,
+        "kind": "capacity-followup"
+      },
+      "062": {
+        "n": 48,
+        "kind": "unannounced",
+        "candidate": "Conflict3",
+        "passed": null
+      },
+      "063": {
+        "n": 80,
+        "kind": "unannounced",
+        "candidate": "Conflict3",
+        "passed": true
+      },
+      "064": {
+        "n": 80,
+        "kind": "unannounced",
+        "candidate": "Conflict3",
+        "passed": true
+      },
+      "065": {
+        "n": 40,
+        "kind": "unannounced",
+        "candidate": "Conflict3",
+        "passed": null
+      },
+      "066": {
+        "n": 40,
+        "kind": "unannounced",
+        "candidate": "Conflict3",
+        "passed": null
+      },
+      "067": {
+        "n": 120,
+        "kind": "selective",
+        "selected": {
+          "base": "UL10",
+          "cutoff": 0.9
+        },
+        "passed": true,
+        "recommend": true
+      },
+      "068": {
+        "n": 40,
+        "kind": "selective",
+        "selected": {
+          "base": "UL10",
+          "cutoff": 0.9
+        },
+        "passed": null,
+        "recommend": null
+      },
+      "069": {
+        "n": 40,
+        "kind": "selective",
+        "selected": {
+          "base": "UL10",
+          "cutoff": 0.9
+        },
+        "passed": null,
+        "recommend": null
+      },
+      "070": {
+        "n": 80,
+        "kind": "calibration",
+        "arms": [
+          "Current",
+          "Known",
+          "Toggle",
+          "Conflict2",
+          "Conflict3",
+          "Cal1",
+          "Track"
+        ],
+        "decisions": {
+          "Cal1": {
+            "tests": {
+              "long-0-0/Conflict3/total": true,
+              "long-0-0/Conflict3/first8": true,
+              "long-20-20/Toggle/total": true,
+              "long-0-0/Toggle/total": true,
+              "long-0-0/Toggle/N": true,
+              "long-0-0/Toggle/W": true,
+              "long-20-20/Conflict3/total": true,
+              "long-20-20/Conflict3/N": true,
+              "long-20-20/Conflict3/W": true
+            },
+            "passed": true
+          },
+          "Track": {
+            "tests": {
+              "long-0-0": true,
+              "long-20-20": true,
+              "long-0-20": true,
+              "long-20-0": true
+            },
+            "passed": true
+          }
+        },
+        "cells": 8,
+        "repeatedBranchesPerPair": 4
+      },
+      "071": {
+        "n": 160,
+        "kind": "activeDeployment",
+        "candidate": "Split800/both",
+        "arms": [
+          "N10",
+          "Keep65",
+          "Ease16",
+          "Whole",
+          "Split800"
+        ],
+        "readouts": [
+          "sampled",
+          "sender",
+          "receiver",
+          "both"
+        ],
+        "decisions": {
+          "method": {
+            "passed": true,
+            "riskNoWorse": true,
+            "recommend": true
+          },
+          "readout": {
+            "passed": true,
+            "riskNoWorse": true,
+            "recommend": true
+          }
+        },
+        "cohorts": 2
+      },
+      "072": {
+        "n": 240,
+        "kind": "compact",
+        "arms": [
+          "Full",
+          "Stop800",
+          "Short"
+        ],
+        "length": 350,
+        "passed": true,
+        "recommend": true,
+        "cohorts": 2
+      }
+    },
+    "primary": {
+      "study": "049",
+      "n": 120,
+      "metric": "W = mean of within-direction min(S,R)",
+      "scores": {
+        "N10": {
+          "N": 0.974209618594829,
+          "S": 0.5202068854732841,
+          "R": 0.47175453305338744,
+          "M": 0.49598070926333576,
+          "W": 0.34308499366356593,
+          "Ng": 0.9953125,
+          "Sg": 0.5255208333333333,
+          "Rg": 0.4765625,
+          "Wg": 0.3463541666666667,
+          "success": 0.7515075,
+          "lowDirections": 5,
+          "anyLowPairs": 5,
+          "lowPairMeans": 0,
+          "minW": 0.0029786608539389874,
+          "minN": 0.8506325218852727,
+          "greedyMisses": 9
+        },
+        "Keep65": {
+          "N": 0.9775739660561369,
+          "S": 0.518133115530608,
+          "R": 0.510522973425843,
+          "M": 0.5143280444782254,
+          "W": 0.4262391104022525,
+          "Ng": 0.9973958333333334,
+          "Sg": 0.5234375,
+          "Rg": 0.5151041666666667,
+          "Wg": 0.4296875,
+          "success": 0.7377666666666667,
+          "lowDirections": 0,
+          "anyLowPairs": 0,
+          "lowPairMeans": 0,
+          "minW": 0.12640545466426728,
+          "minN": 0.8495168616759912,
+          "greedyMisses": 5
+        }
+      },
+      "paired": {
+        "N": {
+          "mean": 0.0033643474613077973,
+          "lo": 2.8061090725611717e-05,
+          "hi": 0.006700633831889983,
+          "wins": 72,
+          "losses": 48
+        },
+        "W": {
+          "mean": 0.08315411673868658,
+          "lo": 0.06551963427688608,
+          "hi": 0.10078859920048709,
+          "wins": 95,
+          "losses": 25
+        },
+        "success": {
+          "mean": -0.013740833333333329,
+          "lo": -0.01951599350113046,
+          "hi": -0.007965673165536199,
+          "wins": 39,
+          "losses": 81
+        }
+      },
+      "thresholds": {
+        "N": -0.01,
+        "W": 0.02
+      },
+      "both": true,
+      "riskNoWorse": true
+    },
+    "guide": {
+      "049": {
+        "n": 120,
+        "reference": "N10",
+        "candidate": "Keep65",
+        "measures": {
+          "N": [
+            0.974209618594829,
+            0.9775739660561369
+          ],
+          "W": [
+            0.34308499366356593,
+            0.4262391104022525
+          ],
+          "success": [
+            0.7515075,
+            0.7377666666666667
+          ]
+        }
+      },
+      "059": {
+        "n": 40,
+        "reference": "Keep65",
+        "candidate": "Ease16",
+        "measures": {
+          "N": [
+            0.9801120496739881,
+            0.980534594362381
+          ],
+          "W": [
+            0.4267477007802176,
+            0.4266666653010658
+          ],
+          "success": [
+            0.7460525,
+            0.79915
+          ]
+        }
+      },
+      "067": {
+        "n": 120,
+        "reference": "N10",
+        "candidate": "Restore",
+        "measures": {
+          "N": [
+            0.47949216755579277,
+            0.4954069262287549
+          ],
+          "W": [
+            0.2481560834451291,
+            0.30897083160312205
+          ],
+          "success": [
+            0.4094975,
+            0.4755683333333333
+          ]
+        }
+      },
+      "070": {
+        "n": 40,
+        "reference": "Cal1",
+        "candidate": "Track",
+        "measures": {
+          "total": [
+            0.6660069885127038,
+            0.75783405207599
+          ],
+          "first8": [
+            0.6402975643382353,
+            0.5066808363970589
+          ],
+          "later": [
+            0.6649240561952078,
+            0.7773010511322349
+          ]
+        }
+      },
+      "071": {
+        "n": 80,
+        "reference": "Ease16/both",
+        "candidate": "Split800/both",
+        "measures": {
+          "N": [
+            1.0,
+            1.0
+          ],
+          "W": [
+            0.41421499647922977,
+            0.47191199295986647
+          ],
+          "success": [
+            0.79517,
+            0.9528425
+          ]
+        }
+      },
+      "072": {
+        "n": 120,
+        "reference": "Full",
+        "candidate": "Short",
+        "measures": {
+          "N": [
+            1.0,
+            1.0
+          ],
+          "W": [
+            0.4676012926066034,
+            0.4676012926066034
+          ],
+          "success": [
+            0.9530608333333334,
+            0.9888333333333333
+          ]
+        }
+      }
+    },
+    "speed": {
+      "tests": {
+        "Keep65": {
+          "success": true,
+          "N": true,
+          "W": true
+        },
+        "N10": {
+          "success": true,
+          "N": true,
+          "W": true
+        }
+      },
+      "passed": true
+    },
+    "returnScreen": "Conflict3",
+    "links": [
+      "partners.html",
+      "returns.html",
+      "reports/v080_bilateral.json",
+      "reports/v080_directions.csv",
+      "reports/v080_switches.csv",
+      "data/bilateral_data.js",
+      "reports/v080_returns.json",
+      "reports/v080_returns.csv",
+      "data/returns_data.js",
+      "reports/v080_selective.json",
+      "reports/v080_selective.csv",
+      "data/selective_data.js",
+      "reports/v080_deployment.json",
+      "reports/v080_deployment.csv",
+      "data/deployment_data.js",
+      "reports/v080_compact.csv"
+    ]
   }
 }

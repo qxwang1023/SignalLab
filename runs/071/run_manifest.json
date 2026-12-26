@@ -1,0 +1,21 @@
+{
+  "schema": "signallab-active-deployment-1",
+  "block": "071",
+  "plan": "61f2c3e64522ecd0c387623dedd15fb638565e0fd934b7cfa57ec3a041a07789",
+  "n": 160,
+  "arms": [
+    "N10",
+    "Keep65",
+    "Ease16",
+    "Whole",
+    "Split800"
+  ],
+  "readouts": [
+    "sampled",
+    "sender",
+    "receiver",
+    "both"
+  ],
+  "interactions": 5000,
+  "fixedOriginals": true
+}

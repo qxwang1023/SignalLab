@@ -1,0 +1,201 @@
+{
+  "plan": "b0cd7c7a53b18dc9b1855668cc65112ca947291408005ad09efb023df0674937",
+  "summary": "86aa65531caf601e3896beb5c5664fced08447e449490d9d3676e9eda7481ef6",
+  "selection": {
+    "all": [
+      {
+        "arm": "K4Own45",
+        "order": 5,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Own55",
+        "order": 6,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4NoColumns",
+        "order": 10,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Light45",
+        "order": 11,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Sender",
+        "order": 14,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 28
+      },
+      {
+        "arm": "K4SoftColumns",
+        "order": 9,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Short",
+        "order": 12,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Own",
+        "order": 4,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": false,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Fast",
+        "order": 15,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Fixed",
+        "order": 0,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 28
+      },
+      {
+        "arm": "K4Own75",
+        "order": 7,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 156
+      },
+      {
+        "arm": "K4Receiver",
+        "order": 13,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": true,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 28
+      },
+      {
+        "arm": "K4Reset45",
+        "order": 2,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": false,
+          "pairs": true
+        },
+        "eligible": false,
+        "bits": 28
+      },
+      {
+        "arm": "K4Reset",
+        "order": 1,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": false,
+          "pairs": false
+        },
+        "eligible": false,
+        "bits": 28
+      },
+      {
+        "arm": "K4OnlyColumns",
+        "order": 8,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": false,
+          "pairs": false
+        },
+        "eligible": false,
+        "bits": 128
+      },
+      {
+        "arm": "K4ResetFree",
+        "order": 3,
+        "tests": {
+          "N": true,
+          "W": false,
+          "directions": false,
+          "pairs": false
+        },
+        "eligible": false,
+        "bits": 0
+      }
+    ],
+    "winner": null
+  }
+}

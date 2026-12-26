@@ -1,0 +1,18 @@
+{
+  "schema": "signallab-compact-trials-1",
+  "block": "072",
+  "plan": "289e3df4bb671eb31804691418712650baec43a8b2feadc25269eb9de0eb32a1",
+  "n": 240,
+  "arms": [
+    "Full",
+    "Stop800",
+    "Short"
+  ],
+  "activities": [
+    "train",
+    "freeze",
+    "freezeShort"
+  ],
+  "interactions": 5000,
+  "fixedOriginals": true
+}

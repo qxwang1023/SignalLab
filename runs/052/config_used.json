@@ -1,0 +1,388 @@
+{
+  "block": "052",
+  "schema": "signallab-08-f64le",
+  "protocol": "34d39715d1d82a5d088066ae6cafb986322a6f5e75c021c6510b309787fee506",
+  "purpose": "capacity",
+  "n": 40,
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 4,
+    "noiseP": 0.0,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "pretrain": 15000,
+  "steps": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000
+  ],
+  "seeds": [
+    {
+      "A": 140001,
+      "B": 142001
+    },
+    {
+      "A": 140011,
+      "B": 142011
+    },
+    {
+      "A": 140021,
+      "B": 142021
+    },
+    {
+      "A": 140031,
+      "B": 142031
+    },
+    {
+      "A": 140041,
+      "B": 142041
+    },
+    {
+      "A": 140051,
+      "B": 142051
+    },
+    {
+      "A": 140061,
+      "B": 142061
+    },
+    {
+      "A": 140071,
+      "B": 142071
+    },
+    {
+      "A": 140081,
+      "B": 142081
+    },
+    {
+      "A": 140091,
+      "B": 142091
+    },
+    {
+      "A": 140101,
+      "B": 142101
+    },
+    {
+      "A": 140111,
+      "B": 142111
+    },
+    {
+      "A": 140121,
+      "B": 142121
+    },
+    {
+      "A": 140131,
+      "B": 142131
+    },
+    {
+      "A": 140141,
+      "B": 142141
+    },
+    {
+      "A": 140151,
+      "B": 142151
+    },
+    {
+      "A": 140161,
+      "B": 142161
+    },
+    {
+      "A": 140171,
+      "B": 142171
+    },
+    {
+      "A": 140181,
+      "B": 142181
+    },
+    {
+      "A": 140191,
+      "B": 142191
+    },
+    {
+      "A": 140201,
+      "B": 142201
+    },
+    {
+      "A": 140211,
+      "B": 142211
+    },
+    {
+      "A": 140221,
+      "B": 142221
+    },
+    {
+      "A": 140231,
+      "B": 142231
+    },
+    {
+      "A": 140241,
+      "B": 142241
+    },
+    {
+      "A": 140251,
+      "B": 142251
+    },
+    {
+      "A": 140261,
+      "B": 142261
+    },
+    {
+      "A": 140271,
+      "B": 142271
+    },
+    {
+      "A": 140281,
+      "B": 142281
+    },
+    {
+      "A": 140291,
+      "B": 142291
+    },
+    {
+      "A": 140301,
+      "B": 142301
+    },
+    {
+      "A": 140311,
+      "B": 142311
+    },
+    {
+      "A": 140321,
+      "B": 142321
+    },
+    {
+      "A": 140331,
+      "B": 142331
+    },
+    {
+      "A": 140341,
+      "B": 142341
+    },
+    {
+      "A": 140351,
+      "B": 142351
+    },
+    {
+      "A": 140361,
+      "B": 142361
+    },
+    {
+      "A": 140371,
+      "B": 142371
+    },
+    {
+      "A": 140381,
+      "B": 142381
+    },
+    {
+      "A": 140391,
+      "B": 142391
+    }
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe"
+  },
+  "registeredUtc": "2026-12-26T04:24:46+00:00",
+  "hypothesis": "Evaluate the single frozen local method vs N10, or replicate N10 vs P10 if none qualified. Only 049 is confirmatory.",
+  "prior": {
+    "selection048": "40f6ade5f3037efffbe1910e26e801654d1bfa6d1b34351d03f7d77e0d45d5b9",
+    "fallback": false
+  },
+  "details": null,
+  "analysisAtRegistration": {
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82"
+  },
+  "arms": [
+    "UL10",
+    "P8",
+    "P10",
+    "N10",
+    "Keep65"
+  ],
+  "candidate": "Keep65",
+  "candidates": [],
+  "comparisons": [
+    [
+      "Keep65",
+      "N10",
+      "matchedGate"
+    ],
+    [
+      "Keep65",
+      "P10",
+      "matchedGate"
+    ],
+    [
+      "Keep65",
+      "P8",
+      "originalP50Gate"
+    ],
+    [
+      "Keep65",
+      "UL10",
+      "unilateralGate"
+    ]
+  ],
+  "methods": {
+    "UL10": {
+      "lr": 10.0,
+      "unilateral": true,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "P8": {
+      "lr": 8.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "P10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "N10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Keep65": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    }
+  },
+  "memory": {
+    "UL10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "P8": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "P10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "N10": {
+      "sender": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      }
+    },
+    "Keep65": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    }
+  }
+}

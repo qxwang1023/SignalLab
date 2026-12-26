@@ -1,0 +1,518 @@
+{
+  "block": "061",
+  "schema": "signallab-08-f64le",
+  "protocol": "34d39715d1d82a5d088066ae6cafb986322a6f5e75c021c6510b309787fee506",
+  "purpose": "capacity-followup",
+  "n": 80,
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 4,
+    "noiseP": 0.0,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "seeds": [
+    {
+      "A": 215001,
+      "B": 217001
+    },
+    {
+      "A": 215011,
+      "B": 217011
+    },
+    {
+      "A": 215021,
+      "B": 217021
+    },
+    {
+      "A": 215031,
+      "B": 217031
+    },
+    {
+      "A": 215041,
+      "B": 217041
+    },
+    {
+      "A": 215051,
+      "B": 217051
+    },
+    {
+      "A": 215061,
+      "B": 217061
+    },
+    {
+      "A": 215071,
+      "B": 217071
+    },
+    {
+      "A": 215081,
+      "B": 217081
+    },
+    {
+      "A": 215091,
+      "B": 217091
+    },
+    {
+      "A": 215101,
+      "B": 217101
+    },
+    {
+      "A": 215111,
+      "B": 217111
+    },
+    {
+      "A": 215121,
+      "B": 217121
+    },
+    {
+      "A": 215131,
+      "B": 217131
+    },
+    {
+      "A": 215141,
+      "B": 217141
+    },
+    {
+      "A": 215151,
+      "B": 217151
+    },
+    {
+      "A": 215161,
+      "B": 217161
+    },
+    {
+      "A": 215171,
+      "B": 217171
+    },
+    {
+      "A": 215181,
+      "B": 217181
+    },
+    {
+      "A": 215191,
+      "B": 217191
+    },
+    {
+      "A": 215201,
+      "B": 217201
+    },
+    {
+      "A": 215211,
+      "B": 217211
+    },
+    {
+      "A": 215221,
+      "B": 217221
+    },
+    {
+      "A": 215231,
+      "B": 217231
+    },
+    {
+      "A": 215241,
+      "B": 217241
+    },
+    {
+      "A": 215251,
+      "B": 217251
+    },
+    {
+      "A": 215261,
+      "B": 217261
+    },
+    {
+      "A": 215271,
+      "B": 217271
+    },
+    {
+      "A": 215281,
+      "B": 217281
+    },
+    {
+      "A": 215291,
+      "B": 217291
+    },
+    {
+      "A": 215301,
+      "B": 217301
+    },
+    {
+      "A": 215311,
+      "B": 217311
+    },
+    {
+      "A": 215321,
+      "B": 217321
+    },
+    {
+      "A": 215331,
+      "B": 217331
+    },
+    {
+      "A": 215341,
+      "B": 217341
+    },
+    {
+      "A": 215351,
+      "B": 217351
+    },
+    {
+      "A": 215361,
+      "B": 217361
+    },
+    {
+      "A": 215371,
+      "B": 217371
+    },
+    {
+      "A": 215381,
+      "B": 217381
+    },
+    {
+      "A": 215391,
+      "B": 217391
+    },
+    {
+      "A": 215401,
+      "B": 217401
+    },
+    {
+      "A": 215411,
+      "B": 217411
+    },
+    {
+      "A": 215421,
+      "B": 217421
+    },
+    {
+      "A": 215431,
+      "B": 217431
+    },
+    {
+      "A": 215441,
+      "B": 217441
+    },
+    {
+      "A": 215451,
+      "B": 217451
+    },
+    {
+      "A": 215461,
+      "B": 217461
+    },
+    {
+      "A": 215471,
+      "B": 217471
+    },
+    {
+      "A": 215481,
+      "B": 217481
+    },
+    {
+      "A": 215491,
+      "B": 217491
+    },
+    {
+      "A": 215501,
+      "B": 217501
+    },
+    {
+      "A": 215511,
+      "B": 217511
+    },
+    {
+      "A": 215521,
+      "B": 217521
+    },
+    {
+      "A": 215531,
+      "B": 217531
+    },
+    {
+      "A": 215541,
+      "B": 217541
+    },
+    {
+      "A": 215551,
+      "B": 217551
+    },
+    {
+      "A": 215561,
+      "B": 217561
+    },
+    {
+      "A": 215571,
+      "B": 217571
+    },
+    {
+      "A": 215581,
+      "B": 217581
+    },
+    {
+      "A": 215591,
+      "B": 217591
+    },
+    {
+      "A": 215601,
+      "B": 217601
+    },
+    {
+      "A": 215611,
+      "B": 217611
+    },
+    {
+      "A": 215621,
+      "B": 217621
+    },
+    {
+      "A": 215631,
+      "B": 217631
+    },
+    {
+      "A": 215641,
+      "B": 217641
+    },
+    {
+      "A": 215651,
+      "B": 217651
+    },
+    {
+      "A": 215661,
+      "B": 217661
+    },
+    {
+      "A": 215671,
+      "B": 217671
+    },
+    {
+      "A": 215681,
+      "B": 217681
+    },
+    {
+      "A": 215691,
+      "B": 217691
+    },
+    {
+      "A": 215701,
+      "B": 217701
+    },
+    {
+      "A": 215711,
+      "B": 217711
+    },
+    {
+      "A": 215721,
+      "B": 217721
+    },
+    {
+      "A": 215731,
+      "B": 217731
+    },
+    {
+      "A": 215741,
+      "B": 217741
+    },
+    {
+      "A": 215751,
+      "B": 217751
+    },
+    {
+      "A": 215761,
+      "B": 217761
+    },
+    {
+      "A": 215771,
+      "B": 217771
+    },
+    {
+      "A": 215781,
+      "B": 217781
+    },
+    {
+      "A": 215791,
+      "B": 217791
+    }
+  ],
+  "pretrain": 15000,
+  "steps": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "bilateral_capacity.py": "05fa0810415bc52ebb89f4076fc49e10f5e7a4d4ff4e3c722d97b3a60ceb3e1d"
+  },
+  "analysisAtRegistration": {
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82"
+  },
+  "prior": {
+    "boundary052": "1d08b4bf8659d51c89ba5e870d9ba0119d094334f39d1fff2ffe4e7cc219afb1",
+    "selection060": "d56bb2ba2589d47bc37d31e07c527c4c7dd4910f7eed65361c4ae3dd23eca18b"
+  },
+  "details": {
+    "screen": [],
+    "protocolHash": "72d83a3f2fbf2be26ff4aceac4efef1c2753ca8b2bb397b021ca5da8754b0ff2"
+  },
+  "arms": [
+    "UL10",
+    "P10",
+    "N10",
+    "Keep65"
+  ],
+  "candidate": "N10",
+  "candidates": [],
+  "comparisons": [
+    [
+      "N10",
+      "Keep65",
+      "matchedGate"
+    ],
+    [
+      "N10",
+      "P10",
+      "matchedGate"
+    ],
+    [
+      "N10",
+      "UL10",
+      "unilateralGate"
+    ]
+  ],
+  "methods": {
+    "UL10": {
+      "lr": 10.0,
+      "unilateral": true,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "P10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "N10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Keep65": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    }
+  },
+  "memory": {
+    "UL10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "P10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "N10": {
+      "sender": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      }
+    },
+    "Keep65": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 16
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 4,
+        "bitsIfPacked": 12
+      }
+    }
+  },
+  "registeredUtc": "2026-12-26T04:41:05+00:00"
+}

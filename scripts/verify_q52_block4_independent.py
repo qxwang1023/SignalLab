@@ -26,6 +26,8 @@ import math
 import statistics as st
 from pathlib import Path
 
+from study_archive import read_study
+
 if not __debug__:
     raise RuntimeError("Run without -O so all assertions execute.")
 
@@ -69,7 +71,7 @@ def recompute_auc500(checkpoints: list[dict]) -> float:
 
 
 def verify_and_analyze_block4(run027_dir: Path, run028_dir: Path | None = None) -> dict:
-    d27 = json.loads((run027_dir / "results.json").read_text(encoding="utf-8"))
+    _, d27 = read_study(run027_dir, 27)
     rows27 = sorted(d27["records"].values(), key=lambda r: r["pairIndex"])
     assert [r["pairIndex"] for r in rows27] == list(range(20))
 
@@ -206,8 +208,8 @@ def verify_and_analyze_block4(run027_dir: Path, run028_dir: Path | None = None) 
 
     # --- Part 3: 3-Cycle Repeated Switching (runs/028) ---
     p3_summary = None
-    if run028_dir is not None and (run028_dir / "results.json").exists():
-        d28 = json.loads((run028_dir / "results.json").read_text(encoding="utf-8"))
+    if run028_dir is not None:
+        _, d28 = read_study(run028_dir, 28)
         rows28 = sorted(d28["records"].values(), key=lambda r: r["pairIndex"])
         assert [r["pairIndex"] for r in rows28] == list(range(20))
         # Verify exact seed parity with runs/027!
@@ -278,7 +280,9 @@ def main() -> int:
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
-    res = verify_and_analyze_block4(Path(args.run027), Path(args.run028) if args.run028 else None)
+    if not args.run027.strip() or not args.run028.strip():
+        ap.error("Both archived parts are required")
+    res = verify_and_analyze_block4(Path(args.run027), Path(args.run028))
     print("=== Q52 Block IV Independent Verification ===")
     for u in ("UL_S", "UL_R"):
         for sn in ("streamA", "streamB"):

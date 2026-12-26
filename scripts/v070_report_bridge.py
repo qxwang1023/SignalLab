@@ -1,34 +1,24 @@
 """
-SignalLab v0.7.0 Report Integration Bridge (Q50-Q53 + Y1-Y5).
+SignalLab v0.7.0 Report Integration Bridge (Q50-Q53 and Y1-Y14).
 
 Pure stdlib module imported by `report.py` to:
-1) Validate raw v0.7.0 run files (024..032) against their manifest & saved-logits/summary consistency.
+1) Validate raw v0.7.0 run files (024..045) against their manifest & saved-logits/summary consistency.
 2) Build the compact `v070BilateralStudies` payload for `reports/summary.json` and offline `data/experiment_data.js`
    (including per-pair, per-direction, per-checkpoint N/S/R/M/W arrays for interactive exploration without bloating size).
-3) Return the 4 warm-editorial v0.7.0 SVG chart files for transactional commit in `report.py`.
+3) Return the 5 v0.7.0 SVG chart files for transactional commit in `report.py`.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import v070_charts as v7c
+from study_archive import verified_reports
 
 
-def _load_opt(path: Path) -> Optional[Dict[str, Any]]:
-    if not path.exists():
-        return None
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _extract_compact_pairs(run_dir: Path, cps_keep: List[int]) -> Optional[List[Dict[str, Any]]]:
-    """Extract compact per-pair x direction x arm x checkpoint [N, S, R, M, W] arrays for offline UI."""
-    rp = run_dir / "results.json"
-    if not rp.exists():
-        return None
-    doc = json.loads(rp.read_text(encoding="utf-8"))
+def _extract_compact_pairs(doc: dict, cps_keep: List[int]) -> List[Dict[str, Any]]:
+    """Extract the very same bytes we checked, without re-opening the raw input."""
     rows = sorted(doc["records"].values(), key=lambda r: int(r["pairIndex"]))
     out = []
     for r in rows:
@@ -62,34 +52,40 @@ def _extract_compact_pairs(run_dir: Path, cps_keep: List[int]) -> Optional[List[
 
 
 def build_v070_bundle(root: Path, reports_dir: Path) -> Tuple[Optional[Dict[str, Any]], List[Tuple[str, str]]]:
-    q50 = _load_opt(reports_dir / "q50_block1_p50_confirm.json")
-    q51_b2 = _load_opt(reports_dir / "q51_block2_screening.json")
-    q51_b3 = _load_opt(reports_dir / "q51_block3_confirm.json")
-    q52 = _load_opt(reports_dir / "q52_return_and_switching.json")
-    q53 = _load_opt(reports_dir / "q53_boundaries.json")
-    q49 = _load_opt(reports_dir / "q49_v060_independent_audit.json")
-    y1 = _load_opt(reports_dir / "y1_recoding_and_frontier.json")
-    y2 = _load_opt(reports_dir / "y2_p50_failure_analysis.json")
-    y3 = _load_opt(reports_dir / "y3_old_rehearsal.json")
-    y4 = _load_opt(reports_dir / "y4_switch_sensitivity.json")
-    y5 = _load_opt(reports_dir / "y5_external_audit.json")
-    y6 = _load_opt(reports_dir / "y6_gentle_anchor_screen.json")
-    y7 = _load_opt(reports_dir / "y7_zero_storage_screen.json")
-    y7b = _load_opt(reports_dir / "y7b_lr_horizon_confirm.json")
-    y8 = _load_opt(reports_dir / "y8_phase_diagram.json")
-    y9 = _load_opt(reports_dir / "y9_continual_chain.json")
-    y10 = _load_opt(reports_dir / "y10_noisy_3cycle.json")
-    y11 = _load_opt(reports_dir / "y11_gradient_bifurcation.json")
-    y12 = _load_opt(reports_dir / "y12_norm_clamp.json")
-    y12b = _load_opt(reports_dir / "y12b_local_norm_confirm.json")
-    y13 = _load_opt(reports_dir / "y13_norm_control_screen.json")
-    y13b = _load_opt(reports_dir / "y13b_norm1000_lr10_confirm.json")
-    y13c = _load_opt(reports_dir / "y13c_stress_test.json")
-    y14 = _load_opt(reports_dir / "y14_sphere_robustness.json")
+    summaries, records = verified_reports(root, reports_dir)
+    q50 = summaries["q50_block1_p50_confirm.json"]
+    q51_b2 = summaries["q51_block2_screening.json"]
+    q51_b3 = summaries["q51_block3_confirm.json"]
+    q52 = summaries["q52_return_and_switching.json"]
+    q53 = summaries["q53_boundaries.json"]
+    q49 = summaries["q49_v060_independent_audit.json"]
+    y1 = summaries["y1_recoding_and_frontier.json"]
+    y2 = summaries["y2_p50_failure_analysis.json"]
+    y3 = summaries["y3_old_rehearsal.json"]
+    y4 = summaries["y4_switch_sensitivity.json"]
+    y5 = summaries["y5_external_audit.json"]
+    y6 = summaries["y6_gentle_anchor_screen.json"]
+    y7 = summaries["y7_zero_storage_screen.json"]
+    y7b = summaries["y7b_lr_horizon_confirm.json"]
+    # Keep the original artifact intact, but do not repeat its incorrect "unseen"
+    # claim in the interactive report. The early pilot used indices 0 and 1.
+    y8 = dict(summaries["y8_phase_diagram.json"],
+              seedRange="61001/62001 (20 pairs including two pilot seed pairs)",
+              pilotOverlapIndices=[0, 1])
+    y9 = summaries["y9_continual_chain.json"]
+    y10 = summaries["y10_noisy_3cycle.json"]
+    y11 = summaries["y11_gradient_bifurcation.json"]
+    y12 = summaries["y12_norm_clamp.json"]
+    y12b = summaries["y12b_local_norm_confirm.json"]
+    y13 = summaries["y13_norm_control_screen.json"]
+    y13b = summaries["y13b_norm1000_lr10_confirm.json"]
+    y13c = summaries["y13c_stress_test.json"]
+    y14 = summaries["y14_sphere_robustness.json"]
 
-    if not any([q50, q51_b2, q51_b3, q52, q53]):
-        return None, []
-
+    matched = y13b["pairedContrasts"]["P50_NORM_1000_LR10_minus_P50_LR10"]
+    if (y13b["gates"]["vs_P50_LR10_W_superiority_gt_2pp"] != (matched["W"]["ci95Low"] > 0.02)
+            or y13b["gates"]["vs_P50_LR10_N_nonInferior_gt_neg1pp"] != (matched["N"]["ci95Low"] > -0.01)):
+        raise ValueError("Inconsistent Y13b matched-rate decision")
     charts: List[Tuple[str, str]] = []
     if q50:
         charts.append(("q50_block1_p50_confirm.svg", v7c.build_q50_block1_svg(q50)))
@@ -104,11 +100,11 @@ def build_v070_bundle(root: Path, reports_dir: Path) -> Tuple[Optional[Dict[str,
 
     # Compact interactive pair drill-downs (Block I full checkpoints; Blocks II/III/V/VI at 5000 & 15000)
     drilldown = {
-        "block1_024": _extract_compact_pairs(root / "runs" / "024", [0, 50, 200, 500, 1000, 2000, 3000, 5000, 15000]),
-        "block2_025": _extract_compact_pairs(root / "runs" / "025", [5000, 15000]),
-        "block3_026": _extract_compact_pairs(root / "runs" / "026", [5000, 15000]),
-        "block5_029": _extract_compact_pairs(root / "runs" / "029", [5000, 15000]),
-        "block6_030": _extract_compact_pairs(root / "runs" / "030", [5000, 15000]),
+        "block1_024": _extract_compact_pairs(records["024"], [0, 50, 200, 500, 1000, 2000, 3000, 5000, 15000]),
+        "block2_025": _extract_compact_pairs(records["025"], [5000, 15000]),
+        "block3_026": _extract_compact_pairs(records["026"], [5000, 15000]),
+        "block5_029": _extract_compact_pairs(records["029"], [5000, 15000]),
+        "block6_030": _extract_compact_pairs(records["030"], [5000, 15000]),
     }
 
     # Compact Y2 (strip huge 200-step batch trajectories from browser JS to keep experiment_data.js fast & small)

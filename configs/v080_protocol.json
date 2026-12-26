@@ -1,0 +1,45 @@
+{
+  "schema": "signallab-bilateral-design-1",
+  "goal": "Retain the worse of two original partnerships at a fixed new-team accuracy budget.",
+  "base": {
+    "algoVersion": "py-ref-v1", "K": 8, "noiseP": 0.0, "lr": 8.0,
+    "batchSize": 25, "baselineWindow": 20, "entropyStart": 0.15, "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000, "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0, "marginalEntropyDecayEpisodes": 8000, "initScale": 0.05
+  },
+  "priorEpisodes": 15000,
+  "primary": 5000,
+  "pairDirectionOrder": ["AB", "BA"],
+  "directionsPerUnit": 2,
+  "defaultCheckpoints": [0, 50, 200, 500, 1000, 2000, 3000, 5000],
+  "screenCheckpoints": [0, 500, 1000, 2000, 5000],
+  "t975": {
+    "24": 2.0686576104190486, "40": 2.022690920036761,
+    "80": 1.9904502102301285, "120": 1.9800998764569397
+  },
+  "lowAtOrBelow": 0.125,
+  "matchedGate": {"N": -0.01, "W": 0.02},
+  "originalP50Gate": {"N": 0, "W": 0.02},
+  "unilateralGate": {"N": -0.03, "W": 0.05},
+  "screen": {"minNDelta": -0.0075, "minWDelta": 0.015, "maxExtraLowPairs": 0, "maxExtraLowDirections": 0},
+  "seeds": {
+    "base": 110001, "step": 10, "blockStep": 5000, "firstBlock": 46, "offsets": [0, 2000, 3500],
+    "pilot": [100001, 102001, 103501], "pilotPairs": 8
+  },
+  "blocks": {
+    "046": {"n": 80, "purpose": "replication", "arms": ["UL8", "UL10", "P8", "P10", "N8", "N10"]},
+    "047": {"n": 24, "purpose": "screen"},
+    "048": {"n": 24, "purpose": "refine"},
+    "049": {"n": 120, "purpose": "confirmation"},
+    "050": {"n": 40, "purpose": "horizon", "extraCheckpoints": [7500, 10000, 15000]},
+    "051": {"n": 40, "purpose": "noise", "noiseP": 0.2},
+    "052": {"n": 40, "purpose": "capacity", "K": 4},
+    "053": {"n": 40, "purpose": "chain", "teams": 3},
+    "054": {"n": 40, "purpose": "cycles"},
+    "055": {"n": 24, "purpose": "separate-channel-exploration"},
+    "056": {"n": 80, "purpose": "separate-channel-test"},
+    "057": {"n": 40, "purpose": "separate-channel-noise", "noiseP": 0.2},
+    "058": {"n": 40, "purpose": "additional-robustness"},
+    "059": {"n": 40, "purpose": "additional-robustness"}
+  }
+}

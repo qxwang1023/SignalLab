@@ -10,6 +10,37 @@
 
 ---
 
+## 0.8 · Can both players still work with their old teammates?
+
+[Open the partner studies](partners.html?lang=en) · [Replay hidden switches](returns.html?lang=en) · [Findings and trade-offs](reports/v080_findings.en.md) · [Protocol](configs/protocol_v080.md)
+
+Open either HTML page from disk or choose a situation in the [training lab](index.html?lang=en&guide=072#partner-guide) under **v0.8.0 Partner choices**. Start with 049 and then select 059 to compare final performance with actual hits during learning. Choose a bar to inspect a pair that lost ground, its seeds, directions and the separate roles.
+
+|Use case|Evidence and choice|
+|---|---|
+|Eight symbols, both old roles matter|In 049, on 120 new pairs Keep65 improved weaker-role retention from 34.31% to 42.62% and new accuracy from 97.42% to 97.76% vs N10. Training success fell by 1.37 pp|
+|Early rewards matter|In 059, on another 40 pairs Ease16 gained 5.31 pp in training success vs Keep65 while ending at a similar weaker-role score|
+|A shared probe schedule is feasible|On 80 pairs in 056, Split800 scored 45.69% on the weaker role and 95.33% during training. Each role uses about 131 extra packed bytes|
+|Finish adapting early|In [072](partners.html?lang=en#compact), freeze after 350 demonstrations each with 16 packed bytes per role. Final actions matched full training for all 240 pairs. Across 5,000 interactions, success rose 3.58 pp without noise and 3.99 pp with 20% noise. Most of the gain came from the freeze.|
+|Four symbols|In 067, [UL10@90](partners.html?lang=en#confidence) restored uncertain rows. Versus N10, N rose from 47.95% to 49.54%, W from 24.82% to 30.90%, and low directions fell from 16 to one. The effect did not transfer to eight symbols in 069|
+|Repeated visits|Reapplying Keep65 in 054 helps during return practice but harms reunion. Two preference maps help if identity is supplied. With hidden identity [inspect the first eight ticks](returns.html?lang=en#recovery). High totals can hide first-tick costs|
+|Two familiar contexts, synchronized changes|In 070, 80 pairs, [Cal1](returns.html?lang=en#calibration) worked on long visits under stable conditions. When noise rose from zero in training to 20% at test, Track increased the long-visit rate from 66.60% to 75.78%. Short visits differed|
+
+**Gains in the same pair.** In 049, Keep65 raised W for 95 of 120 pairs. New accuracy N also rose for 59 of those pairs and declined for 36. In 067, 86 of 120 pairs improved on both measures. Expand the overlap under the pair chart to step through the actual cases. [Compare action choices after training](partners.html?lang=en#deployment) on 160 additional pairs in 071. Original partners keep their usual behavior. Changing only the active Split800 roles to top actions improved both N and W in 80/80 pairs per cohort, averaging the two directions. One individual direction lost W. When Ease16 also took top actions, the N comparison was close to a tie. The scheduled probes were most useful for W and success during training.
+
+Statistical decisions use saved observations. Browser replay starts from the same pre-swap policies. Rounding can alter later sampling, so the page reports local discrepancies separately. Evidence is limited to this eight-target task.
+
+![Offline partner studies](assets/screenshot_v080_partners.png)
+
+<details>
+<summary>Hidden switches and mobile views</summary>
+
+![Replaying the two banks and their outcomes](assets/screenshot_v080_returns.png)
+
+<img src="assets/screenshot_v080_mobile.png" alt="Partner studies on mobile" width="320"> <img src="assets/screenshot_v080_returns_mobile.png" alt="Hidden returns on mobile" width="320">
+
+</details>
+
 ## Live Screenshots
 
 ![SignalLab Swapped Partner Collision](assets/screenshot_lab_swapped.png)
@@ -35,7 +66,7 @@ SignalLab cleanly separates its **zero-dependency offline web experience** from 
 | **Offline Web Lab & Unit Tests** (`index.html`, `tests/browser-tests.html`) | Any modern browser | **Zero external dependencies.** Works over `file://` (main-thread time-sliced fallback) and `http://`/`https://` (single Web Worker with automatic first-error recovery). |
 | **CLI Experiments & Core Tests** (`experiment.py`, `tests/test_core.py`) | Python 3.10+ (stdlib only) | No third-party packages required to run or resume experiments. |
 | **Statistical Reports & SVG Charts** (`report.py`) | Python 3.10+ (stdlib only; `scipy` optional) | Built-in exact incomplete-beta 95% Student-t matches `scipy.stats.t` to `5.77e-15`; runs cleanly even under `python -S`. |
-| **Automated Real-Browser QA** (`scripts/qa_browser_v070.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including exact 2 MiB UTF-8 download/upload round-trip, paused AB/BA readapt capacity-change sync, touch mobile, AXTree, intercepted Worker failure, 5-view v0.7.0 Bilateral & Switching Explorer, and 12 isolated fault-injection meta-checks). |
+| **Automated Real-Browser QA** (`scripts/qa_browser_v070.py`, `scripts/qa_partners.py`, `scripts/qa_returns.py`, `scripts/run_browser_tests.py`) | Local Chrome/Edge + Python `websocket-client` | Drives real Headless Chrome via CDP over both `file://` and temporary `127.0.0.1` HTTP (including exact 2 MiB UTF-8 download/upload round-trip, paused AB/BA readapt capacity-change sync, touch mobile, AXTree, intercepted Worker failure, 5-view v0.7.0 Bilateral & Switching Explorer, and 12 isolated fault-injection meta-checks). |
 | **Node.js CLI Wrappers** (`experiment.cjs`, `report.cjs`, `tests/core.test.cjs`) | Optional Node.js 18+ | Validates flags and delegates to the authoritative Python CLI (`SIGNALLAB_PYTHON`); executes standalone JS core tests via `node --test`. |
 
 Run `python scripts/check_env.py` at any time to verify which capabilities are active in your environment.
@@ -47,7 +78,7 @@ Run `python scripts/check_env.py` at any time to verify which capabilities are a
 To avoid conflating different guarantees, SignalLab distinguishes three explicit workflows:
 
 1. **Snapshot Loading (Immediate, Exact):** Opening [index.html](index.html) or importing a versioned JSON snapshot loads exact frozen logits and reproduces analytical and greedy accuracy immediately without retraining.
-2. **Report Rebuild (Deterministic From Archived Runs):** Running `python report.py` (or `node report.cjs`) on archived `runs/*` directories deterministically rebuilds all **30** deliverables (16 baseline files + 2 factorial files + 4 seven-arm mechanism/retention/gradient files + 3 v0.6.0 retention/confirmation/return SVGs + 5 v0.7.0 bilateral/switching/boundary/mechanism SVGs, 17 SVG charts total, plus CSVs, [reports/summary.json](reports/summary.json), and offline browser bundles `data/*.js`), using a single statistical source recomputed from raw direction arrays, frozen config/registry binding, cross-study disjointness checks, universal entropy-greedy mathematical bounds, and transactional staging with automatic rollback on failure.
+2. **Report generation**  `python report.py` or `node report.cjs` verifies runs, frozen references and study files before writing 46 web, report and chart outputs together. Ordinary reporting reads the verified studies. The four 0.8 rebuild commands below recompute all 14 study files from raw policies and traces.
 3. **Retraining From Seeds (Four Explicit Execution Paths):**
    - **Python Reference (`py-ref-v1`, Python 3.14.6, default):** Restores exact canonical floating-point summation order with fast inline integer Mulberry32 PRNG. Full 60-pair retraining in `runs/008` reproduces all **240/240** `AA/BB/AB/BA` values of historical `runs/004` to **`max |diff| = 0.000e+00`** (verified in [reports/q14_verification.json](reports/q14_verification.json)); on reference trace `K=4, pair 17 (1171/2171)`, `AB = 31.5241%`.
    - **Legacy Python (`py-fast-v2`):** Preserves exact arithmetic order of historical read-only `runs/005_full`, `runs/006`, and `runs/007`.
@@ -63,6 +94,13 @@ python scripts/check_env.py
 # 2. Run master acceptance suite (distinguishes PASS / FAIL / NOT_EXECUTED; verifies archive restore across working copy, LF & CRLF)
 python scripts/verify_all.py
 
+# 2a. Check version 008 in isolation. Full restore also needs the indexed runs.
+python scripts/save_version.py --verify 008
+python scripts/verify_version_restore.py 008
+
+# 2b. Retrain 024–045 in a new location under .tmp. Append --resume if interrupted.
+python -S -u scripts/retrain_v070.py --work-dir .tmp/fresh-legacy
+
 # 3. Verify archived runs (read-only) vs retrain from scratch into TRULY EMPTY new directories
 python scripts/verify_q14_full.py
 python scripts/verify_repro_integrity.py
@@ -71,7 +109,7 @@ python experiment.py --mode forgetting --config configs/forgetting.json --algo-v
 python experiment.py --mode forgetting_factorial --config configs/forgetting_factorial.json --algo-version py-ref-v1 --run-dir runs/repro_factorial_new --minutes 10
 python experiment.py --mode forgetting_mechanisms --config configs/forgetting_mechanisms.json --algo-version py-ref-v1 --run-dir runs/repro_mechanisms_new --minutes 10
 
-# 4. Run blank-slate diagnostic rebuild, generate all 30 reports/SVGs/offline bundles & run independent verifiers
+# 4. Run blank-slate diagnostic rebuild, generate all 46 reports/SVGs/offline bundles & run independent verifiers
 python scripts/rebuild_diagnostics.py
 python -S report.py
 python -S scripts/verify_q34_q35_independent.py
@@ -83,11 +121,22 @@ python -S scripts/verify_q53_boundaries_independent.py
 python -S scripts/verify_y13b_confirm_independent.py
 python scripts/verify_v070_clean_retrain_spotcheck.py
 python scripts/run_y5_external_audit.py
+
+# Recompute 0.8 studies from raw evidence. Full training replay is documented in the findings.
+python -S scripts/build_bilateral_release.py --verify
+python -S scripts/build_returns.py --verify
+python -S scripts/build_selective.py --verify
+python -S scripts/build_deployment.py --verify
+python -S scripts/joint_outcomes.py
+python -S scripts/deployment_limits.py
+python -S scripts/balance_codes.py
 ```
 
 ---
 
 ## Experiment Mechanics & Exact Formulas
+
+This section describes the training lab defaults. Counters across episodes, strength controls, two preference maps and joint probes apply only in the corresponding extensions.
 
 - **Task World:** 8 equiprobable objects (`2 colors × 4 geometric shapes`). Each color carries a distinct SVG fill texture (Vermilion with diagonal stripes; Teal with dots) for color-vision accessibility.
 - **Strict Anti-Leakage:** Sender observes only target class $t \in \{0,\dots,7\}$ and emits 1 discrete symbol $m \in \{0,\dots,K-1\}$ ($K \in \{2, 4, 8\}$). Receiver observes only received symbol $m'$ and 8 candidates in independently shuffled display slots. Episodes are memoryless with shared reward $r \in \{0, 1\}$. Training, evaluation, display shuffling, and "I Guess" use separate deterministic Mulberry32 PRNG streams.
@@ -312,16 +361,14 @@ All pre-registered confirmatory blocks (`Q50–Q53`) are reported strictly separ
    - **`Y1` Exact `8!` Combinatorial Frontier (`K=4` brute-force `100/100` exact):** Even an **omniscient offline oracle** constrained to a single deterministic `8×8` bijection with `N = 100%` averages at most **`maxW = 46.88%`** (`maxM = 55.94%`). Purely local `P50` already captures **`67.3%`** of that oracle frontier (`W_greedy = 31.56%`) vs `UL_S`/`SH_S` (`11.88%`, `25.3%`).
    - **`Y2–Y5`:** Pre-swap `initCompat` strongly predicts `P50 W` (`r = +0.572` / `+0.634`); interleaved 5% old-partner rehearsal (`Y3`, `runs/031`, extra access disclosed) nudges `W` `26.75% → 29.51%` (`4/40`) whereas end-loaded 5% and 10% do not; `Y4` (`runs/032`) confirms `reshrink − fresh ≈ 0` (`−0.02` to `−0.37 pp`) across all 4 `(entropy clock × baseline)` reset combinations; `Y5` external-user standalone reader audit passes all checks (`max|err| ≤ 1.11e-15`, CRLF, Chinese/space paths, read-only input, fault rejections, and live Chrome ZH→EN round-trip).
 
-5. **Post-Q51 Mechanistic Breakthrough: Gradient-Norm Bifurcation, Causal Hop-2 Rescue & Large-Sample Sphere-Norm Confirmation (`Y6–Y14`, `runs/033`–`045`, strictly separate from frozen Q50–Q51):**
+5. **Post-Q51 studies** (Y6–Y14, `runs/033`–`045`)
 
-![Gradient-Norm Bifurcation, Causal Hop-2 Rescue, and Large-Sample Sphere-Norm Confirmation](reports/charts/v070_y11_y13_discovery.svg)
+![Gradients, switches and norm control](reports/charts/v070_y11_y13_discovery.svg)
 
-   - **Unified Norm-Parity Mechanism (`Y6–Y11`, `runs/033`–`039`):** Constant and early-decayed local self-anchors (`Y6`, `runs/033`) trace a strict `N–W` trade-off (`0/7` qualified). Long-horizon `15,000`-ep runs (`Y7b`, `runs/035`) prove `P50`'s 5k `N` deficit is purely transient (`P50 @15k = 99.61%` vs `UL_S 99.61%`, `+0.00 pp`, while holding `W = 30.85%` with zero drift). Phase-diagram completion (`Y8`, `runs/036`) shows no-shrink `A` (`22.54%/18.01%`) dominates `P50` (`20.94%/13.94%`) under binary bottleneck `K=2`, and `p=0.1` sits smoothly between `p=0` and `p=0.2` (`N −3.78 pp`, `W +17.29 pp`). Direct gradient tracing (`Y11`, `runs/039`) shows a mild `0.54` norm ratio (`AS_35_65`) immediately flips into an `80%/20%` gradient share by `ep 25–500` (`W = 9.49%`), and `P50` collapses bifurcate during `ep 200–1000`. In 3-team continual transfer (`Y9` `runs/037`, `Y11 Part B` `runs/039`), post-Hop-1 veterans enter Hop 2 with norm ratio `0.777` vs fresh Team C, causing naive `P50` to overwrite the veteran (`W = 15.97%`, `freshC = 89.25%`); matching norms (`P50_HOP2_NORM_MATCH`, 0 weight backups) **causally doubled Hop-2 `W` to `32.33%` (`+16.36 pp [+13.01, +19.70]`) and 2-hop Team A retention from `13.06%` to `27.01%` (`31.62%` for `TARGET_NORM`)**.
-   - **Sphere-Norm Clamping Discovery & Large-Sample `n=40` Fair-Matched Confirmation (`Y12–Y13b`, `runs/040`–`043`):** Clamping each agent's centered Frobenius logit norm locally to its own initial post-shrink scalar `||L(0+)||_F` during `ep ≤ 1000` (**1 scalar float per agent, 0 weight backups, 0 opponent access**) eliminated low-score collapses (`0/80` vs `9/80` for `P50` in `Y12b runs/041`, `W +4.60 pp`), though exact projection slowed tangential step size (`9/80` `7/8` collisions). Compensating tangential step size with `lr = 10.0` (**`P50_NORM_1000_LR10`**) was locked and tested on **`n=40` completely unseen pairs (`80` directions, `Y13b runs/043`, raw-logits `max|err| = 5.55e-16`)** against BOTH canonical (`lr=8`) and matched (`lr=10`) controls:
-     - **Strictly dominates canonical `P50`:** `N = +0.71 pp [+0.05, +1.38]` (`97.52%` vs `96.81%`), **`W = +4.82 pp [+2.47, +7.17]`** (`32.32%` vs `27.50%`, `34/40+`), low-score dirs `3/80` vs `7/80`, collisions `1/80` vs `2/80`.
-     - **Passes Block I dual gates vs BOTH `UL_S` (`lr=8`) and fair-matched `UL_S_LR10` (`lr=10`):** `N = −1.08 [−1.68, −0.48]` / `−1.27 [−1.87, −0.67]`, `W = +22.51 [+19.67, +25.35]` (`40/40+` vs both).
-     - **Beats fair-matched `P50_LR10` on `W`:** `+3.58 pp [+0.55, +6.61]` (`3/80` vs `6/80` low dirs) with `N = −0.16 pp [−0.73, +0.41]`.
-   - **Multi-Regime Stress & Robustness Plateau (`Y13c` `runs/044`, `Y14` `runs/045`, `n=20` each):** Under `K=8, p=0.2` noise, `P50_NORM_1000_LR10` cut `P50`'s noise deficit by 72% (`N = 76.78%` vs `73.03%`, **`+3.75 pp [+1.80, +5.70]`**; `W = 29.23%`, `2/40` low dirs); under `K=4` it raised both `N` (`+0.60 pp [+0.30, +0.90]`) and `W` (`25.34%`, `1/40`); across `T_clamp ∈ {400, 800, 1000, 1200, 1600}` it forms a broad flat plateau (`W = 34.6%–35.2%`, `N = 97.3%–97.9%`), holds `N = 99.69%` (`0/40` coll) & `W = 35.11%` at `15k` ep (zero drift), beats `P50` on bilateral return & switch-back, and replicates Hop-2 rescue (`W = 33.35%`, `vetBack0 = 29.51%`). Clean-room bit-exact re-training (`scripts/verify_v070_clean_retrain_spotcheck.py`) confirmed `max|diff| = 0.000e+00` across all 9/9 major v0.7.0 runs (`024–030, 041, 043`).
+- Studies 033–039 explored self-anchoring, horizons, signal capacity and sequential switches. The first two pairs in 036 reused pilot seeds. Some 039 second-hop streams included method names, and a control read a partner norm. Their contrasts motivate follow-up tests.
+- In 040–043 each player could regulate its own strength locally. The 1,000-episode hold with rate 10 reached 97.52% N and 32.32% W on 40 pairs in 043, with 3/80 low directions. Both sender-only contrasts met the original Block I thresholds.
+- Against rate-8 P50, the 043 differences in N and W were +0.71 and +4.82 pp. Against rate-10 P50, they were −0.16 [−0.73, 0.41] and +3.58 [0.55, 6.61]. The W lower limit missed +2. Some contrasts in 044 and 045 also differed in learning rate or random stream.
+- The independent rate-matched study 046 used 80 new pairs. Its W interval [1.88, 6.74] pp also missed the required lower limit. See the [subsequent tests and individual failures](reports/v080_findings.en.md).
 
 ### 3. Fixed Isolated Pairs vs Rotating 3×3 Community (`runs/005_full`, $n = 12$ independent population pairs)
 

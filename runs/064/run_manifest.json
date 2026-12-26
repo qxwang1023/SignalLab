@@ -1,0 +1,14 @@
+{
+  "schema": "unannounced-returns-1",
+  "block": "064",
+  "plan": "8b74ec2746d8f3da475a5ae991c66c0a56ea6bf5e4b7816475ab1fd8e2da8fe8",
+  "arms": [
+    "Current",
+    "Original",
+    "Known",
+    "Toggle",
+    "Conflict3"
+  ],
+  "n": 80,
+  "record": "Each byte covers two ticks. Low nibble first. See returns.md."
+}

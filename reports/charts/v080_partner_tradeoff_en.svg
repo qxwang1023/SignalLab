@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 850" width="1280" height="850" role="img" aria-labelledby="title desc">
+<title id="title">New and old partners after a swap</title><desc id="desc">Each row compares two methods. Dots show pair averages and bars show 95% intervals in percentage points.</desc>
+<rect width="1280" height="850" rx="20" fill="#fafaf5"/>
+<g font-family="Segoe UI, Microsoft YaHei UI, Noto Sans CJK SC, sans-serif" font-variant-numeric="tabular-nums">
+<text x="34" y="37" text-anchor="start" font-size="14" font-weight="700" fill="#00695c">SIGNALLAB     /     0.8     ·     INDEPENDENT SAMPLES</text>
+<text x="32" y="82" text-anchor="start" font-size="32" font-weight="700" fill="#172f31">New and old partners after a swap</text>
+<text x="34" y="116" text-anchor="start" font-size="17" font-weight="400" fill="#456366">First method minus second. Dots show paired differences, bars show 95% intervals in pp. Dashed lines mark the required lower limits.</text>
+<text x="34" y="166" text-anchor="start" font-size="17" font-weight="700" fill="#172f31">Study and reference</text>
+<text x="327" y="166" text-anchor="middle" font-size="16" font-weight="650" fill="#172f31">Pairs</text>
+<rect x="23" y="264" width="1234" height="60" rx="5" fill="#e9f2eb"/>
+<rect x="23" y="384" width="1234" height="60" rx="5" fill="#e9f2eb"/>
+<rect x="23" y="504" width="1234" height="60" rx="5" fill="#e9f2eb"/>
+<rect x="23" y="624" width="1234" height="60" rx="5" fill="#e9f2eb"/>
+<text x="394" y="166" text-anchor="start" font-size="17" font-weight="700" fill="#172f31">New partner N</text>
+<path d="M443.67 202L443.67 744" stroke="#a54e26" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="443.6666666666667" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#a54e26">-1</text>
+<path d="M493.33 202L493.33 744" stroke="#cedbd6" stroke-width="1"/>
+<text x="493.3333333333333" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">-0.5</text>
+<path d="M543.00 202L543.00 744" stroke="#889e99" stroke-width="1"/>
+<text x="543.0" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">0</text>
+<path d="M592.67 202L592.67 744" stroke="#cedbd6" stroke-width="1"/>
+<text x="592.6666666666666" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">0.5</text>
+<path d="M642.33 202L642.33 744" stroke="#cedbd6" stroke-width="1"/>
+<text x="642.3333333333334" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">1</text>
+<text x="34" y="231" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">046    N10 − P10</text>
+<text x="34" y="251" text-anchor="start" font-size="14" font-weight="400" fill="#456366">Matched learning rate</text>
+<text x="327" y="239" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">80</text>
+<g><title>N -0.393 [-0.775, -0.012]</title>
+<path d="M466.04 234L541.81 234" stroke="#00695c" stroke-width="3.5"/>
+<path d="M466.04 228L466.04 240" stroke="#00695c" stroke-width="2"/>
+<path d="M541.81 228L541.81 240" stroke="#00695c" stroke-width="2"/>
+<circle cx="503.923" cy="234" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="240" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">-0.39</text>
+<text x="34" y="291" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">049    Keep65 − N10</text>
+<text x="34" y="311" text-anchor="start" font-size="14" font-weight="400" fill="#456366">Independent test</text>
+<text x="327" y="299" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">120</text>
+<g><title>N +0.336 [+0.003, +0.670]</title>
+<path d="M543.28 294L609.56 294" stroke="#00695c" stroke-width="3.5"/>
+<path d="M543.28 288L543.28 300" stroke="#00695c" stroke-width="2"/>
+<path d="M609.56 288L609.56 300" stroke="#00695c" stroke-width="2"/>
+<circle cx="576.419" cy="294" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="300" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+0.34</text>
+<text x="34" y="351" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">050    Keep65 − N10</text>
+<text x="34" y="371" text-anchor="start" font-size="14" font-weight="400" fill="#456366">15,000 episodes</text>
+<text x="327" y="359" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">40</text>
+<g><title>N +0.004 [-0.002, +0.010]</title>
+<path d="M542.80 354L543.96 354" stroke="#00695c" stroke-width="3.5"/>
+<path d="M542.80 348L542.80 360" stroke="#00695c" stroke-width="2"/>
+<path d="M543.96 348L543.96 360" stroke="#00695c" stroke-width="2"/>
+<circle cx="543.378" cy="354" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="360" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">≈ 0</text>
+<text x="34" y="411" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">051    Keep65 − N10</text>
+<text x="34" y="431" text-anchor="start" font-size="14" font-weight="400" fill="#456366">20% noise</text>
+<text x="327" y="419" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">40</text>
+<g><title>N +0.553 [-0.058, +1.163]</title>
+<path d="M537.27 414L658.53 414" stroke="#00695c" stroke-width="3.5"/>
+<path d="M537.27 408L537.27 420" stroke="#00695c" stroke-width="2"/>
+<path d="M658.53 408L658.53 420" stroke="#00695c" stroke-width="2"/>
+<circle cx="597.901" cy="414" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="420" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+0.55</text>
+<text x="34" y="471" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">052    Keep65 − N10</text>
+<text x="34" y="491" text-anchor="start" font-size="14" font-weight="400" fill="#456366">Four signals</text>
+<text x="327" y="479" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">40</text>
+<g><title>N +0.171 [+0.015, +0.326]</title>
+<path d="M544.54 474L575.40 474" stroke="#00695c" stroke-width="3.5"/>
+<path d="M544.54 468L544.54 480" stroke="#00695c" stroke-width="2"/>
+<path d="M575.40 468L575.40 480" stroke="#00695c" stroke-width="2"/>
+<circle cx="559.971" cy="474" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="480" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+0.17</text>
+<text x="34" y="531" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">061    N10 − Keep65</text>
+<text x="34" y="551" text-anchor="start" font-size="14" font-weight="400" fill="#456366">Four signals, reversed</text>
+<text x="327" y="539" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">80</text>
+<g><title>N -0.076 [-0.193, +0.041]</title>
+<path d="M523.82 534L547.06 534" stroke="#00695c" stroke-width="3.5"/>
+<path d="M523.82 528L523.82 540" stroke="#00695c" stroke-width="2"/>
+<path d="M547.06 528L547.06 540" stroke="#00695c" stroke-width="2"/>
+<circle cx="535.436" cy="534" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="540" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">-0.08</text>
+<text x="34" y="591" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">059    Ease16 − N10</text>
+<text x="34" y="611" text-anchor="start" font-size="14" font-weight="400" fill="#456366">Accelerated vs original</text>
+<text x="327" y="599" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">40</text>
+<g><title>N +0.476 [-0.116, +1.068]</title>
+<path d="M531.44 594L649.07 594" stroke="#00695c" stroke-width="3.5"/>
+<path d="M531.44 588L531.44 600" stroke="#00695c" stroke-width="2"/>
+<path d="M649.07 588L649.07 600" stroke="#00695c" stroke-width="2"/>
+<circle cx="590.256" cy="594" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="600" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+0.48</text>
+<text x="34" y="651" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">056    Split800 − Keep65</text>
+<text x="34" y="671" text-anchor="start" font-size="14" font-weight="400" fill="#456366">Shared probe schedule</text>
+<text x="327" y="659" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">80</text>
+<g><title>N -0.582 [-0.640, -0.523]</title>
+<path d="M479.38 654L491.08 654" stroke="#00695c" stroke-width="3.5"/>
+<path d="M479.38 648L479.38 660" stroke="#00695c" stroke-width="2"/>
+<path d="M491.08 648L491.08 660" stroke="#00695c" stroke-width="2"/>
+<circle cx="485.231" cy="654" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="660" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">-0.58</text>
+<text x="34" y="711" text-anchor="start" font-size="16" font-weight="650" fill="#172f31">057    Split800 − Keep65</text>
+<text x="34" y="731" text-anchor="start" font-size="14" font-weight="400" fill="#456366">Probes with 20% noise</text>
+<text x="327" y="719" text-anchor="middle" font-size="16" font-weight="600" fill="#172f31">40</text>
+<g><title>N -0.519 [-0.826, -0.211]</title>
+<path d="M460.91 714L522.04 714" stroke="#00695c" stroke-width="3.5"/>
+<path d="M460.91 708L460.91 720" stroke="#00695c" stroke-width="2"/>
+<path d="M522.04 708L522.04 720" stroke="#00695c" stroke-width="2"/>
+<circle cx="491.479" cy="714" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="769" y="720" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">-0.52</text>
+<text x="832" y="166" text-anchor="start" font-size="17" font-weight="700" fill="#172f31">Weaker old role W</text>
+<path d="M832.00 202L832.00 744" stroke="#cedbd6" stroke-width="1"/>
+<text x="832.0" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">-4</text>
+<path d="M914.00 202L914.00 744" stroke="#889e99" stroke-width="1"/>
+<text x="914.0" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">0</text>
+<path d="M955.00 202L955.00 744" stroke="#a54e26" stroke-width="1.6" stroke-dasharray="5 5"/>
+<text x="955.0" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#a54e26">2</text>
+<path d="M996.00 202L996.00 744" stroke="#cedbd6" stroke-width="1"/>
+<text x="996.0" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">4</text>
+<path d="M1078.00 202L1078.00 744" stroke="#cedbd6" stroke-width="1"/>
+<text x="1078.0" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">8</text>
+<path d="M1160.00 202L1160.00 744" stroke="#cedbd6" stroke-width="1"/>
+<text x="1160.0" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#456366">12</text>
+<g><title>W +4.312 [+1.882, +6.742]</title>
+<path d="M952.58 234L1052.21 234" stroke="#a54e26" stroke-width="3.5"/>
+<path d="M952.58 228L952.58 240" stroke="#a54e26" stroke-width="2"/>
+<path d="M1052.21 228L1052.21 240" stroke="#a54e26" stroke-width="2"/>
+<circle cx="1002.394" cy="234" r="6" fill="#a54e26" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="240" text-anchor="end" font-size="17" font-weight="700" fill="#a54e26">+4.31</text>
+<g><title>W +8.315 [+6.552, +10.079]</title>
+<path d="M1048.32 294L1120.62 294" stroke="#00695c" stroke-width="3.5"/>
+<path d="M1048.32 288L1048.32 300" stroke="#00695c" stroke-width="2"/>
+<path d="M1120.62 288L1120.62 300" stroke="#00695c" stroke-width="2"/>
+<circle cx="1084.466" cy="294" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="300" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+8.32</text>
+<g><title>W +6.525 [+3.350, +9.700]</title>
+<path d="M982.67 354L1112.85 354" stroke="#00695c" stroke-width="3.5"/>
+<path d="M982.67 348L982.67 360" stroke="#00695c" stroke-width="2"/>
+<path d="M1112.85 348L1112.85 360" stroke="#00695c" stroke-width="2"/>
+<circle cx="1047.761" cy="354" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="360" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+6.52</text>
+<g><title>W +5.695 [+3.465, +7.925]</title>
+<path d="M985.03 414L1076.45 414" stroke="#00695c" stroke-width="3.5"/>
+<path d="M985.03 408L985.03 420" stroke="#00695c" stroke-width="2"/>
+<path d="M1076.45 408L1076.45 420" stroke="#00695c" stroke-width="2"/>
+<circle cx="1030.744" cy="414" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="420" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+5.69</text>
+<g><title>W -0.658 [-2.192, +0.876]</title>
+<path d="M869.07 474L931.95 474" stroke="#a54e26" stroke-width="3.5"/>
+<path d="M869.07 468L869.07 480" stroke="#a54e26" stroke-width="2"/>
+<path d="M931.95 468L931.95 480" stroke="#a54e26" stroke-width="2"/>
+<circle cx="900.510" cy="474" r="6" fill="#a54e26" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="480" text-anchor="end" font-size="17" font-weight="700" fill="#a54e26">-0.66</text>
+<g><title>W +0.408 [-1.201, +2.017]</title>
+<path d="M889.38 534L955.34 534" stroke="#a54e26" stroke-width="3.5"/>
+<path d="M889.38 528L889.38 540" stroke="#a54e26" stroke-width="2"/>
+<path d="M955.34 528L955.34 540" stroke="#a54e26" stroke-width="2"/>
+<circle cx="922.361" cy="534" r="6" fill="#a54e26" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="540" text-anchor="end" font-size="17" font-weight="700" fill="#a54e26">+0.41</text>
+<g><title>W +8.058 [+5.100, +11.017]</title>
+<path d="M1018.55 594L1139.84 594" stroke="#00695c" stroke-width="3.5"/>
+<path d="M1018.55 588L1018.55 600" stroke="#00695c" stroke-width="2"/>
+<path d="M1139.84 588L1139.84 600" stroke="#00695c" stroke-width="2"/>
+<circle cx="1079.197" cy="594" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="600" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+8.06</text>
+<g><title>W +5.563 [+4.076, +7.050]</title>
+<path d="M997.55 654L1058.52 654" stroke="#00695c" stroke-width="3.5"/>
+<path d="M997.55 648L997.55 660" stroke="#00695c" stroke-width="2"/>
+<path d="M1058.52 648L1058.52 660" stroke="#00695c" stroke-width="2"/>
+<circle cx="1028.032" cy="654" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="660" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+5.56</text>
+<g><title>W +5.238 [+3.585, +6.890]</title>
+<path d="M987.50 714L1055.24 714" stroke="#00695c" stroke-width="3.5"/>
+<path d="M987.50 708L987.50 720" stroke="#00695c" stroke-width="2"/>
+<path d="M1055.24 708L1055.24 720" stroke="#00695c" stroke-width="2"/>
+<circle cx="1021.370" cy="714" r="6" fill="#00695c" stroke="#fafaf5" stroke-width="1.5"/></g>
+<text x="1237" y="720" text-anchor="end" font-size="17" font-weight="700" fill="#00695c">+5.24</text>
+<path d="M32.00 753L1240.00 753" stroke="#d2dfd9" stroke-width="1"/>
+<text x="34" y="784" text-anchor="start" font-size="16" font-weight="600" fill="#172f31">A lower limit must exceed −1 pp for N and +2 pp for W. Brown marks a missed threshold.</text>
+<text x="34" y="816" text-anchor="start" font-size="15" font-weight="400" fill="#456366">Average AB and BA per pair. All rows use 5,000 episodes except 050. Samples stay separate. See the report for risk and training costs.</text>
+</g></svg>

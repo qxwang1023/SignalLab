@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
 import run_validation as rv
+from study_archive import read_resume
 from run_v070_study import ONE_SHOT_FULL_ALPHA, atomic_write_json, atomic_write_pretty_json, get_v070_arm_spec, lf_sha256
 
 STOP_FILE = ROOT / "STOP_REQUESTED"
@@ -517,13 +518,10 @@ def main() -> int:
         if not args.resume:
             print(f"[ERROR] {run_dir} is non-empty; pass --resume.", file=sys.stderr)
             return 2
-        old_m = json.loads(mp.read_text(encoding="utf-8"))
-        if old_m.get("planHash") != plan_hash or old_m.get("coreLfSha256") != manifest["coreLfSha256"] or old_m.get("runnerLfSha256") != manifest["runnerLfSha256"]:
-            print("[ERROR] Manifest/core/runner hash mismatch on --resume!", file=sys.stderr)
-            return 2
-        store = json.loads(rp.read_text(encoding="utf-8"))
-        if store.get("planHash") != plan_hash:
-            print("[ERROR] results.json planHash mismatch!", file=sys.stderr)
+        try:
+            store = read_resume(run_dir, plan_hash, __file__)
+        except (KeyError, TypeError, ValueError) as exc:
+            print(f"[ERROR] Cannot resume {run_dir}: {exc}", file=sys.stderr)
             return 2
     else:
         run_dir.mkdir(parents=True, exist_ok=True)

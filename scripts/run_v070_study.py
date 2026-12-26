@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
 import run_validation as rv
+from study_archive import read_resume
 
 STOP_FILE = ROOT / "STOP_REQUESTED"
 ONE_SHOT_FULL_ALPHA = 0.96 ** 80  # exact 80-batch decay equivalent (~0.03816793334918432)
@@ -498,7 +499,8 @@ def main() -> int:
             print(f"[ERROR] Run dir '{run_dir}' is non-empty; pass --resume or use a fresh directory.", file=sys.stderr)
             return 2
         try:
-            _, store = validate_v070_run_dir(run_dir, expected_manifest=manifest, require_complete=False)
+            store = read_resume(run_dir, manifest["planHash"], __file__)
+            validate_v070_run_dir(run_dir, require_complete=False)
         except Exception as exc:
             print(f"[ERROR] Validation failed before --resume: {exc}", file=sys.stderr)
             return 2
@@ -638,7 +640,7 @@ def main() -> int:
         print(f"[{spec['studyId']}] Chaos invariant check PASS ({store['chaosInvariantCheck']['count']} cases == exact 12.50%)")
 
     # Self-validate final store
-    validate_v070_run_dir(run_dir, expected_manifest=manifest, require_complete=(len(store["records"]) == int(spec["numSeedPairs"])))
+    validate_v070_run_dir(run_dir, require_complete=(len(store["records"]) == int(spec["numSeedPairs"])))
     print(f"[DONE] {spec['studyId']} run_dir={run_dir} | newly_run={newly_run}, skipped={skipped}, total={len(store['records'])}/{spec['numSeedPairs']}")
     return 0
 

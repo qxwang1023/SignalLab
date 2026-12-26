@@ -1,0 +1,1805 @@
+{
+  "schema": "signallab-deployment-1",
+  "blocks": {
+    "071": {
+      "result": {
+        "block": "071",
+        "n": 160,
+        "arms": [
+          "N10",
+          "Keep65",
+          "Ease16",
+          "Whole",
+          "Split800"
+        ],
+        "readouts": [
+          "sampled",
+          "sender",
+          "receiver",
+          "both"
+        ],
+        "candidate": "Split800/both",
+        "references": {
+          "method": "Ease16/both",
+          "readout": "Split800/sampled",
+          "allocation": "Whole/both",
+          "keep": "Keep65/both",
+          "norm": "N10/both"
+        },
+        "memory": {
+          "N10": {
+            "sender": {
+              "float64": 1,
+              "indices": 0,
+              "bitsIfPacked": 64
+            },
+            "receiver": {
+              "float64": 1,
+              "indices": 0,
+              "bitsIfPacked": 64
+            }
+          },
+          "Keep65": {
+            "sender": {
+              "float64": 0,
+              "indices": 8,
+              "bitsIfPacked": 24
+            },
+            "receiver": {
+              "float64": 0,
+              "indices": 8,
+              "bitsIfPacked": 24
+            }
+          },
+          "Ease16": {
+            "sender": {
+              "float64": 0,
+              "indices": 8,
+              "bitsIfPacked": 24
+            },
+            "receiver": {
+              "float64": 0,
+              "indices": 8,
+              "bitsIfPacked": 24
+            }
+          },
+          "Whole": {
+            "sender": {
+              "float64": 0,
+              "indices": 8,
+              "int16": 64,
+              "bitsIfPacked": 1048
+            },
+            "receiver": {
+              "float64": 0,
+              "indices": 8,
+              "int16": 64,
+              "bitsIfPacked": 1048
+            }
+          },
+          "Split800": {
+            "sender": {
+              "float64": 0,
+              "indices": 8,
+              "int16": 64,
+              "bitsIfPacked": 1048
+            },
+            "receiver": {
+              "float64": 0,
+              "indices": 8,
+              "int16": 64,
+              "bitsIfPacked": 1048
+            }
+          }
+        },
+        "cohorts": {
+          "clean": {
+            "n": 80,
+            "noiseP": 0.0,
+            "scores": {
+              "N10/sampled": {
+                "N": 0.9778038136483155,
+                "S": 0.540553135855213,
+                "R": 0.4649308501846506,
+                "W": 0.3384559841115946,
+                "success": 0.75829625,
+                "lowDirections": 5,
+                "anyLowPairs": 5,
+                "lowPairMeans": 0,
+                "minW": 0.001972197875033933
+              },
+              "N10/sender": {
+                "N": 0.9879293401705475,
+                "S": 0.544667706180197,
+                "R": 0.4649308501846506,
+                "W": 0.33921350054524585,
+                "success": 0.75829625,
+                "lowDirections": 8,
+                "anyLowPairs": 8,
+                "lowPairMeans": 0,
+                "minW": 0.0002678618099213432
+              },
+              "N10/receiver": {
+                "N": 0.9881804501016385,
+                "S": 0.540553135855213,
+                "R": 0.46791901266846786,
+                "W": 0.3391236902693392,
+                "success": 0.75829625,
+                "lowDirections": 11,
+                "anyLowPairs": 11,
+                "lowPairMeans": 0,
+                "minW": 0.00021033213283140297
+              },
+              "N10/both": {
+                "N": 0.9984375,
+                "S": 0.544667706180197,
+                "R": 0.46791901266846786,
+                "W": 0.34012155813975037,
+                "success": 0.75829625,
+                "lowDirections": 14,
+                "anyLowPairs": 14,
+                "lowPairMeans": 1,
+                "minW": 0.00021033213283140297
+              },
+              "Keep65/sampled": {
+                "N": 0.9771634927472894,
+                "S": 0.5072684185981651,
+                "R": 0.521412370444409,
+                "W": 0.4229064954852361,
+                "success": 0.74224875,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.1288938576070595
+              },
+              "Keep65/sender": {
+                "N": 0.9867753512568257,
+                "S": 0.5100946708992364,
+                "R": 0.521412370444409,
+                "W": 0.4236051106307096,
+                "success": 0.74224875,
+                "lowDirections": 1,
+                "anyLowPairs": 1,
+                "lowPairMeans": 0,
+                "minW": 0.12495557430648692
+              },
+              "Keep65/receiver": {
+                "N": 0.9871787664814712,
+                "S": 0.5072684185981651,
+                "R": 0.5247946108987291,
+                "W": 0.4238572146547465,
+                "success": 0.74224875,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.1288938576070595
+              },
+              "Keep65/both": {
+                "N": 0.996875,
+                "S": 0.5100946708992364,
+                "R": 0.5247946108987291,
+                "W": 0.4249814554508032,
+                "success": 0.74224875,
+                "lowDirections": 1,
+                "anyLowPairs": 1,
+                "lowPairMeans": 0,
+                "minW": 0.12495557430648692
+              },
+              "Ease16/sampled": {
+                "N": 0.9821615273060654,
+                "S": 0.5163974732724749,
+                "R": 0.49249134432569536,
+                "W": 0.41227468723576033,
+                "success": 0.79517,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.12534065905150066
+              },
+              "Ease16/sender": {
+                "N": 0.9909298915676953,
+                "S": 0.5194472733784959,
+                "R": 0.49249134432569536,
+                "W": 0.4127859254771522,
+                "success": 0.79517,
+                "lowDirections": 1,
+                "anyLowPairs": 1,
+                "lowPairMeans": 0,
+                "minW": 0.12493951646062075
+              },
+              "Ease16/receiver": {
+                "N": 0.9911360391732136,
+                "S": 0.5163974732724749,
+                "R": 0.4952690225037763,
+                "W": 0.4132979153254574,
+                "success": 0.79517,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.12534065905150066
+              },
+              "Ease16/both": {
+                "N": 1.0,
+                "S": 0.5194472733784959,
+                "R": 0.4952690225037763,
+                "W": 0.41421499647922977,
+                "success": 0.79517,
+                "lowDirections": 1,
+                "anyLowPairs": 1,
+                "lowPairMeans": 0,
+                "minW": 0.12493951646062075
+              },
+              "Whole/sampled": {
+                "N": 0.974413411910416,
+                "S": 0.341913421498005,
+                "R": 0.753595820136772,
+                "W": 0.30794441888445995,
+                "success": 0.952735,
+                "lowDirections": 25,
+                "anyLowPairs": 15,
+                "lowPairMeans": 12,
+                "minW": 0.0012716716674412772
+              },
+              "Whole/sender": {
+                "N": 0.9868232848460124,
+                "S": 0.3449076820372401,
+                "R": 0.753595820136772,
+                "W": 0.30955458779429945,
+                "success": 0.952735,
+                "lowDirections": 29,
+                "anyLowPairs": 19,
+                "lowPairMeans": 13,
+                "minW": 0.00019503961527343576
+              },
+              "Whole/receiver": {
+                "N": 0.987400992448948,
+                "S": 0.341913421498005,
+                "R": 0.7633963811772285,
+                "W": 0.3087454282313503,
+                "success": 0.952735,
+                "lowDirections": 25,
+                "anyLowPairs": 15,
+                "lowPairMeans": 12,
+                "minW": 0.0012716716674412772
+              },
+              "Whole/both": {
+                "N": 1.0,
+                "S": 0.3449076820372401,
+                "R": 0.7633963811772285,
+                "W": 0.3105969960118167,
+                "success": 0.952735,
+                "lowDirections": 29,
+                "anyLowPairs": 19,
+                "lowPairMeans": 13,
+                "minW": 0.00019503961527343576
+              },
+              "Split800/sampled": {
+                "N": 0.9743949975625313,
+                "S": 0.47680540888386563,
+                "R": 0.5388155022521827,
+                "W": 0.46641928930912113,
+                "success": 0.9528425,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.3590886355254454
+              },
+              "Split800/sender": {
+                "N": 0.9869835608451816,
+                "S": 0.4820819199833411,
+                "R": 0.5388155022521827,
+                "W": 0.4691814604241154,
+                "success": 0.9528425,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.36935302169442885
+              },
+              "Split800/receiver": {
+                "N": 0.9872223652154867,
+                "S": 0.47680540888386563,
+                "R": 0.5450888459780557,
+                "W": 0.4673175338725212,
+                "success": 0.9528425,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.3590886355254454
+              },
+              "Split800/both": {
+                "N": 1.0,
+                "S": 0.4820819199833411,
+                "R": 0.5450888459780557,
+                "W": 0.47191199295986647,
+                "success": 0.9528425,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.3740352704466457
+              }
+            },
+            "comparisons": {
+              "method": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": -0.0373653533951549,
+                    "lo": -0.05993278376246243,
+                    "hi": -0.014797923027847364,
+                    "wins": 27,
+                    "losses": 53
+                  },
+                  "R": {
+                    "mean": 0.049819823474279386,
+                    "lo": 0.028489682595390357,
+                    "hi": 0.07114996435316842,
+                    "wins": 56,
+                    "losses": 24
+                  },
+                  "W": {
+                    "mean": 0.057696996480636704,
+                    "lo": 0.04609488993158931,
+                    "hi": 0.06929910302968409,
+                    "wins": 64,
+                    "losses": 16
+                  },
+                  "success": {
+                    "mean": 0.15767250000000002,
+                    "lo": 0.1512102190570286,
+                    "hi": 0.16413478094297143,
+                    "wins": 80,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {
+                  "N": -0.01,
+                  "W": 0.02,
+                  "success": 0.1
+                },
+                "passed": {
+                  "N": true,
+                  "W": true,
+                  "success": true
+                },
+                "both": true,
+                "riskNoWorse": true,
+                "jointGains": 0,
+                "sameOrBetterNAndHigherW": 64
+              },
+              "readout": {
+                "paired": {
+                  "N": {
+                    "mean": 0.02560500243746861,
+                    "lo": 0.024865214169791466,
+                    "hi": 0.026344790705145758,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.005276511099475457,
+                    "lo": 0.004833582573075069,
+                    "hi": 0.005719439625875845,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.0062733437258730654,
+                    "lo": 0.005823948978966646,
+                    "hi": 0.006722738472779485,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.0054927036507453324,
+                    "lo": 0.0050606630604788936,
+                    "hi": 0.005924744241011771,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {
+                  "N": 0.01,
+                  "W": -0.01
+                },
+                "passed": {
+                  "N": true,
+                  "W": true
+                },
+                "both": true,
+                "riskNoWorse": true,
+                "jointGains": 80,
+                "sameOrBetterNAndHigherW": 80
+              },
+              "allocation": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.13717423794610098,
+                    "lo": 0.0926128951075223,
+                    "hi": 0.18173558078467966,
+                    "wins": 51,
+                    "losses": 12
+                  },
+                  "R": {
+                    "mean": -0.2183075351991728,
+                    "lo": -0.2674294573255639,
+                    "hi": -0.16918561307278165,
+                    "wins": 10,
+                    "losses": 53
+                  },
+                  "W": {
+                    "mean": 0.1613149969480498,
+                    "lo": 0.12664863774537352,
+                    "hi": 0.19598135615072607,
+                    "wins": 54,
+                    "losses": 9
+                  },
+                  "success": {
+                    "mean": 0.00010750000000000204,
+                    "lo": -2.3548602785428857e-05,
+                    "hi": 0.00023854860278543294,
+                    "wins": 39,
+                    "losses": 19
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true,
+                "jointGains": 0,
+                "sameOrBetterNAndHigherW": 54
+              },
+              "keep": {
+                "paired": {
+                  "N": {
+                    "mean": 0.003125,
+                    "lo": 7.454519473329337e-05,
+                    "hi": 0.006175454805266707,
+                    "wins": 4,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": -0.028012750915895307,
+                    "lo": -0.049622166658966405,
+                    "hi": -0.006403335172824209,
+                    "wins": 29,
+                    "losses": 48
+                  },
+                  "R": {
+                    "mean": 0.020294235079326536,
+                    "lo": -0.000736804668476327,
+                    "hi": 0.0413252748271294,
+                    "wins": 48,
+                    "losses": 29
+                  },
+                  "W": {
+                    "mean": 0.046930537509063314,
+                    "lo": 0.033849831491940055,
+                    "hi": 0.06001124352618657,
+                    "wins": 58,
+                    "losses": 19
+                  },
+                  "success": {
+                    "mean": 0.21059375,
+                    "lo": 0.20268937830316267,
+                    "hi": 0.21849812169683733,
+                    "wins": 80,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true,
+                "jointGains": 3,
+                "sameOrBetterNAndHigherW": 58
+              },
+              "norm": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0015625,
+                    "lo": -0.0006226945181391653,
+                    "hi": 0.0037476945181391655,
+                    "wins": 2,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": -0.06258578619685588,
+                    "lo": -0.09564140038261934,
+                    "hi": -0.02953017201109242,
+                    "wins": 25,
+                    "losses": 53
+                  },
+                  "R": {
+                    "mean": 0.07716983330958782,
+                    "lo": 0.04640245102709546,
+                    "hi": 0.10793721559208018,
+                    "wins": 59,
+                    "losses": 19
+                  },
+                  "W": {
+                    "mean": 0.13179043482011613,
+                    "lo": 0.11416491806885055,
+                    "hi": 0.1494159515713817,
+                    "wins": 75,
+                    "losses": 3
+                  },
+                  "success": {
+                    "mean": 0.19454625,
+                    "lo": 0.1857555031543706,
+                    "hi": 0.20333699684562942,
+                    "wins": 80,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true,
+                "jointGains": 2,
+                "sameOrBetterNAndHigherW": 75
+              }
+            }
+          },
+          "noisy": {
+            "n": 80,
+            "noiseP": 0.2,
+            "scores": {
+              "N10/sampled": {
+                "N": 0.7667836574064638,
+                "S": 0.4320924158811589,
+                "R": 0.3956208043430816,
+                "W": 0.29524148206382295,
+                "success": 0.5591524999999999,
+                "lowDirections": 4,
+                "anyLowPairs": 4,
+                "lowPairMeans": 0,
+                "minW": 0.03223474817907552
+              },
+              "N10/sender": {
+                "N": 0.7819239651648228,
+                "S": 0.43726137408533067,
+                "R": 0.3956208043430816,
+                "W": 0.2961969211296252,
+                "success": 0.5591524999999999,
+                "lowDirections": 5,
+                "anyLowPairs": 5,
+                "lowPairMeans": 2,
+                "minW": 0.028876450538008587
+              },
+              "N10/receiver": {
+                "N": 0.78193776126349,
+                "S": 0.4320924158811589,
+                "R": 0.40025919327131615,
+                "W": 0.2960393977034526,
+                "success": 0.5591524999999999,
+                "lowDirections": 10,
+                "anyLowPairs": 10,
+                "lowPairMeans": 0,
+                "minW": 0.02890972056540513
+              },
+              "N10/both": {
+                "N": 0.7975892857142857,
+                "S": 0.43726137408533067,
+                "R": 0.40025919327131615,
+                "W": 0.2974906011956033,
+                "success": 0.5591524999999999,
+                "lowDirections": 11,
+                "anyLowPairs": 11,
+                "lowPairMeans": 1,
+                "minW": 0.028876450538008587
+              },
+              "Keep65/sampled": {
+                "N": 0.7706234168777164,
+                "S": 0.4479901878838134,
+                "R": 0.40770598829666727,
+                "W": 0.35036032067431916,
+                "success": 0.5567975,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.1258965958260438
+              },
+              "Keep65/sender": {
+                "N": 0.7841929970689463,
+                "S": 0.4532522640475276,
+                "R": 0.40770598829666727,
+                "W": 0.35150458980276095,
+                "success": 0.5567975,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.1258965958260438
+              },
+              "Keep65/receiver": {
+                "N": 0.7847013918807377,
+                "S": 0.4479901878838134,
+                "R": 0.4116174524107786,
+                "W": 0.35117441219181283,
+                "success": 0.5567975,
+                "lowDirections": 2,
+                "anyLowPairs": 2,
+                "lowPairMeans": 0,
+                "minW": 0.1243432199804811
+              },
+              "Keep65/both": {
+                "N": 0.7987946428571427,
+                "S": 0.4532522640475276,
+                "R": 0.4116174524107786,
+                "W": 0.35289571971687966,
+                "success": 0.5567975,
+                "lowDirections": 2,
+                "anyLowPairs": 2,
+                "lowPairMeans": 0,
+                "minW": 0.1243432199804811
+              },
+              "Ease16/sampled": {
+                "N": 0.7751933688257,
+                "S": 0.43374398375505385,
+                "R": 0.424403980062055,
+                "W": 0.3555558564351373,
+                "success": 0.60252875,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.21767670706327277
+              },
+              "Ease16/sender": {
+                "N": 0.7869660149121009,
+                "S": 0.43824628494820805,
+                "R": 0.424403980062055,
+                "W": 0.3568685300207401,
+                "success": 0.60252875,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.21815866949514406
+              },
+              "Ease16/receiver": {
+                "N": 0.787381603085572,
+                "S": 0.43374398375505385,
+                "R": 0.42905364276880636,
+                "W": 0.35681959701524124,
+                "success": 0.60252875,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.21767670706327277
+              },
+              "Ease16/both": {
+                "N": 0.7993973214285713,
+                "S": 0.43824628494820805,
+                "R": 0.42905364276880636,
+                "W": 0.358822041023516,
+                "success": 0.60252875,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.21778701278395943
+              },
+              "Whole/sampled": {
+                "N": 0.7641451294778372,
+                "S": 0.3216378783872041,
+                "R": 0.5871867845601311,
+                "W": 0.29926339215561854,
+                "success": 0.7457425,
+                "lowDirections": 21,
+                "anyLowPairs": 12,
+                "lowPairMeans": 10,
+                "minW": 0.03058248954729655
+              },
+              "Whole/sender": {
+                "N": 0.7816139562944134,
+                "S": 0.3269380040136816,
+                "R": 0.5871867845601311,
+                "W": 0.30237118076090974,
+                "success": 0.7457425,
+                "lowDirections": 24,
+                "anyLowPairs": 13,
+                "lowPairMeans": 13,
+                "minW": 0.028811806454985888
+              },
+              "Whole/receiver": {
+                "N": 0.7820485085081591,
+                "S": 0.3216378783872041,
+                "R": 0.6002520917034986,
+                "W": 0.30022312699397763,
+                "success": 0.7457425,
+                "lowDirections": 21,
+                "anyLowPairs": 12,
+                "lowPairMeans": 10,
+                "minW": 0.03058248954729655
+              },
+              "Whole/both": {
+                "N": 0.7999999999999999,
+                "S": 0.3269380040136816,
+                "R": 0.6002520917034986,
+                "W": 0.3041021941242018,
+                "success": 0.7457425,
+                "lowDirections": 24,
+                "anyLowPairs": 13,
+                "lowPairMeans": 13,
+                "minW": 0.028811806454985888
+              },
+              "Split800/sampled": {
+                "N": 0.7643256889822668,
+                "S": 0.3964415623486807,
+                "R": 0.46123569352833715,
+                "W": 0.387737150961244,
+                "success": 0.7457075,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.217012320103946
+              },
+              "Split800/sender": {
+                "N": 0.7818647234066974,
+                "S": 0.40392261998669815,
+                "R": 0.46123569352833715,
+                "W": 0.39224426517527217,
+                "success": 0.7457075,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.217012320103946
+              },
+              "Split800/receiver": {
+                "N": 0.7819819368650431,
+                "S": 0.3964415623486807,
+                "R": 0.4705064819111924,
+                "W": 0.3888361643985492,
+                "success": 0.7457075,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.21721241286003287
+              },
+              "Split800/both": {
+                "N": 0.7999999999999999,
+                "S": 0.40392261998669815,
+                "R": 0.4705064819111924,
+                "W": 0.39546482838396524,
+                "success": 0.7457075,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.22119402854046286
+              }
+            },
+            "comparisons": {
+              "method": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0006026785714285706,
+                    "lo": -0.0005969231177726212,
+                    "hi": 0.0018022802606297624,
+                    "wins": 1,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": -0.034323664961509924,
+                    "lo": -0.05004050999612569,
+                    "hi": -0.018606819926894152,
+                    "wins": 24,
+                    "losses": 48
+                  },
+                  "R": {
+                    "mean": 0.041452839142386,
+                    "lo": 0.022601328499182047,
+                    "hi": 0.06030434978558995,
+                    "wins": 50,
+                    "losses": 22
+                  },
+                  "W": {
+                    "mean": 0.036642787360449215,
+                    "lo": 0.024489860489704494,
+                    "hi": 0.048795714231193936,
+                    "wins": 50,
+                    "losses": 22
+                  },
+                  "success": {
+                    "mean": 0.14317875,
+                    "lo": 0.13605274532989228,
+                    "hi": 0.1503047546701077,
+                    "wins": 80,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {
+                  "N": -0.01,
+                  "W": 0.02,
+                  "success": 0.1
+                },
+                "passed": {
+                  "N": true,
+                  "W": true,
+                  "success": true
+                },
+                "both": true,
+                "riskNoWorse": true,
+                "jointGains": 0,
+                "sameOrBetterNAndHigherW": 50
+              },
+              "readout": {
+                "paired": {
+                  "N": {
+                    "mean": 0.03567431101773307,
+                    "lo": 0.034723995408466775,
+                    "hi": 0.03662462662699937,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.007481057638017441,
+                    "lo": 0.00678657028637931,
+                    "hi": 0.008175544989655573,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.009270788382855229,
+                    "lo": 0.008541289707079876,
+                    "hi": 0.010000287058630581,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.007727677422721215,
+                    "lo": 0.006979763375328192,
+                    "hi": 0.008475591470114239,
+                    "wins": 80,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {
+                  "N": 0.01,
+                  "W": -0.01
+                },
+                "passed": {
+                  "N": true,
+                  "W": true
+                },
+                "both": true,
+                "riskNoWorse": true,
+                "jointGains": 80,
+                "sameOrBetterNAndHigherW": 80
+              },
+              "allocation": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.07698461597301655,
+                    "lo": 0.04744983425024145,
+                    "hi": 0.10651939769579165,
+                    "wins": 41,
+                    "losses": 9
+                  },
+                  "R": {
+                    "mean": -0.1297456097923062,
+                    "lo": -0.16425863217247166,
+                    "hi": -0.09523258741214073,
+                    "wins": 6,
+                    "losses": 44
+                  },
+                  "W": {
+                    "mean": 0.09136263425976343,
+                    "lo": 0.06682863900184886,
+                    "hi": 0.115896629517678,
+                    "wins": 43,
+                    "losses": 7
+                  },
+                  "success": {
+                    "mean": -3.499999999999337e-05,
+                    "lo": -0.00025992354937607763,
+                    "hi": 0.0001899235493760909,
+                    "wins": 22,
+                    "losses": 28
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true,
+                "jointGains": 0,
+                "sameOrBetterNAndHigherW": 43
+              },
+              "keep": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0012053571428571413,
+                    "lo": -0.00048036434256449874,
+                    "hi": 0.0028910786282787815,
+                    "wins": 2,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": -0.049329644060829445,
+                    "lo": -0.06673921101140812,
+                    "hi": -0.03192007711025078,
+                    "wins": 18,
+                    "losses": 57
+                  },
+                  "R": {
+                    "mean": 0.058889029500413775,
+                    "lo": 0.03989685740378822,
+                    "hi": 0.07788120159703933,
+                    "wins": 61,
+                    "losses": 14
+                  },
+                  "W": {
+                    "mean": 0.04256910866708554,
+                    "lo": 0.03012191350700331,
+                    "hi": 0.05501630382716777,
+                    "wins": 56,
+                    "losses": 19
+                  },
+                  "success": {
+                    "mean": 0.18891000000000002,
+                    "lo": 0.17898016512078163,
+                    "hi": 0.1988398348792184,
+                    "wins": 80,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true,
+                "jointGains": 1,
+                "sameOrBetterNAndHigherW": 56
+              },
+              "norm": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0024107142857142825,
+                    "lo": 5.750629307996885e-05,
+                    "hi": 0.004763922278348596,
+                    "wins": 4,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": -0.03333875409863251,
+                    "lo": -0.060111131043787056,
+                    "hi": -0.006566377153477965,
+                    "wins": 32,
+                    "losses": 47
+                  },
+                  "R": {
+                    "mean": 0.07024728863987624,
+                    "lo": 0.041631041850454104,
+                    "hi": 0.09886353542929838,
+                    "wins": 55,
+                    "losses": 24
+                  },
+                  "W": {
+                    "mean": 0.09797422718836193,
+                    "lo": 0.0829119163940969,
+                    "hi": 0.11303653798262697,
+                    "wins": 72,
+                    "losses": 7
+                  },
+                  "success": {
+                    "mean": 0.186555,
+                    "lo": 0.17741559045517472,
+                    "hi": 0.19569440954482528,
+                    "wins": 80,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true,
+                "jointGains": 4,
+                "sameOrBetterNAndHigherW": 72
+              }
+            }
+          }
+        },
+        "decisions": {
+          "method": {
+            "passed": true,
+            "riskNoWorse": true,
+            "recommend": true
+          },
+          "readout": {
+            "passed": true,
+            "riskNoWorse": true,
+            "recommend": true
+          }
+        }
+      },
+      "verification": {
+        "scoreRows": 6400,
+        "endpointChecks": 32000,
+        "probeChecksByCohort": {
+          "clean": {
+            "interactions": 256000,
+            "incomplete": 0,
+            "wrongEstimate": 0,
+            "disagreement": 0
+          },
+          "noisy": {
+            "interactions": 256000,
+            "incomplete": 0,
+            "wrongEstimate": 0,
+            "disagreement": 0
+          }
+        },
+        "uniqueProbeInteractions": 512000,
+        "sharedTraceCheckedUnderTwoRules": true
+      }
+    },
+    "072": {
+      "result": {
+        "block": "072",
+        "n": 240,
+        "arms": [
+          "Full",
+          "Stop800",
+          "Short"
+        ],
+        "cohorts": {
+          "clean": {
+            "n": 120,
+            "p": 0.0,
+            "scores": {
+              "Full": {
+                "N": 1.0,
+                "S": 0.4759774246350754,
+                "R": 0.5442910417970531,
+                "W": 0.4676012926066034,
+                "success": 0.9530608333333334,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.24980429041213265,
+                "first1600": 0.9651041666666667,
+                "duringProbes": 0.9651041666666667,
+                "pairsWithMiss": 0,
+                "estimateError": 0,
+                "disagreement": 0,
+                "miss": 0,
+                "different": 0
+              },
+              "Stop800": {
+                "N": 1.0,
+                "S": 0.4759774246350754,
+                "R": 0.5442910417970531,
+                "W": 0.4676012926066034,
+                "success": 0.9888333333333333,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.24980429041213265,
+                "first1600": 0.9651041666666667,
+                "duringProbes": 0.9651041666666667,
+                "pairsWithMiss": 0,
+                "estimateError": 0,
+                "disagreement": 0,
+                "miss": 0,
+                "different": 0
+              },
+              "Short": {
+                "N": 1.0,
+                "S": 0.4759774246350754,
+                "R": 0.5442910417970531,
+                "W": 0.4676012926066034,
+                "success": 0.9888333333333333,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.24980429041213265,
+                "first1600": 0.9651041666666667,
+                "duringProbes": 0.9202380952380952,
+                "pairsWithMiss": 0,
+                "estimateError": 0,
+                "disagreement": 0,
+                "miss": 0,
+                "different": 0
+              }
+            },
+            "comparisons": {
+              "primary": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.0357725,
+                    "lo": 0.035568722959560845,
+                    "hi": 0.03597627704043915,
+                    "wins": 120,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {
+                  "N": -0.005,
+                  "W": -0.005,
+                  "success": 0.01
+                },
+                "passed": {
+                  "N": true,
+                  "W": true,
+                  "success": true
+                },
+                "both": true,
+                "riskNoWorse": true
+              },
+              "freeze": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.0357725,
+                    "lo": 0.035568722959560845,
+                    "hi": 0.03597627704043915,
+                    "wins": 120,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true
+              },
+              "duration": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true
+              }
+            }
+          },
+          "noisy": {
+            "n": 120,
+            "p": 0.2,
+            "scores": {
+              "Full": {
+                "N": 0.7999999999999999,
+                "S": 0.39020742076167564,
+                "R": 0.4520974238272178,
+                "W": 0.38286638543831697,
+                "success": 0.74645,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.12773727165821028,
+                "first1600": 0.7560833333333333,
+                "duringProbes": 0.7560833333333333,
+                "pairsWithMiss": 0,
+                "estimateError": 0,
+                "disagreement": 0,
+                "miss": 0,
+                "different": 0
+              },
+              "Stop800": {
+                "N": 0.7999999999999999,
+                "S": 0.39020742076167564,
+                "R": 0.4520974238272178,
+                "W": 0.38286638543831697,
+                "success": 0.7861016666666667,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.12773727165821028,
+                "first1600": 0.7560833333333333,
+                "duringProbes": 0.7560833333333333,
+                "pairsWithMiss": 0,
+                "estimateError": 0,
+                "disagreement": 0,
+                "miss": 0,
+                "different": 0
+              },
+              "Short": {
+                "N": 0.7999999999999999,
+                "S": 0.39020742076167564,
+                "R": 0.4520974238272178,
+                "W": 0.38286638543831697,
+                "success": 0.7863641666666666,
+                "lowDirections": 0,
+                "anyLowPairs": 0,
+                "lowPairMeans": 0,
+                "minW": 0.12773727165821028,
+                "first1600": 0.7569036458333334,
+                "duringProbes": 0.7002202380952381,
+                "pairsWithMiss": 0,
+                "estimateError": 0,
+                "disagreement": 0,
+                "miss": 0,
+                "different": 0
+              }
+            },
+            "comparisons": {
+              "primary": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.039914166666666674,
+                    "lo": 0.0394184583091415,
+                    "hi": 0.04040987502419185,
+                    "wins": 120,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {
+                  "N": -0.005,
+                  "W": -0.005,
+                  "success": 0.01
+                },
+                "passed": {
+                  "N": true,
+                  "W": true,
+                  "success": true
+                },
+                "both": true,
+                "riskNoWorse": true
+              },
+              "freeze": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.03965166666666667,
+                    "lo": 0.039331192199442346,
+                    "hi": 0.03997214113389099,
+                    "wins": 120,
+                    "losses": 0
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true
+              },
+              "duration": {
+                "paired": {
+                  "N": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "S": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "R": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "W": {
+                    "mean": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "wins": 0,
+                    "losses": 0
+                  },
+                  "success": {
+                    "mean": 0.0002625000000000044,
+                    "lo": -0.00010105287055641734,
+                    "hi": 0.0006260528705564261,
+                    "wins": 65,
+                    "losses": 53
+                  }
+                },
+                "thresholds": {},
+                "passed": {},
+                "riskNoWorse": true
+              }
+            }
+          }
+        },
+        "length": 350,
+        "packedBytes": {
+          "Full": 131,
+          "Stop800": 17,
+          "Short": 16
+        },
+        "horizon": 5000,
+        "passed": true,
+        "riskNoWorse": true,
+        "recommend": true
+      },
+      "verification": {
+        "directions": 480,
+        "scoreRows": 1440,
+        "compactInteractions": 4800000,
+        "matchedFullProbeInteractions": 768000,
+        "uniqueEnvironmentSteps": 2400000
+      },
+      "screen": {
+        "screen": "5772370cc8881f4b66952124a6311385aba5b990d5273f78c027f1934a1db2ac",
+        "results": [
+          {
+            "length": 50,
+            "clean": {
+              "directions": 160,
+              "wrong": 132,
+              "disagree": 118,
+              "different": 119,
+              "changedLater": 0,
+              "probeHits": 7842
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 151,
+              "disagree": 146,
+              "different": 146,
+              "changedLater": 0,
+              "probeHits": 5507
+            },
+            "eligible": false
+          },
+          {
+            "length": 75,
+            "clean": {
+              "directions": 160,
+              "wrong": 45,
+              "disagree": 38,
+              "different": 38,
+              "changedLater": 0,
+              "probeHits": 15061
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 139,
+              "disagree": 128,
+              "different": 128,
+              "changedLater": 0,
+              "probeHits": 10185
+            },
+            "eligible": false
+          },
+          {
+            "length": 100,
+            "clean": {
+              "directions": 160,
+              "wrong": 3,
+              "disagree": 2,
+              "different": 2,
+              "changedLater": 0,
+              "probeHits": 22906
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 107,
+              "disagree": 98,
+              "different": 98,
+              "changedLater": 0,
+              "probeHits": 15799
+            },
+            "eligible": false
+          },
+          {
+            "length": 125,
+            "clean": {
+              "directions": 160,
+              "wrong": 1,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 30890
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 81,
+              "disagree": 68,
+              "different": 68,
+              "changedLater": 0,
+              "probeHits": 21486
+            },
+            "eligible": false
+          },
+          {
+            "length": 150,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 38888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 47,
+              "disagree": 42,
+              "different": 42,
+              "changedLater": 0,
+              "probeHits": 27421
+            },
+            "eligible": false
+          },
+          {
+            "length": 175,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 46888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 31,
+              "disagree": 27,
+              "different": 27,
+              "changedLater": 0,
+              "probeHits": 33852
+            },
+            "eligible": false
+          },
+          {
+            "length": 200,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 54888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 15,
+              "disagree": 13,
+              "different": 13,
+              "changedLater": 0,
+              "probeHits": 40141
+            },
+            "eligible": false
+          },
+          {
+            "length": 225,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 62888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 8,
+              "disagree": 7,
+              "different": 7,
+              "changedLater": 0,
+              "probeHits": 46279
+            },
+            "eligible": false
+          },
+          {
+            "length": 250,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 70888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 6,
+              "disagree": 4,
+              "different": 4,
+              "changedLater": 0,
+              "probeHits": 52438
+            },
+            "eligible": false
+          },
+          {
+            "length": 300,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 86888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 1,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 65370
+            },
+            "eligible": false
+          },
+          {
+            "length": 350,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 102888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 78464
+            },
+            "eligible": true
+          },
+          {
+            "length": 400,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 118888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 91043
+            },
+            "eligible": true
+          },
+          {
+            "length": 500,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 150888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 116829
+            },
+            "eligible": true
+          },
+          {
+            "length": 600,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 182888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 142325
+            },
+            "eligible": true
+          },
+          {
+            "length": 800,
+            "clean": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 246888
+            },
+            "noisy": {
+              "directions": 160,
+              "wrong": 0,
+              "disagree": 0,
+              "different": 0,
+              "changedLater": 0,
+              "probeHits": 193524
+            },
+            "eligible": true
+          }
+        ],
+        "selected": 350,
+        "cleanScreen": true,
+        "archivedInteractionsChecked": 512000
+      },
+      "reservation": {
+        "newPairs": 240,
+        "teamSeedsChecked": 5208,
+        "initialStatesChecked": 89980,
+        "collisions": 0
+      }
+    }
+  },
+  "reservation": {
+    "newPairs": 160,
+    "teamSeedsChecked": 4728,
+    "initialStatesChecked": 81340,
+    "collisions": 0
+  },
+  "activeReadoutOnly": true
+}

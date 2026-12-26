@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SignalLab · 换人实验</title>
+  <link rel="stylesheet" href="src/ui/partners.css">
+</head>
+<body>
+  <a href="#content" id="skip" class="skip">跳到实验结果</a>
+  <header class="mast">
+    <div class="wide mast-inner">
+      <a class="brand" href="index.html" aria-label="SignalLab">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <path d="M5 7C15 7 15 23 25 23M5 23C15 23 15 7 25 7" fill="none" stroke="#137569" stroke-width="2.7"/>
+          <g fill="#137569"><circle cx="5" cy="7" r="4"/><circle cx="25" cy="23" r="4"/></g>
+          <g fill="#bc6335"><circle cx="5" cy="23" r="4"/><circle cx="25" cy="7" r="4"/></g>
+        </svg>
+        SignalLab
+      </a>
+      <span class="mast-divider"></span>
+      <span class="mast-title" id="mast-title">换人实验</span>
+      <nav>
+        <a href="returns.html" id="returns-link">隐藏身份</a>
+        <a href="index.html" id="home">返回训练台</a>
+        <button type="button" id="language" lang="en">EN</button>
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="wide">
+    <div id="status" role="status" class="reader"></div>
+    <section id="intro"></section>
+    <section id="controls" class="controls"></section>
+    <section id="summary"></section>
+    <section id="chart-panel"></section>
+    <section id="examples"></section>
+    <section id="methods"></section>
+    <section id="confidence" class="panel"></section>
+    <section id="deployment" class="panel"></section>
+    <section id="compact" class="panel"></section>
+    <section id="notes"></section>
+    <div id="error" class="error" role="alert" hidden></div>
+    <noscript>请启用 JavaScript 查看离线实验。 Enable JavaScript to view this offline study.</noscript>
+  </main>
+  <footer class="wide" id="foot"></footer>
+  <script src="src/core/prng.js"></script>
+  <script src="src/core/policy.js"></script>
+  <script src="src/core/metrics.js"></script>
+  <script src="src/core/trainer.js"></script>
+  <script src="src/core/bilateral.js"></script>
+  <script src="src/core/recall.js"></script>
+  <script src="src/core/deployment.js"></script>
+  <script src="src/core/compact.js"></script>
+  <script src="src/ui/compact.js"></script>
+  <script src="data/deployment_data.js"></script>
+  <script src="data/bilateral_data.js"></script>
+  <script src="data/selective_data.js"></script>
+  <script src="src/ui/partners.js"></script>
+</body>
+</html>

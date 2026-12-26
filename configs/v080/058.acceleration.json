@@ -1,0 +1,217 @@
+{
+  "plan": "2cb6ed36c3326f629f88150bc1b8870ccc6ea44156058b6456cfb0fbeb757f1c",
+  "summary": "d327bba9ba70bad2d77d55ba0b496304f45cdef46ffd913929e4015a66027eff",
+  "selection": {
+    "all": [
+      {
+        "arm": "Ease16",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 7
+      },
+      {
+        "arm": "Quick16",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 9
+      },
+      {
+        "arm": "Fast18",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 3
+      },
+      {
+        "arm": "MoreCol18",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 15
+      },
+      {
+        "arm": "Ease14",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 6
+      },
+      {
+        "arm": "MoreCol16",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 14
+      },
+      {
+        "arm": "Fast16",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 2
+      },
+      {
+        "arm": "Small16",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 11
+      },
+      {
+        "arm": "Wide14",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 12
+      },
+      {
+        "arm": "MoreCol14",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 13
+      },
+      {
+        "arm": "Fast14",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 1
+      },
+      {
+        "arm": "Pulse16",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 5
+      },
+      {
+        "arm": "Small14",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 10
+      },
+      {
+        "arm": "Pulse14",
+        "eligible": true,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 4
+      },
+      {
+        "arm": "Quick14",
+        "eligible": false,
+        "tests": {
+          "successKeep": true,
+          "successN10": true,
+          "N": true,
+          "W": false,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 8
+      },
+      {
+        "arm": "Fast12",
+        "eligible": false,
+        "tests": {
+          "successKeep": false,
+          "successN10": false,
+          "N": true,
+          "W": true,
+          "lowDirections": true,
+          "anyLowPairs": true
+        },
+        "order": 0
+      }
+    ],
+    "winner": "Ease16"
+  }
+}

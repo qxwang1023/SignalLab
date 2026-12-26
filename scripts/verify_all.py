@@ -1,8 +1,10 @@
 """
-SignalLab v0.7.0 Master Acceptance & Verification Runner (Q54).
+SignalLab v0.8.0 Master Acceptance & Verification Runner.
 
 Runs all automated verification checks sequentially (single compute stream, no concurrency),
-including all v0.5.0/v0.6.0 base checks plus v0.7.0 additions:
+including earlier checks and the following 0.8 studies:
+- Twenty-seven partner studies, reconstructed CSVs, browser evidence and unannounced returns
+- Joint validation, perturbation tests, paired archives and local replay controls
 - Environment check (incl. thorough Node.js runtime search)
 - Chrome V8 JS unit tests + Python parity
 - Python core unit tests (incl. Q35 exact finite-diff gradient & noise RMS invariants)
@@ -13,9 +15,9 @@ including all v0.5.0/v0.6.0 base checks plus v0.7.0 additions:
 - Q34/Q35, Q43, and Q49 independent non-reporter recomputations under `python -S` (stdlib only, read-only)
 - Extension B4 leave-one-pair-out sensitivity, noisy RNG alignment audit, and multi-K adversarial matrix
 - Extension X4 adversarial 6-fault injection, blank-slate clean-room rebuild & alternate-code-path audit
-- Q50-Q53 independent stdlib verifiers (Blocks I-VI), Y5 external reader & edge audit, Y12b/Y13b n=40 verifiers, v0.7.0 integrity suite, and 77-file historical hash audit
+- Q50-Q53 independent stdlib verifiers (Blocks I-VI), Y5 external reader & edge audit, Y12b/Y13b n=40 verifiers, v0.7.0 integrity suite, and 133-file historical hash audit
 - Q48/Q53 real-browser QA v0.7.0 (desktop 1440x900 + touch mobile 390x844, p=0 & p=0.875 ZH/EN, 12/12 fault-injection meta-checks, v0.7.0 Bilateral & Switching Explorer)
-- Q54 paired 4-env archive restore & rebuild on latest archive (and historical v006/v005/v004/v003) + 5 negative checks (incl. 1-number CSV tamper)
+- Q54 paired 4-env archive restore & rebuild on latest archive (and historical v007/v006/v005/v004/v003) + 5 negative checks (incl. 1-number CSV tamper)
 - Real Node.js CLI dispatch across all 9 modes with content inspection (when `node` is found; explicitly marked NOT_EXECUTED when absent)
 
 Any failed mandatory check exits non-zero; skipped/missing-environment checks are NEVER counted as PASS.
@@ -180,6 +182,21 @@ def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
         p_rep_p = subprocess.run([py_exe, "-u", "report.py", "--out-dir", str(p_out), "--data-dir", str(p_data)], cwd=str(ROOT), env=env, text=True, capture_output=True)
         assert p_rep_p.returncode == 0, f"python report.py failed: {p_rep_p.stderr}"
 
+        # Two empty sections would also compare equal. Require the full study content.
+        for target in (p_out, n_out):
+            rendered = json.loads((target / "summary.json").read_text(encoding="utf-8"))
+            assert rendered["v070BilateralStudies"]["exploratory"]["y13b_norm1000Lr10Confirm"]["byArmAt5000"]
+            assert (target / "charts/v070_y11_y13_discovery.svg").exists()
+            assert len(rendered["v080PartnerStudies"]["studies"]) == 27
+            assert rendered["v080PartnerStudies"]["primary"]["n"] == 120
+            for rel in ["v080_bilateral.json", "v080_returns.json", "v080_directions.csv", "v080_switches.csv",
+                        "v080_returns.csv","v080_deployment.json","v080_deployment.csv","v080_compact.csv", "v080_selective.json","v080_selective.csv", "charts/v080_partner_tradeoff.svg", "charts/v080_partner_tradeoff_en.svg"]:
+                assert (target / rel).stat().st_size > 1000
+        for target in (p_data, n_data):
+            assert (target / "bilateral_data.js").stat().st_size > 1000
+            assert (target / "returns_data.js").stat().st_size > 1000
+            assert (target / "selective_data.js").stat().st_size > 1000
+            assert (target / "deployment_data.js").stat().st_size > 1000
         for base_n, base_p in ((n_out, p_out), (n_data, p_data)):
             files_n = sorted(f.relative_to(base_n).as_posix() for f in base_n.rglob("*") if f.is_file())
             files_p = sorted(f.relative_to(base_p).as_posix() for f in base_p.rglob("*") if f.is_file())
@@ -201,7 +218,7 @@ def run_real_node_dispatch_suite(node_bin: str, py_exe: str) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="SignalLab v0.7.0 Master Acceptance Runner")
+    parser = argparse.ArgumentParser(description="SignalLab v0.8.0 Master Acceptance Runner")
     parser.add_argument("--with-screenshots", action="store_true", help="Refresh UI screenshots during browser QA")
     parser.add_argument("--archive-ver", type=str, default=None, help="Archive version to restore-verify (default: latest under versions/)")
     parser.add_argument("--json-out", type=str, default=None, help="Optional path to write machine-readable summary")
@@ -239,16 +256,37 @@ def main() -> int:
         mandatory.append(("Q52 Block IV Return & 3-Cycle Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q52_block4_independent.py"], 240))
     if (ROOT / "runs/029/results.json").exists() and (ROOT / "runs/030/results.json").exists():
         mandatory.append(("Q53 Blocks V-VI Boundaries Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_q53_boundaries_independent.py"], 240))
-    if (ROOT / "runs/024/results.json").exists() and (ROOT / "runs/030/results.json").exists():
-        mandatory.append(("Y5 External-User Standalone Reader & Edge Audit", [py, "-u", "scripts/run_y5_external_audit.py"], 480))
+    mandatory.append(("Cold Rebuild of 24 Studies, 3 CSVs and Real Y5 Browser Roundtrip",
+                      [py, "-u", "scripts/rebuild_v070_studies.py"], 480))
     if (ROOT / "runs/041/results.json").exists():
         mandatory.append(("Y12b n=40 Unseen Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y12b_confirm_independent.py"], 240))
     if (ROOT / "runs/043/results.json").exists():
         mandatory.append(("Y13b n=40 Fair-Matched Confirmation Verifier (python -S, Read-Only)", [py, "-S", "scripts/verify_y13b_confirm_independent.py"], 240))
+    mandatory.append(("Frozen study identity, CLI resume, derived reports and counterexamples",
+                      [py, "-S", "-m", "unittest", "tests/test_archive_boundaries.py","tests/test_retrain_v070.py"], 480))
     if (ROOT / "tests/test_v070_integrity.py").exists():
         mandatory.append(("v0.7.0 Studies Integrity, Tamper-Rejection, Zero-Collision & SVG Regression Suite", [py, "-u", "-m", "unittest", "tests/test_v070_integrity.py"], 480))
-    if (ROOT / ".handoff/night-006/historical_hashes.json").exists() and (ROOT / "scripts/verify_historical_hashes.py").exists():
-        mandatory.append(("Historical 77-File Read-Only Hash & <250MB Footprint Audit", [py, "-u", "scripts/verify_historical_hashes.py"], 120))
+    mandatory.extend([
+        ("133 Historical Inputs and Archive Footprint", [py, "-S", "scripts/verify_historical_hashes.py"], 120),
+        ("Partner Learner, Switching, Memory, Noise and Selection Tests",
+         [py, "-S", "-m", "unittest", "tests/test_bilateral_training.py","tests/test_bilateral_verification.py",
+          "tests/test_switches.py","tests/test_conventions.py","tests/test_returns.py","tests/test_selective.py","tests/test_calibration.py",
+          "tests/test_deployment.py","tests/test_compact.py"], 360),
+        ("Partner Publication Tamper and Cold Output Tests",
+         [py, "-S", "-m", "unittest", "tests/test_partner_release.py","tests/test_partner_docs.py","tests/test_replay_effects.py"], 300),
+        ("Raw Reconstruction of 16 Partner Studies",
+         [py, "-S", "-u", "scripts/build_bilateral_release.py","--verify"], 450),
+        ("Independent Actions and Rewards for 5 Return Studies and Calibration 070",
+         [py, "-S", "-u", "scripts/build_returns.py","--verify"], 400),
+        ("Independent Selective Deployment Readout Rebuild",
+         [py, "-S", "-u", "scripts/build_selective.py","--verify"], 280),
+        ("071–072 Deployment and Compact Probe Reconstruction",
+         [py, "-S", "-u", "scripts/build_deployment.py","--verify"], 600),
+        ("Partner Page, Offline Localization, Replay Discrepancy and Error Tests",
+         [py, "-u", "scripts/qa_partners.py"] + (["--screenshots"] if args.with_screenshots else []), 480),
+        ("Unannounced Returns, Bilingual Timeline and Controls",
+         [py, "-u", "scripts/qa_returns.py"] + (["--screenshots"] if args.with_screenshots else []), 240),
+    ])
     mandatory.extend([
         (
             "Q48/Q53 Real Browser QA v0.7.0 (Desktop + Touch Mobile + 12 Fault Meta-Checks + v0.7.0 Explorer)",
@@ -256,11 +294,16 @@ def main() -> int:
             900,
         ),
         (
-            f"Q54 Paired 4-Env Archive Restore & Rebuild (versions/{ver})",
+            f"Paired Archive Restore & Rebuild (versions/{ver})",
             [py, "-u", "scripts/verify_version_restore.py", ver, "--test-line-endings"],
-            1200,
+            # Four fresh restores (including available Git exports), with four builders in each.
+            3600 if ver.isdigit() and int(ver)>=8 else 1200,
         ),
     ])
+    if ver != "007" and (ROOT / "versions/007/manifest.json").exists():
+        mandatory.append(
+            ("Historical Paired Archive Restore (versions/007)", [py, "-u", "scripts/verify_version_restore.py", "007", "--test-line-endings"], 1000)
+        )
     if ver != "006" and (ROOT / "versions/006/manifest.json").exists():
         mandatory.append(
             ("Q54 Historical Paired Archive Restore (versions/006)", [py, "-u", "scripts/verify_version_restore.py", "006", "--test-line-endings"], 900)
@@ -279,6 +322,9 @@ def main() -> int:
         )
 
     for name, cmd, timeout in mandatory:
+        if (ROOT / "STOP_REQUESTED").exists():
+            print("STOP_REQUESTED. Verification paused.")
+            return 2
         steps.append(run_step(name, cmd, timeout))
 
     # Optional Node.js CLI checks — NEVER reported as PASS if node is unavailable!
@@ -287,12 +333,14 @@ def main() -> int:
         steps.append(run_step("Node.js CLI Syntax (experiment.cjs)", [node_bin, "--check", "experiment.cjs"], 30))
         steps.append(run_step("Node.js CLI Syntax (report.cjs)", [node_bin, "--check", "report.cjs"], 30))
         steps.append(run_step("Node.js Core Tests (core.test.cjs)", [node_bin, "--test", "tests/core.test.cjs"], 60))
+        steps.append(run_step("Node.js Partner Replay", [node_bin, "--test", "--test-concurrency=1", "tests/bilateral.test.cjs","tests/recall.test.cjs","tests/deployment.test.cjs","tests/compact.test.cjs"], 180))
         steps.append(run_real_node_dispatch_suite(node_bin, py))
     else:
         for label, cmd_desc in [
             ("Node.js CLI Syntax (experiment.cjs)", "node --check experiment.cjs"),
             ("Node.js CLI Syntax (report.cjs)", "node --check report.cjs"),
             ("Node.js Core Tests (core.test.cjs)", "node --test tests/core.test.cjs"),
+            ("Node.js Partner Replay", "node --test --test-concurrency=1 tests/bilateral.test.cjs tests/recall.test.cjs tests/deployment.test.cjs tests/compact.test.cjs"),
             ("Node.js Real CLI Dispatch (all 9 modes + content checks + default report)", "node experiment.cjs & node report.cjs"),
         ]:
             steps.append(
@@ -302,7 +350,7 @@ def main() -> int:
                     "status": "NOT_EXECUTED",
                     "exitCode": None,
                     "elapsedSeconds": 0.0,
-                    "reason": "node not installed in current PATH (JS syntax & unit tests executed in Chrome V8 instead)",
+                    "reason": "Node.js executable unavailable. Browser tests are reported separately.",
                 }
             )
 

@@ -10,6 +10,37 @@
 
 ---
 
+## 0.8 · 换人之后，谁还能和老搭档配合？
+
+[打开换人实验](partners.html) · [隐藏身份，逐次看换表过程](returns.html) · [研究报告和取舍](reports/v080_findings.md) · [预先固定的方案](configs/protocol_v080.md)
+
+双击页面即可离线使用，也可在[训练台](index.html?guide=072#partner-guide)点选 **v0.8.0 新旧搭档怎么选**，按六个场景查看。先看 049，再切到 059，能分辨“最后学会了”和“过程中答对了多少”。点击逐对差值图，可查退步样本、种子、方向和两个角色的分数。
+
+|使用场景|建议和证据|
+|---|---|
+|8 个暗号，双方都要保留旧配合|049 的 120 对中，Keep65 相对 N10 使旧搭档较差侧由 34.31% 提高到 42.62%，新搭档由 97.42% 到 97.76%。实际磨合成功率下降 1.37 个百分点|
+|重视前期反馈|059 的另 40 对中，Ease16 相对 Keep65 的实际磨合成功率提高 5.31 个百分点，终点较差侧相近|
+|允许共同约定试探流程|056 的 80 对中，Split800 的较差侧为 45.69%，磨合成功率为 95.33%。每个角色需额外约 131 字节的理论压缩状态|
+|希望尽早停止调整|[072 短方案](partners.html#compact) 分别示范 350 次再固定，每方示范期 16 字节。与全程调整相比，240 对的终点动作相同，5,000 次实际成功率在无噪声及 20% 噪声下分别多 3.58、3.99 个百分点。增益主要来自改用固定动作|
+|4 个暗号|067 的 120 对中，[UL10@90](partners.html#confidence) 只在不确定时恢复旧首选。相对 N10，新搭档从 47.95% 到 49.54%，旧侧较差一方从 24.82% 到 30.90%，低分方向 16 降到 1。069 显示不可直接迁移到 8 暗号|
+|多次回访|054 每次重新施加 Keep65 能提高回访练后表现，却损伤重聚。身份已知时用两套首选动作。身份隐藏时先看[换人后头八次](returns.html#recovery)，全程高分可能掩盖首步失败|
+|两位熟悉的搭档，双方同步切换|070 的 80 对中，环境稳定且回访较长时可用 [Cal1](returns.html#calibration)。训练时无噪声、回访时突增到 20% 时，Track 将成功率从 66.60% 提到 75.78%。短回访并非如此|
+
+**同一对队伍里，能否两项都提高？** 049 的 120 对中，Keep65 让 95 对的 W 提高，其中 59 对的 N 也提高，36 对的 N 降低。067 有 86/120 对新旧同升。展开逐对条形图下的明细，可以轮流查看这些样本。另有 160 对新样本用于 [071 出招方式比较](partners.html#deployment)，只改变正在配合的双方，原搭档照旧。以两个方向的平均数看，同一份 Split800 改用首选，两批各 80/80 对的 N 和 W 均升。单看方向时有一个 W 下降。与同样用首选的 Ease16 比，N 几乎持平，优势主要在 W 和磨合期。
+
+页面中的统计和结论使用保存值。本机重练从同一组换人前策略开始，浮点舍入偶尔会改变之后的采样。页面单列偏差，不能用一次本机重练替换整批实验结果。所有结论限于这个 8 目标任务。
+
+![新旧搭档离线实验](assets/screenshot_v080_partners.png)
+
+<details>
+<summary>查看隐藏身份回放和小屏画面</summary>
+
+![按回合查看暗号与成败](assets/screenshot_v080_returns.png)
+
+<img src="assets/screenshot_v080_mobile.png" alt="手机上的换人实验" width="320"> <img src="assets/screenshot_v080_returns_mobile.png" alt="手机上的回访结果" width="320">
+
+</details>
+
 ## 真实运行截图
 
 ![SignalLab 跨队交换错译实景](assets/screenshot_lab_swapped.png)
@@ -35,7 +66,7 @@ SignalLab 将**零依赖离线网页体验**与可选的命令行批量研究/�
 | **离线网页交互台与浏览器单测**（`index.html`, `tests/browser-tests.html`） | 任意现代浏览器 | **零外部依赖。** 支持 `file://` 直接双击打开（主线程时间片回退）及 `http://`/`https://`（单个 Web Worker，含首次加载失败自动回退恢复）。 |
 | **命令行批量实验与 Python 核心单测**（`experiment.py`, `tests/test_core.py`） | Python 3.10+（仅标准库） | 无需任何第三方包即可运行或断点续跑全部实验模式。 |
 | **统计报告与 SVG 图表重建**（`report.py`） | Python 3.10+（仅标准库；`scipy` 可选） | 内置精确不完全 Beta 95% Student-t 与 `scipy.stats.t` 误差 `5.77e-15`，即使 `python -S` 无第三方包也能完整运行。 |
-| **真浏览器自动化验收**（`scripts/qa_browser_v070.py`, `scripts/run_browser_tests.py`） | 本机 Chrome/Edge + Python `websocket-client` | 通过 CDP 驱动真实 Headless Chrome，验证 `file://` 与临时 `127.0.0.1` HTTP Worker（含精确 2 MiB UTF-8 下载/导入往返、暂停态 AB/BA 磨合切容量同步、触控移动端、无障碍树、拦截 Worker 失败恢复、5 视图 v0.7.0 双侧保留与切换交互面板及 12 项隔离故障注入元校验）。 |
+| **真浏览器自动化验收**（`scripts/qa_browser_v070.py`, `scripts/qa_partners.py`, `scripts/qa_returns.py`, `scripts/run_browser_tests.py`） | 本机 Chrome/Edge + Python `websocket-client` | 通过 CDP 驱动真实 Headless Chrome，验证 `file://` 与临时 `127.0.0.1` HTTP Worker（含精确 2 MiB UTF-8 下载/导入往返、暂停态 AB/BA 磨合切容量同步、触控移动端、无障碍树、拦截 Worker 失败恢复、5 视图 v0.7.0 双侧保留与切换交互面板及 12 项隔离故障注入元校验）。 |
 | **Node.js 命令行包装入口**（`experiment.cjs`, `report.cjs`, `tests/core.test.cjs`） | 可选 Node.js 18+ | 校验参数并委派至权威 Python CLI（可通过 `SIGNALLAB_PYTHON` 指定解释器），支持 `node --test`。 |
 
 随时运行 `python scripts/check_env.py` 查看本机当前可用能力。
@@ -47,7 +78,7 @@ SignalLab 将**零依赖离线网页体验**与可选的命令行批量研究/�
 为避免混淆不同层面的可复现承诺，本项目明确区分三种复现层级：
 
 1. **快照载入（即时精确一致）：** 直接打开 [index.html](index.html) 或导入版本化 JSON 快照，读取已冻结权重并即时复现解析正确率与贪心正确率，无需重训。
-2. **报告重建（基于原始 runs 确定性重建）：** 运行默认 `python report.py`（或 `node report.cjs`）基于归档的 `runs/*` 确定性重建全部 **30** 份产物（16 份基准文件 + 2 份 2×2 因子对照文件 + 4 份 7 组机制/保留率/梯度产物 + 3 张 v0.6.0 SVG 图表 + 5 张 v0.7.0 双侧保留/反复切换/边界/球面范数机制 SVG 图表，共 17 张 SVG、全套 CSV、[reports/summary.json](reports/summary.json) 与离线页面数据 `data/*.js`）。全部统计从原始方向节点重算，绑定冻结配置与规范内容散列、通用熵-贪心数学下界检验、跨研究互斥性检验并支持暂存回滚。
+2. **报告生成**　`python report.py` 或 `node report.cjs` 在写入前核验输入、冻结记录与派生文件，再统一写入 46 件网页数据、报告和图表。普通报告命令读取已核验的研究文件。下方四条 0.8 重建命令会从原始策略和逐次回放重新计算全部 14 个派生文件。
 3. **从种子重训（四条显式执行路径与宿主差异）：**
    - **Python 参考路径（`py-ref-v1`，Python 3.14.6，默认）：** 保留高速整数 inline Mulberry32 与规范浮点求和顺序。在新目录 `runs/008` 全量重训 60 对，与历史 `runs/004` 全部 **240/240** 项 `AA/BB/AB/BA` 最大绝对差为 **`0.000e+00`**（证据见 [reports/q14_verification.json](reports/q14_verification.json)）；参考轨迹 `K=4, pair 17 (1171/2171)` 为 `AB = 31.5241%`。
    - **历史兼容 Python（`py-fast-v2`）：** 保持与只读历史 `runs/005_full`、`runs/006`、`runs/007` 一致的运算顺序。
@@ -63,6 +94,13 @@ python scripts/check_env.py
 # 2. 运行主验收套件（明确区分 PASS / FAIL / NOT_EXECUTED，含工作副本/LF/CRLF 归档还原）
 python scripts/verify_all.py
 
+# 2a. 单独检查第 008 号归档，完整还原须保留同目录下的 runs 文件
+python scripts/save_version.py --verify 008
+python scripts/verify_version_restore.py 008
+
+# 2b. 在 .tmp 下的新位置重训 024–045。中断后同一条命令加 --resume
+python -S -u scripts/retrain_v070.py --work-dir .tmp/fresh-legacy
+
 # 3. 核验历史只读归档 vs 在真正空的新目录独立重训
 python scripts/verify_q14_full.py
 python scripts/verify_repro_integrity.py
@@ -71,7 +109,7 @@ python experiment.py --mode forgetting --config configs/forgetting.json --algo-v
 python experiment.py --mode forgetting_factorial --config configs/forgetting_factorial.json --algo-version py-ref-v1 --run-dir runs/repro_factorial_new --minutes 10
 python experiment.py --mode forgetting_mechanisms --config configs/forgetting_mechanisms.json --algo-version py-ref-v1 --run-dir runs/repro_mechanisms_new --minutes 10
 
-# 4. 空白目录诊断重建、生成全部 30 份报表/图表与独立非汇总器复算核验
+# 4. 空白目录诊断重建、生成全部 46 份报表/图表和网页数据与独立非汇总器复算核验
 python scripts/rebuild_diagnostics.py
 python -S report.py
 python -S scripts/verify_q34_q35_independent.py
@@ -83,11 +121,22 @@ python -S scripts/verify_q53_boundaries_independent.py
 python -S scripts/verify_y13b_confirm_independent.py
 python scripts/verify_v070_clean_retrain_spotcheck.py
 python scripts/run_y5_external_audit.py
+
+# 0.8 从原始数据重建并核对四组研究文件。完整重训命令和开销见研究报告。
+python -S scripts/build_bilateral_release.py --verify
+python -S scripts/build_returns.py --verify
+python -S scripts/build_selective.py --verify
+python -S scripts/build_deployment.py --verify
+python -S scripts/joint_outcomes.py
+python -S scripts/deployment_limits.py
+python -S scripts/balance_codes.py
 ```
 
 ---
 
 ## 实验机制与精确公式
+
+本节给出训练台默认机制。跨回合计数、强度限制、两套偏好和共同试探只在相应的附加实验中启用。
 
 - **任务世界：** 2 种配独立纹理的颜色（暖陶红·斜纹、深海青·点纹，色觉差异友好）× 4 种几何形状（圆、方、三角、菱）构成 8 个等概率目标。
 - **严格防泄漏：** 发送者仅观测目标类别 $t \in \{0,\dots,7\}$，在 $K \in \{2,4,8\}$ 个抽象符号中发 1 个离散符号 $m$；接收者仅见收到的符号 $m'$ 与显示位置每轮独立打乱的 8 个候选，选择 1 个类别。每局无记忆、共享 0/1 奖励。训练、独立抽样评估、显示位置打乱与“我来猜”各自使用独立可复现的 Mulberry32 伪随机流。
@@ -312,16 +361,14 @@ python scripts/run_y5_external_audit.py
    - **`Y1` 精确 `8!` 离线组合前沿（`K=4` 穷举 `100/100` 精确一致）：** 即便全知离线神谕在单张确定性 `8×8` 双射且 `N=100%` 约束下，较差侧平均上限亦严格不超过 **`maxW = 46.88%`**（`maxM = 55.94%`）。纯局部无协作的 `P50` 已触达该理论上界的 **`67.3%`**（`W_greedy = 31.56%`），远高于 `UL_S`/`SH_S`（`11.88%`, `25.3%`）。
    - **`Y2–Y5`：** 预交换 `initCompat` 强预测 `P50 W`（`r = +0.572` / `+0.634`）；5% 穿插旧搭档复演（`Y3`，`runs/031`，已披露额外访问）可将 `W` 从 `26.75%` 提至 `29.51%`（`4/40`），而末尾复演与 10% 复演无效；`Y4`（`runs/032`）证明全部 4 种退火时钟×基线重置组合下 `reshrink − fresh` 均近似为 0（`−0.02` 至 `−0.37 pp`）；`Y5` 外部最小独立读取器与边界审计全部通过（`max|err| ≤ 1.11e-15`、CRLF、中文/空格路径、只读目录、篡改拦截及真实浏览器中→英跨语言导入导出）。
 
-5. **Q51 后机制突破：梯度范数分叉、Hop-2 因果验证与大样本球面范数确认（`Y6–Y14`，`runs/033`–`045`，与冻结 Q50–Q51 严格分列）：**
+5. **Q51 后续对照**（Y6–Y14，`runs/033`–`045`）
 
-![梯度范数分叉、Hop-2 因果救援与 n=40 球面范数确认](reports/charts/v070_y11_y13_discovery.svg)
+![梯度、换人和范数限制的探索](reports/charts/v070_y11_y13_discovery.svg)
 
-   - **统一范数对等机制（`Y6–Y11`，`runs/033`–`039`）：** 温和及早期衰减自锚定（`Y6`，`runs/033`）仍服从严格 `N–W` 权衡（`0/7` 合格）。15,000 回合长时追踪（`Y7b`，`runs/035`）证实 `P50` 在 5k 的 `N` 差距纯属瞬态（15k 时 `P50 = 99.61%` 对 `UL_S 99.61%`，差 `+0.00 pp`，同时 `W = 30.85%` 零遗忘漂移）。完整相图（`Y8`，`runs/036`）揭示二值瓶颈 `K=2` 下不收缩 `A`（`22.54%/18.01%`）全面优于 `P50`（`20.94%/13.94%`），`p=0.1` 平滑位于 `p=0` 与 `p=0.2` 之间（`N −3.78 pp`, `W +17.29 pp`）。梯度实测（`Y11`，`runs/039`）揭示仅 `0.54` 的初始范数比（`AS_35_65`）在 25–500 回合即放大为 `80%/20%` 梯度失衡（`W = 9.49%`），`P50` 塌缩方向在 `200–1000` 回合发生分叉；三队连续迁移（`Y9` `runs/037`、`Y11 Part B` `runs/039`）中老兵以 `0.777` 范数比进入第 2 跳导致被新队覆盖（`W = 15.97%`），恢复范数对等（`P50_HOP2_NORM_MATCH`，0 权重备份）将 Hop-2 `W` **因果翻倍至 `32.33%`（`+16.36 pp [+13.01, +19.70]`）并将 2 跳原搭档保留从 `13.06%` 提至 `27.01%`（`TARGET_NORM` 达 `31.62%`）**。
-   - **球面范数钳位发现与 `n=40` 公平匹配大样本独立确认（`Y12–Y13b`，`runs/040`–`043`）：** 每方在 `ep ≤ 1000` 仅将自身去均值 logits 范数局部钳位在自身初值 `||L(0+)||_F`（**每方仅存 1 个标量浮点，0 权重备份，0 搭档访问**）即可彻底堵死单侧塌缩（`Y12b runs/041` 达成 `0/80` 低分方向，`W +4.60 pp`），但球面投影略微缩小切向步长（`9/80` 碰撞）。配合 `lr = 10.0` 补偿切向步长得到 **`P50_NORM_1000_LR10`**，锁定后在 **`n=40` 全新未见对（`80` 方向，`Y13b runs/043`，原始 logits 复算误差 `5.55e-16`）** 接受与标准（`lr=8`）及公平匹配（`lr=10`）双对照的检验：
-     - **全维度严格优于标准 `P50`：** `N = +0.71 pp [+0.05, +1.38]`（`97.52%` 对 `96.81%`）、**`W = +4.82 pp [+2.47, +7.17]`**（`32.32%` 对 `27.50%`，`34/40+`）、低分方向减半（`3/80` 对 `7/80`）、碰撞减半（`1/80` 对 `2/80`）。
-     - **同时通过标准 `UL_S` 与匹配 `UL_S_LR10` 的区块 I 双门限：** `N = −1.08 [−1.68, −0.48]` / `−1.27 [−1.87, −0.67]`，`W = +22.51 [+19.67, +25.35]`（双对照均 `40/40+`）。
-     - **相对匹配 `P50_LR10` 显著提升 `W`：** `+3.58 pp [+0.55, +6.61]`（低分方向 `3/80` 对 `6/80`），同时 `N` 几乎无损（`−0.16 pp [−0.73, +0.41]`）。
-   - **多边界压力测试与鲁棒平台（`Y13c` `runs/044`、`Y14` `runs/045`，各 $n=20$）：** 在 `K=8, p=0.2` 噪声下，`P50_NORM_1000_LR10` 将 `P50` 的噪声劣势削减 72%（`N = 76.78%` 对 `73.03%`，**`+3.75 pp [+1.80, +5.70]`**，`W = 29.23%`，`2/40`）；在 `K=4` 下同步提升 `N`（`+0.60 pp [+0.30, +0.90]`）与 `W`（`25.34%`, `1/40`）；在 `T_clamp ∈ {400, 800, 1000, 1200, 1600}` 上形成宽平坦平台（`W = 34.6%–35.2%`, `N = 97.3%–97.9%`），15k 保持 `N = 99.69%`（`0/40` 碰撞）与 `W = 35.11%`（零漂移），在双侧回访/切回及三队连续迁移（`W = 33.35%`, `vetBack0 = 29.51%`）上同样领先。空白环境逐位重训核查（`scripts/verify_v070_clean_retrain_spotcheck.py`）确认全部 9/9 项核心 v0.7.0 运行（`024–030, 041, 043`）复现误差均为 `0.000e+00`。
+- 033–039 比较自锚定、学习时长、不同容量和连续换人。036 的前两对复用了早期试跑种子。039 的部分第二跳随机序列标签含方法名，且有对照读到伙伴范数。相关差值只能用于提出假设。
+- 040–043 将策略强度控制限制在每个角色自己的信息内。043 的 40 对上，前 1,000 回合保持强度、学习率为 10 的方法得到新配合 97.52%，较差侧 32.32%，仍有 3/80 个低分方向。与只更新发送方的两个对照相比，N 和 W 均达到原区块 I 的要求。
+- 与学习率 8 的 P50 相比，043 的 N 和 W 分别高 0.71 和 4.82 个百分点。换成相同学习率 10 的 P50，N 差 −0.16 [−0.73, 0.41]，W 差 +3.58 [0.55, 6.61]，W 下限未超过 +2。044 的噪声对照和 045 的换人试验也包含学习率或随机输入差异。
+- 另用 80 对复核同学习率条件，046 的 W 区间为 [1.88, 6.74]，仍未跨过预设下限。见[后续独立确认与失败方向](reports/v080_findings.md)。
 
 ### 3. 固定搭档与 3×3 轮换群体对照（`runs/005_full`，每组 $n = 12$ 个独立群体对）
 

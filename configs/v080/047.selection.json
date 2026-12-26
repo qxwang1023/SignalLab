@@ -1,0 +1,166 @@
+{
+  "checkedUtc": "2026-12-26T04:22:25+00:00",
+  "plan": "cf0f34ad606d6084be685eba3281e816c34c7ddc97e1cb02f35b70ba3a9f6ac4",
+  "summary": "910c503b26f7b88ddd8a8205de169b638c5c9417418a403ff498d33e484763a1",
+  "selection": {
+    "all": [
+      {
+        "arm": "ResetBal",
+        "order": 7,
+        "bits": 0,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "GuardBal",
+        "order": 10,
+        "bits": 176,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Guard45",
+        "order": 9,
+        "bits": 176,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "First8",
+        "order": 11,
+        "bits": 128,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "TiltS",
+        "order": 2,
+        "bits": 0,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Bal25",
+        "order": 4,
+        "bits": 128,
+        "tests": {
+          "N": true,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": true
+      },
+      {
+        "arm": "Reset11",
+        "order": 1,
+        "bits": 0,
+        "tests": {
+          "N": false,
+          "W": true,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": false
+      },
+      {
+        "arm": "TiltR",
+        "order": 3,
+        "bits": 0,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": false
+      },
+      {
+        "arm": "Fixed11",
+        "order": 0,
+        "bits": 0,
+        "tests": {
+          "N": false,
+          "W": false,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": false
+      },
+      {
+        "arm": "First12",
+        "order": 12,
+        "bits": 128,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": false
+      },
+      {
+        "arm": "Guard35",
+        "order": 8,
+        "bits": 176,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": true,
+          "directions": true
+        },
+        "eligible": false
+      },
+      {
+        "arm": "Bal100",
+        "order": 5,
+        "bits": 128,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      },
+      {
+        "arm": "BalFree",
+        "order": 6,
+        "bits": 0,
+        "tests": {
+          "N": true,
+          "W": false,
+          "pairs": false,
+          "directions": false
+        },
+        "eligible": false
+      }
+    ],
+    "winner": "ResetBal"
+  }
+}

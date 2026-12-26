@@ -1,0 +1,640 @@
+{
+  "block": "056",
+  "schema": "signallab-08-f64le",
+  "protocol": "34d39715d1d82a5d088066ae6cafb986322a6f5e75c021c6510b309787fee506",
+  "purpose": "separate-channel-test",
+  "n": 80,
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "pretrain": 15000,
+  "steps": [
+    0,
+    50,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    5000
+  ],
+  "seeds": [
+    {
+      "A": 160001,
+      "B": 162001
+    },
+    {
+      "A": 160011,
+      "B": 162011
+    },
+    {
+      "A": 160021,
+      "B": 162021
+    },
+    {
+      "A": 160031,
+      "B": 162031
+    },
+    {
+      "A": 160041,
+      "B": 162041
+    },
+    {
+      "A": 160051,
+      "B": 162051
+    },
+    {
+      "A": 160061,
+      "B": 162061
+    },
+    {
+      "A": 160071,
+      "B": 162071
+    },
+    {
+      "A": 160081,
+      "B": 162081
+    },
+    {
+      "A": 160091,
+      "B": 162091
+    },
+    {
+      "A": 160101,
+      "B": 162101
+    },
+    {
+      "A": 160111,
+      "B": 162111
+    },
+    {
+      "A": 160121,
+      "B": 162121
+    },
+    {
+      "A": 160131,
+      "B": 162131
+    },
+    {
+      "A": 160141,
+      "B": 162141
+    },
+    {
+      "A": 160151,
+      "B": 162151
+    },
+    {
+      "A": 160161,
+      "B": 162161
+    },
+    {
+      "A": 160171,
+      "B": 162171
+    },
+    {
+      "A": 160181,
+      "B": 162181
+    },
+    {
+      "A": 160191,
+      "B": 162191
+    },
+    {
+      "A": 160201,
+      "B": 162201
+    },
+    {
+      "A": 160211,
+      "B": 162211
+    },
+    {
+      "A": 160221,
+      "B": 162221
+    },
+    {
+      "A": 160231,
+      "B": 162231
+    },
+    {
+      "A": 160241,
+      "B": 162241
+    },
+    {
+      "A": 160251,
+      "B": 162251
+    },
+    {
+      "A": 160261,
+      "B": 162261
+    },
+    {
+      "A": 160271,
+      "B": 162271
+    },
+    {
+      "A": 160281,
+      "B": 162281
+    },
+    {
+      "A": 160291,
+      "B": 162291
+    },
+    {
+      "A": 160301,
+      "B": 162301
+    },
+    {
+      "A": 160311,
+      "B": 162311
+    },
+    {
+      "A": 160321,
+      "B": 162321
+    },
+    {
+      "A": 160331,
+      "B": 162331
+    },
+    {
+      "A": 160341,
+      "B": 162341
+    },
+    {
+      "A": 160351,
+      "B": 162351
+    },
+    {
+      "A": 160361,
+      "B": 162361
+    },
+    {
+      "A": 160371,
+      "B": 162371
+    },
+    {
+      "A": 160381,
+      "B": 162381
+    },
+    {
+      "A": 160391,
+      "B": 162391
+    },
+    {
+      "A": 160401,
+      "B": 162401
+    },
+    {
+      "A": 160411,
+      "B": 162411
+    },
+    {
+      "A": 160421,
+      "B": 162421
+    },
+    {
+      "A": 160431,
+      "B": 162431
+    },
+    {
+      "A": 160441,
+      "B": 162441
+    },
+    {
+      "A": 160451,
+      "B": 162451
+    },
+    {
+      "A": 160461,
+      "B": 162461
+    },
+    {
+      "A": 160471,
+      "B": 162471
+    },
+    {
+      "A": 160481,
+      "B": 162481
+    },
+    {
+      "A": 160491,
+      "B": 162491
+    },
+    {
+      "A": 160501,
+      "B": 162501
+    },
+    {
+      "A": 160511,
+      "B": 162511
+    },
+    {
+      "A": 160521,
+      "B": 162521
+    },
+    {
+      "A": 160531,
+      "B": 162531
+    },
+    {
+      "A": 160541,
+      "B": 162541
+    },
+    {
+      "A": 160551,
+      "B": 162551
+    },
+    {
+      "A": 160561,
+      "B": 162561
+    },
+    {
+      "A": 160571,
+      "B": 162571
+    },
+    {
+      "A": 160581,
+      "B": 162581
+    },
+    {
+      "A": 160591,
+      "B": 162591
+    },
+    {
+      "A": 160601,
+      "B": 162601
+    },
+    {
+      "A": 160611,
+      "B": 162611
+    },
+    {
+      "A": 160621,
+      "B": 162621
+    },
+    {
+      "A": 160631,
+      "B": 162631
+    },
+    {
+      "A": 160641,
+      "B": 162641
+    },
+    {
+      "A": 160651,
+      "B": 162651
+    },
+    {
+      "A": 160661,
+      "B": 162661
+    },
+    {
+      "A": 160671,
+      "B": 162671
+    },
+    {
+      "A": 160681,
+      "B": 162681
+    },
+    {
+      "A": 160691,
+      "B": 162691
+    },
+    {
+      "A": 160701,
+      "B": 162701
+    },
+    {
+      "A": 160711,
+      "B": 162711
+    },
+    {
+      "A": 160721,
+      "B": 162721
+    },
+    {
+      "A": 160731,
+      "B": 162731
+    },
+    {
+      "A": 160741,
+      "B": 162741
+    },
+    {
+      "A": 160751,
+      "B": 162751
+    },
+    {
+      "A": 160761,
+      "B": 162761
+    },
+    {
+      "A": 160771,
+      "B": 162771
+    },
+    {
+      "A": 160781,
+      "B": 162781
+    },
+    {
+      "A": 160791,
+      "B": 162791
+    }
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "bilateral_conventions.py": "d05959d895d18796a00627ff08e646641ae66951279a4e3a3c695394a0526386"
+  },
+  "registeredUtc": "2026-12-26T04:44:06+00:00",
+  "hypothesis": "Does reward-only scheduled probing improve simultaneous retention and cumulative payoff?",
+  "prior": {
+    "acceleration": "6e9c507b8a4474bf4005a6230bf4855b88ed436293a06ad0d466d5932a942e38",
+    "selection": "2e748f1bd3b65d4775ab60aa358fb59626587978bcb8ac794535ebf668bf0a0e"
+  },
+  "details": {
+    "protocolHash": "fc66f52f8ad956066d71e440b3c949c96b4bb62df925a32cc8734ce76c703a85",
+    "players": {
+      "Split800": {
+        "length": 800,
+        "rule": "split"
+      },
+      "Whole": {
+        "length": 800,
+        "rule": "whole"
+      },
+      "Sender": {
+        "length": 800,
+        "rule": "sender"
+      }
+    },
+    "sharedSchedule": true,
+    "gap": 5.0,
+    "counter": [
+      2,
+      -1
+    ]
+  },
+  "analysisAtRegistration": {
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82",
+    "register_conventions.py": "39c18bc3c788f2d479ae9a71b713a7397fc8df9c9e7ca2195aa1430e1733b188",
+    "verify_conventions.py": "ea709d653c2d9582152c27a28f65c0e52dd3ba4f9599d2078141dea4571b33a8"
+  },
+  "arms": [
+    "UL10",
+    "N10",
+    "Keep65",
+    "Ease16",
+    "Split800",
+    "Whole",
+    "Sender"
+  ],
+  "candidate": "Split800",
+  "candidates": [],
+  "comparisons": [
+    [
+      "Split800",
+      "Keep65",
+      "matchedGate"
+    ],
+    [
+      "Split800",
+      "Ease16",
+      "matchedGate"
+    ],
+    [
+      "Split800",
+      "N10",
+      "matchedGate"
+    ],
+    [
+      "Split800",
+      "Whole",
+      "matchedGate"
+    ],
+    [
+      "Split800",
+      "Sender",
+      "matchedGate"
+    ]
+  ],
+  "methods": {
+    "UL10": {
+      "lr": 10.0,
+      "unilateral": true,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "N10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Keep65": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Ease16": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1250,
+      "earlyLR": 16.0,
+      "earlyUntil": 1500
+    },
+    "Split800": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Whole": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Sender": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    }
+  },
+  "memory": {
+    "UL10": {
+      "sender": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 0,
+        "bitsIfPacked": 0
+      }
+    },
+    "N10": {
+      "sender": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      }
+    },
+    "Keep65": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      }
+    },
+    "Ease16": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      }
+    },
+    "Split800": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      }
+    },
+    "Whole": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      }
+    },
+    "Sender": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      }
+    }
+  }
+}

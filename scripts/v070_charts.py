@@ -303,19 +303,19 @@ def build_q53_boundaries_frontier_svg(q53: Dict[str, Any], y1: Dict[str, Any]) -
 
 def build_y11_y13_discovery_svg(y11: Dict[str, Any], y13b: Dict[str, Any], y13c: Dict[str, Any] | None = None) -> str:
     w, h = 920, 410
-    out = _svg_open(w, h, "Gradient-Norm Bifurcation, Causal Hop-2 Rescue, and Large-Sample Sphere-Norm Confirmation")
-    c_h2 = y11["partB_causalHop2NormMatch"]["contrasts"]["NORM_MATCH_minus_RAW_W_B1vsC"]
-    c_p50 = y13b["pairedContrasts"]["P50_NORM_1000_LR10_minus_P50"]
+    out = _svg_open(w, h, "Switching partners and matched learning rates")
+    matched = y13b["pairedContrasts"]["P50_NORM_1000_LR10_minus_P50_LR10"]["W"]
     sub = (
-        f"Left: Y11 Hop-2 norm parity lifts W {c_h2['mean']*100:+.2f} pp | "
-        f"Right: Y13b n=40 unseen pairs P50_NORM_1000_LR10 minus P50: N {c_p50['N']['mean']*100:+.2f} pp, W {c_p50['W']['mean']*100:+.2f} pp"
+        f"Y13b · Matched learning rate 10 · W {matched['mean']*100:+.2f} pp "
+        f"[{matched['ci95Low']*100:+.2f}, {matched['ci95High']*100:+.2f}]. "
+        "The lower bound must exceed +2 pp."
     )
     out.append(f'<text x="24" y="46" class="sub">{escape(sub)}</text>')
 
     # Left panel: Y11 Part A gradient-share collapse + Part B Causal Hop-2 Norm-Match bars
     lx, ly, lw, lh = 56, 78, 404, 294
     out.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" fill="#FFFFFF" stroke="#E6E0D5" rx="6"/>')
-    out.append(f'<text x="{lx+10}" y="{ly-6}" class="lbl">Y11 Mechanism: Gradient Bifurcation and Causal Hop-2 Rescue</text>')
+    out.append(f'<text x="{lx+10}" y="{ly-6}" class="lbl">Y11 · Gradient shares and a second switch</text>')
 
     # Top half of left panel: Part A cumStepShareS @500 & W @5k
     out.append(f'<text x="{lx+12}" y="{ly+20}" class="small" font-weight="700">Part A · Sender Gradient Share at Ep 500 and Final Worst-Side W</text>')
@@ -335,7 +335,7 @@ def build_y11_y13_discovery_svg(y11: Dict[str, Any], y13b: Dict[str, Any], y13c:
     # Divider
     div_y = ly + 144
     out.append(f'<line x1="{lx+12}" y1="{div_y}" x2="{lx+lw-12}" y2="{div_y}" stroke="#ECE7DC"/>')
-    out.append(f'<text x="{lx+12}" y="{div_y+18}" class="small" font-weight="700">Part B · Causal Hop-2 Test: Veteran Back-1 W and 2-Hop Team A</text>')
+    out.append(f'<text x="{lx+12}" y="{div_y+18}" class="small" font-weight="700">Part B · Different training streams at the second switch</text>')
     pb = y11["partB_causalHop2NormMatch"]["byMode"]
     pb_rows = [
         ("RAW 0.5/0.5", "P50_HOP2_RAW", "#C0392B"),
@@ -350,12 +350,12 @@ def build_y11_y13_discovery_svg(y11: Dict[str, Any], y13b: Dict[str, Any], y13c:
         out.append(f'<rect x="{bx0+12}" y="{cy-8:.1f}" width="{(bmax-12)*(wb1/50.0):.1f}" height="8" rx="2" fill="{col}"/>')
         out.append(f'<rect x="{bx0+12}" y="{cy+2:.1f}" width="{(bmax-12)*(vb0/50.0):.1f}" height="8" rx="2" fill="{col}" opacity="0.45"/>')
         out.append(f'<text x="{lx+lw-8}" y="{cy+4:.1f}" text-anchor="end" class="small">W {wb1:.1f}% | B0 {vb0:.1f}%</text>')
-    out.append(f'<text x="{lx+12}" y="{ly+lh-10}" class="small">Post-Hop-1 norm ratio vet/fresh = {y11["partB_causalHop2NormMatch"]["vetOverFreshNormRatio"]["mean"]:.3f} | 0 extra policy backups</text>')
+    out.append(f'<text x="{lx+12}" y="{ly+lh-10}" class="small">Post-Hop-1 norm ratio vet/fresh = {y11["partB_causalHop2NormMatch"]["vetOverFreshNormRatio"]["mean"]:.3f} | Uses partner norm</text>')
 
     # Right panel: Y13b n=40 (80-dir) Fair-Matched Confirmation bars + Y13c noise callout
     rx, ry, rw, rh = 486, 78, 410, 294
     out.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" fill="#FFFFFF" stroke="#E6E0D5" rx="6"/>')
-    out.append(f'<text x="{rx+10}" y="{ry-6}" class="lbl">Y13b Fresh n=40 Confirmation at 5000 Ep: 80 Directions</text>')
+    out.append(f'<text x="{rx+10}" y="{ry-6}" class="lbl">Y13b · 40 new pairs at 5,000 episodes</text>')
 
     arms_r = [
         ("UL_S", "UL_S", "#8C96A0"),
@@ -387,12 +387,12 @@ def build_y11_y13_discovery_svg(y11: Dict[str, Any], y13b: Dict[str, Any], y13c:
         n2 = y13c["noise02_k8"]
         k4 = y13c["cap_k4p0"]
         note1 = (
-            f"Y13c Stress p=0.2: NORM+lr10 N {n2['byArm']['P50_NORM_1000_LR10']['N']['mean']*100:.1f}% "
-            f"({n2['cand_minus_P50']['N']['mean']*100:+.2f} pp over P50), W {n2['byArm']['P50_NORM_1000_LR10']['W']['mean']*100:.1f}%"
+            f"Y13c p=0.2 · LR10 N {n2['byArm']['P50_NORM_1000_LR10']['N']['mean']*100:.1f}% "
+            f"({n2['cand_minus_P50']['N']['mean']*100:+.2f} pp vs LR8), W {n2['byArm']['P50_NORM_1000_LR10']['W']['mean']*100:.1f}%"
         )
         note2 = (
             f"Y13c K=4: N {k4['byArm']['P50_NORM_1000_LR10']['N']['mean']*100:.1f}% ({k4['cand_minus_P50']['N']['mean']*100:+.2f} pp), "
-            f"W {k4['byArm']['P50_NORM_1000_LR10']['W']['mean']*100:.1f}%, 1/40 low dirs | 1 scalar float"
+            f"W {k4['byArm']['P50_NORM_1000_LR10']['W']['mean']*100:.1f}% (LR10 vs LR8)"
         )
         out.append(f'<text x="{rx+12}" y="{ry+rh-22}" class="small">{escape(note1)}</text>')
         out.append(f'<text x="{rx+12}" y="{ry+rh-8}" class="small">{escape(note2)}</text>')

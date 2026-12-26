@@ -2,6 +2,24 @@
 
 All notable milestone changes to **SignalLab** are documented in this file.
 
+## [0.8.0-rc] – 2026-12-26
+
+### Partner studies
+
+- Added [the partner explorer](partners.html?lang=en), [unannounced returns](returns.html?lang=en) and [a bilingual research report](reports/v080_findings.en.md). Twenty-seven blocks in runs/046–072 contain 1,744 new sample records. Forty use three teams. Repeated directions, methods, scenarios and the reused 060 and 071 development data do not create extra independent samples.
+- Rechecked the 0.7 result at matched learning rates. In 046, N10 gained 4.312 pp on the weaker old role over P10. The lower confidence limit of 1.882 pp missed the required +2. In 049, 120 fresh pairs, Keep65 raised that score from 34.31% to 42.62% and new accuracy from 97.42% to 97.76%. Adaptation success fell by 1.37 pp. Ease16 and Split800 examine faster learning and the separate case of a shared probing rule.
+- Tested four symbols after the initial Keep65 result failed to transfer. In 067, 120 fresh pairs, the selected UL10@90 readout gained 6.081 pp on the weaker role over N10. It used only the sender’s old favorite for uncertain targets. Its eight-symbol transfer in 069 had a large deficit. The browser can inspect each saved direction and change one target at a time without affecting registered results.
+- Added [071](partners.html?lang=en#deployment) on 160 fresh pairs. Compare four action choices applied to the same trained policies in each of five conditions. Original partners stay stochastic. Added joint-gain counts and navigation to the largest recorded browser replay gap.
+- Added [072](partners.html?lang=en#compact) with 240 new pairs after screening 15 schedules on 071. The short schedule packs eight local rows into 16 bytes per role and freezes at 700 interactions. Both comparison schedules also run 5,000 interactions. Visitors can step through a counter and inspect noise sensitivity.
+- Verified all 480 archived records from 024–045 by retraining, apart from the five variable timing fields. Added a six-case guide to the training page, a post-hoc conditional retention bound and a separate whole-cycle comparison. The original studies and prior archives are unchanged.
+- Studied hidden partner changes with two familiar contexts. In 063, Conflict3 reached 96.80% overall, yet only 39.72% on the first tick after a change. Study 070 used a separate 80 pairs to test switching speed under a change in noise. The registered tests cover long visits. Results for short visits remain descriptive.
+- Clarified the 0.7 evidence below. The original learning-rate comparison changed two factors. Study 036 reused two pilot pairs. Some 039 and 045 comparison streams were method-specific. Earlier notes record the claims made at the time of each milestone.
+
+### Verification and recovery
+
+- Hardened historical input, resume, method-label, finite-number, report and missing-file checks. Retained the original bytes of all 133 input and archive files from earlier runs. New comparisons use common within-direction randomness, preregistered samples and independent readout checks.
+- The report verifies 27 partner blocks before writing a complete set of 46 outputs. Four builders reconstruct 14 study files from the frozen evidence. The archive uses an external index of 193 raw inputs. Browser retraining flags numerical drift separately from saved results. The new timelines and selective readouts work from the saved records on disk.
+
 ## [0.7.0] - 2026-12-25
 ### Added
 - **Pre-Registered Bilateral Retention, Repeated Switching & Boundary Suite (`Q49–Q53`, `runs/024`–`030`, [configs/protocol_v070.md](configs/protocol_v070.md))**:

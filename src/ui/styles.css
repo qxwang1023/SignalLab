@@ -121,6 +121,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   gap: 0.5rem;
   flex-shrink: 0;
 }
+#partners-link {
+  text-decoration: none;
+  background: #e1f2ed;
+  border-color: #b5d8cf;
+  color: #155c56;
+  white-space: nowrap;
+}
+@media (max-width: 395px) {
+  .topbar .topbar-inner { gap: .3rem; }
+  .topbar-actions { gap: .24rem; }
+  .topbar .topbar-actions .btn { padding-inline: .4rem; }
+}
 
 /* Main Container */
 .container {
@@ -1229,4 +1241,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .controls-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Research guide inside the training view. */
+#partner-guide { scroll-margin-top: 5rem; border: 1px solid var(--border); padding: 1.1rem; border-radius: var(--radius-md); background: var(--surface-alt); }
+#partner-guide .guide-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; }
+#partner-guide h3, #partner-guide dd { margin: 0; }
+#partner-guide label { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; font-size: .85rem; color: var(--ink-muted); max-width: 100%; }
+#guide-case { font: inherit; color: var(--ink); border: 1px solid var(--border-strong); background: white; border-radius: .45rem; min-height: 40px; max-width: 100%; padding: .38rem .52rem; }
+#partner-guide dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; margin: .7rem 0; font-variant-numeric: tabular-nums; }
+#partner-guide dl div { display: grid; gap: .15rem; border: 1px solid var(--border); border-radius: .52rem; background: var(--surface); padding: .8rem; }
+#partner-guide dt, #partner-guide p { color: var(--ink-muted); font-size: .9rem; }
+#partner-guide .guide-compare { margin-top: .8rem; font-size: .9rem; font-weight: 650; color: var(--teal-dark); }
+#partner-guide dd { font-size: 1.04rem; color: var(--ink); }
+#partner-guide dd:last-child { font-size: .84rem; color: var(--sage); font-weight: 600; }
+#partner-guide dd.cost:last-child { color: var(--terra-dark); }
+#guide-link { text-decoration: none; }
+@media (max-width: 780px) {
+  #partner-guide { padding: .8rem; }
+  #partner-guide dl { grid-template-columns: 1fr; }
+  #partner-guide dl div { grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: .15rem .5rem; }
+  #partner-guide dt { grid-column: 1/-1; }
+}
+@media (max-width: 465px) {
+  #partner-guide dl div { grid-template-columns: minmax(0,1fr); }
 }

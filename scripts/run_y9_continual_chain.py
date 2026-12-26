@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import signallab_py as slp
 import run_validation as rv
+from study_archive import read_resume
 
 STOP_FILE = ROOT / "STOP_REQUESTED"
 ONE_SHOT_FULL_ALPHA = 0.96 ** 80
@@ -199,11 +200,11 @@ def main() -> int:
         if not args.resume:
             print(f"[ERROR] {run_dir} non-empty; pass --resume.", file=sys.stderr)
             return 2
-        old_m = json.loads(mp.read_text(encoding="utf-8"))
-        if old_m.get("planHash") != plan_hash:
-            print("[ERROR] planHash mismatch on --resume", file=sys.stderr)
+        try:
+            store = read_resume(run_dir, plan_hash, __file__)
+        except (KeyError, TypeError, ValueError) as exc:
+            print(f"[ERROR] Cannot resume {run_dir}: {exc}", file=sys.stderr)
             return 2
-        store = json.loads(rp.read_text(encoding="utf-8"))
     else:
         run_dir.mkdir(parents=True, exist_ok=True)
         now = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")

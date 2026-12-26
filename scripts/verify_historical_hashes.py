@@ -1,75 +1,63 @@
-"""
-Verify all 77 read-only historical files (runs/001-023 incl. 003b, 005_full & versions/001-006)
-remain byte-for-byte identical to the baseline snapshot in `.handoff/night-006/historical_hashes.json`,
-and verify total new experiment artifact size (< 250 MB).
-"""
+"""Guard the 133 historical artifacts and measure the current study footprint.
 
+Normal verification is portable across CRLF and LF for declared text. A
+locally captured baseline may additionally check exact checkout bytes.
+"""
 from __future__ import annotations
 
+import argparse
 import hashlib
-import json
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from study_archive import file_digest, read
+
+ROOT = Path(__file__).resolve().parents[1]
+LEDGER = "d711dffaaad12241b03ee85dd57e4551924f0911ee083846214393ca8aed68e8"
 
 
-def sha_raw_lf(p: Path) -> tuple[str, str]:
-    raw = p.read_bytes()
-    return (
-        hashlib.sha256(raw).hexdigest(),
-        hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
-    )
+def verify_history(root, raw_path=None):
+    path = root / "configs/v080_history.json"
+    if file_digest(path) != LEDGER:
+        raise ValueError("Historical reference changed")
+    portable = read(path)
+    raw = read(raw_path) if raw_path else {}
+    if len(portable) != 133 or raw_path and set(portable) != set(raw):
+        raise ValueError("Historical file list changed")
+    for rel, expected in portable.items():
+        p = root / rel
+        if p.suffix not in (".zip", ".md", ".json", ".csv", ".txt"):
+            raise ValueError(f"Missing file type policy for {rel}")
+        if p.suffix == ".zip" or raw_path:
+            sha = hashlib.sha256(p.read_bytes()).hexdigest()
+            if raw_path and sha != raw[rel]["sha256"]:
+                raise ValueError(f"Historical bytes changed in {rel}")
+        if (sha if p.suffix == ".zip" else file_digest(p)) != expected:
+            raise ValueError(f"Historical content changed in {rel}")
+    return len(portable)
 
 
-def main() -> int:
-    h_path = ROOT / ".handoff" / "night-006" / "historical_hashes.json"
-    if not h_path.exists():
-        print(f"[ERROR] Missing baseline hash ledger: {h_path}", file=sys.stderr)
-        return 2
-    baseline = json.loads(h_path.read_text(encoding="utf-8"))
-    files = baseline.get("files", baseline)
-
-    mismatches = []
-    checked = 0
-    for rel, info in sorted(files.items()):
-        p = ROOT / rel
-        if not p.exists():
-            mismatches.append(f"MISSING: {rel}")
-            continue
-        raw_h, lf_h = sha_raw_lf(p)
-        exp_raw = (info.get("sha256") or info.get("rawSha256")) if isinstance(info, dict) else info
-        exp_lf = info.get("lfSha256") if isinstance(info, dict) else None
-        if raw_h != exp_raw or (exp_lf is not None and lf_h != exp_lf):
-            mismatches.append(f"CHANGED: {rel} raw={raw_h[:12]}!={exp_raw[:12]}")
-        checked += 1
-
-    # Measure new experiment artifacts (runs/024+ & versions/007+)
-    new_bytes = 0
-    new_runs = []
-    for sub in sorted((ROOT / "runs").iterdir()):
-        if sub.is_dir() and sub.name.isdigit() and int(sub.name) >= 24:
-            sb = sum(f.stat().st_size for f in sub.rglob("*") if f.is_file())
-            new_bytes += sb
-            new_runs.append((sub.name, round(sb / (1024 * 1024), 2)))
-    v7 = ROOT / "versions" / "007"
-    if v7.exists():
-        new_bytes += sum(f.stat().st_size for f in v7.rglob("*") if f.is_file())
-    new_mb = new_bytes / (1024 * 1024)
-
-    if mismatches:
-        print(f"[FAIL] Historical integrity violated ({len(mismatches)} mismatches):", file=sys.stderr)
-        for m in mismatches[:20]:
-            print("  -", m, file=sys.stderr)
-        return 1
-    if new_mb >= 250.0:
-        print(f"[FAIL] New artifacts {new_mb:.2f} MB exceed 250 MB budget!", file=sys.stderr)
-        return 1
-
-    print(f"[PASS] Historical integrity: {checked}/{checked} files byte-for-byte untouched.")
-    print(f"[PASS] New artifact footprint: {new_mb:.2f} MB / 250.0 MB limit | runs={new_runs}")
-    return 0
+def measure(root):
+    parts = {
+        "runs": [root / "runs" / f"{i:03d}" for i in range(46,73)],
+        "archive": [root / "versions/008"],
+        "reports": [*root.glob("reports/v080*"), *root.glob("reports/charts/v080*"),
+                    root / "data/bilateral_data.js", root / "data/returns_data.js", root / "data/selective_data.js",
+                    root / "data/deployment_data.js", *root.glob("assets/*v080*")],
+        "definitions": [*root.glob("configs/v080*"), root / "configs/protocol_v080.md"]
+    }
+    return {key: sum(p.stat().st_size for path in paths
+                     for p in (path.rglob("*") if path.is_dir() else [path]) if p.is_file())
+            for key, paths in parts.items()}
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--raw", type=Path, help="Additional original checkout byte ledger")
+    args = ap.parse_args()
+    count = verify_history(ROOT, args.raw)
+    parts = measure(ROOT)
+    total = sum(parts.values())
+    print("Historical records:", count, "raw + portable" if args.raw else "portable")
+    print(f"New artifacts: {total/1e6:.3f} MB / 250 MB, by category in bytes", parts)
+    if total >= 250_000_000:
+        raise SystemExit("Footprint at or above limit")

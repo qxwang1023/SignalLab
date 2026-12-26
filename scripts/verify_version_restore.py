@@ -106,6 +106,14 @@ Q44_EXTRA_FILES = [
     "reports/charts/q44_return_and_switchback.svg",
 ]
 
+Q61_EXTRA_FILES = [
+    "reports/v080_bilateral.json", "reports/v080_directions.csv", "reports/v080_switches.csv",
+    "reports/v080_returns.json", "reports/v080_returns.csv", "data/bilateral_data.js", "data/returns_data.js",
+    "reports/charts/v080_partner_tradeoff.svg", "reports/charts/v080_partner_tradeoff_en.svg",
+    "reports/v080_selective.json","reports/v080_selective.csv","data/selective_data.js",
+    "reports/v080_deployment.json","reports/v080_deployment.csv","reports/v080_compact.csv","data/deployment_data.js",
+]
+
 Q53_EXTRA_FILES = [
     "reports/charts/q50_block1_p50_confirm.svg",
     "reports/charts/q51_bilateral_screening_confirm.svg",
@@ -234,6 +242,31 @@ def verify_rebuilt_outputs_against_bundle(
     rebuilt_summary = json.loads((restore_dir / "reports/summary.json").read_text(encoding="utf-8"))
     rebuilt_exp_js = parse_experiment_data_js((restore_dir / "data/experiment_data.js").read_text(encoding="utf-8"))
     assert_json_equal_with_tol(rebuilt_summary, rebuilt_exp_js, float_tol=0.0, path="summary_vs_exp_js")
+
+    if "data/bilateral_data.js" in expected_outputs:
+        for web, summary_name, var, count in [
+            ("bilateral_data.js","v080_bilateral.json","SIGNALLAB_PARTNERS",16),
+            ("returns_data.js","v080_returns.json","SIGNALLAB_RETURNS",5),
+            ("selective_data.js","v080_selective.json","SIGNALLAB_SELECTIVE",4),
+            ("deployment_data.js","v080_deployment.json","SIGNALLAB_DEPLOYMENT",2),
+        ]:
+            content = (restore_dir / "data" / web).read_text(encoding="utf-8").strip()
+            prefix = f"window.{var} = "
+            assert content.startswith(prefix) and content.endswith(";")
+            parsed = json.loads(content[len(prefix):-1])
+            report = json.loads((restore_dir / "reports" / summary_name).read_text(encoding="utf-8"))
+            assert len(parsed["blocks"]) == count and parsed["blocks"] == report["blocks"], (
+                f"[{env_label}] {web} and its report diverge")
+            if web=="returns_data.js":
+                assert parsed["calibration"]==report["calibration"]
+                assert set(parsed["calibration"]["result"]["decisions"])=={"Cal1","Track"}
+            if web=="selective_data.js":
+                assert {k:len(v) for k,v in parsed["snapshots"].items()}=={"067":120,"068":40,"069":40}
+            if web=="deployment_data.js":
+                assert len(parsed["snapshots"])==160 and parsed["activeReadoutOnly"]
+                assert parsed["blocks"]["071"]["verification"]["scoreRows"]==6400
+                assert len(parsed["compactRows"])==parsed["blocks"]["072"]["verification"]["scoreRows"]==1440
+        assert len(rebuilt_summary["v080PartnerStudies"]["studies"]) == 27
 
     # 2. Paired comparison against THIS archive's own bundled baseline (never borrowing a newer version!)
     bundled_exp_path = bundled_snapshot_dir / "data/experiment_data.js"
@@ -370,12 +403,17 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
         has_q34 = "runs/011/results.json" in runs_index
         has_q44 = "runs/016/results.json" in runs_index and "runs/017/results.json" in runs_index
         has_v070 = "runs/024/results.json" in runs_index and "runs/026/results.json" in runs_index
+        has_v080 = "runs/046/results.json" in runs_index
+        if int(ver_name) >= 8:
+            assert has_v080 and all(f"runs/{i:03d}/results.json" in runs_index for i in range(46,73)), "Incomplete 0.8 evidence"
+            assert all(name in meta["files"] for name in [*Q61_EXTRA_FILES, "partners.html", "returns.html"])
         expected_outputs = (
             list(BASELINE_16_FILES)
             + (list(Q27_EXTRA_FILES) if has_q27 else [])
             + (list(Q34_EXTRA_FILES) if has_q34 else [])
             + (list(Q44_EXTRA_FILES) if has_q44 else [])
             + (list(Q53_EXTRA_FILES) if has_v070 else [])
+            + (list(Q61_EXTRA_FILES) if has_v080 else [])
         )
         for rel in expected_outputs:
             p = restore_dir / rel
@@ -430,6 +468,24 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
                 pr7 = subprocess.run(rcmd, cwd=str(restore_dir), text=True, capture_output=True, check=False)
                 assert pr7.returncode == 0, f"[{env_label}] v0.7.0 blank-slate rebuild failed ({rcmd}):\n{pr7.stdout}\n{pr7.stderr}"
 
+        if has_v080:
+            # The bundled inputs were removed above. Use the four raw builders in
+            # empty destinations, with no CSV or viewer cache to copy.
+            for builder,expected_count in (("build_bilateral_release.py",4),("build_returns.py",3),("build_selective.py",3),
+                                           ("build_deployment.py",4)):
+                cold = restore_dir / ".tmp" / (builder + "-cold")
+                proc = subprocess.run([sys.executable,"-S","-u","scripts/"+builder,"--out-dir",str(cold)],
+                                      cwd=restore_dir, text=True, capture_output=True, timeout=600)
+                if proc.returncode:
+                    raise RuntimeError(f"[{env_label}] {builder} failed {proc.stdout[-500:]} {proc.stderr[-2000:]}")
+                made = [p for p in cold.rglob("*") if p.is_file()]
+                assert len(made) == expected_count, f"Cold reconstruction omitted data from {builder}"
+                for file in made:
+                    rel = file.relative_to(cold).as_posix()
+                    dest = restore_dir / rel
+                    assert rel in Q61_EXTRA_FILES and not dest.exists(), f"Unexpected artifact {rel}"
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(file,dest)
         cmd = [
             sys.executable, "-u", "report.py",
             "--ablation-lr", "runs/002",
@@ -508,6 +564,30 @@ def verify_restore_from_source(source_root: Path, ver_name: str, env_label: str)
                 assert exp_v7 in v7_txt, f"[{env_label}] v0.7.0 tab missing {exp_v7}"
             assert len(cdp.console_errors) == 0 and len(cdp.exceptions) == 0, f"[{env_label}] Browser errors: {cdp.console_errors} {cdp.exceptions}"
 
+            if has_v080:
+                cdp.eval_js("document.getElementById('tab-v080').click()")
+                gtxt=cdp.eval_js("document.getElementById('partner-guide').textContent")
+                primary=rebuilt_summary["v080PartnerStudies"]["primary"]
+                assert f"{100*primary['scores']['Keep65']['W']:.2f}%" in gtxt and "Keep65" in gtxt
+                assert cdp.eval_js("document.getElementById('guide-case').options.length")==6
+                assert not cdp.console_errors and not cdp.exceptions
+        if has_v080:
+            import time
+            for name, selector, expected_value in (
+                ("partners.html", "#candidate", "Keep65"), ("returns.html","#scenario","063")
+            ):
+                with CDPSession(browser, (restore_dir / name).as_uri(), 390, 844) as page:
+                    page.set_viewport(390,844,mobile=True)
+                    for _ in range(100):
+                        if page.eval_js(f"document.querySelector('{selector}')?.value") == expected_value:
+                            break
+                        time.sleep(.1)
+                    else:
+                        raise AssertionError(f"[{env_label}] Missing study control in {name}")
+                    assert page.eval_js("document.documentElement.scrollWidth<=document.documentElement.clientWidth")
+                    if name=="partners.html":
+                        assert page.eval_js("document.getElementById('deploy-mode')?.value")=="both"
+                    assert not page.exceptions and not page.console_errors
         print(
             f"[RESTORE:{env_label}] PASS — v{ver_name} ({len(meta['files'])} bundled, "
             f"{len(runs_index)} runs verified via {hash_modes}, {len(expected_outputs)}/{len(expected_outputs)} paired & parsed, Chrome 0 errors)"

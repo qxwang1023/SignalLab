@@ -1,0 +1,784 @@
+{
+  "schema": "unannounced-returns-1",
+  "block": "062",
+  "allSamples": "c753d316629f0f1a73443bb3289354288645764e1787dbff0ad8e4b37d374ec4",
+  "samples": [
+    {
+      "teams": {
+        "A": 300001,
+        "B": 302001
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300011,
+        "B": 302011
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300021,
+        "B": 302021
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300031,
+        "B": 302031
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300041,
+        "B": 302041
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300051,
+        "B": 302051
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300061,
+        "B": 302061
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300071,
+        "B": 302071
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300081,
+        "B": 302081
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300091,
+        "B": 302091
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300101,
+        "B": 302101
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300111,
+        "B": 302111
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300121,
+        "B": 302121
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300131,
+        "B": 302131
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300141,
+        "B": 302141
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300151,
+        "B": 302151
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300161,
+        "B": 302161
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300171,
+        "B": 302171
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300181,
+        "B": 302181
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300191,
+        "B": 302191
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300201,
+        "B": 302201
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300211,
+        "B": 302211
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300221,
+        "B": 302221
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300231,
+        "B": 302231
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 300241,
+        "B": 302241
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300251,
+        "B": 302251
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300261,
+        "B": 302261
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300271,
+        "B": 302271
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300281,
+        "B": 302281
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300291,
+        "B": 302291
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300301,
+        "B": 302301
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300311,
+        "B": 302311
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300321,
+        "B": 302321
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300331,
+        "B": 302331
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300341,
+        "B": 302341
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300351,
+        "B": 302351
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300361,
+        "B": 302361
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300371,
+        "B": 302371
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300381,
+        "B": 302381
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300391,
+        "B": 302391
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300401,
+        "B": 302401
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300411,
+        "B": 302411
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300421,
+        "B": 302421
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300431,
+        "B": 302431
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300441,
+        "B": 302441
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300451,
+        "B": 302451
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300461,
+        "B": 302461
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 300471,
+        "B": 302471
+      },
+      "noiseP": 0.2
+    }
+  ],
+  "observations": "local input, own banks, own reward",
+  "pretrain": 15000,
+  "adapt": 5000,
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "lengths": [
+    64,
+    192
+  ],
+  "segments": 12,
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "adaptation": {
+    "lr": 10.0,
+    "unilateral": false,
+    "radiusS": 11.0,
+    "radiusR": 11.0,
+    "until": 1000,
+    "equalize": true,
+    "balance": 0.25,
+    "balanceUntil": 1500,
+    "floor": 0.65,
+    "strength": 1.5,
+    "guardUntil": 1250,
+    "earlyLR": 16.0,
+    "earlyUntil": 1500
+  },
+  "protocol": "b29d9e594cc4d6869604f0040c5123d44132a848dfa69b6454b5367c942b11ef",
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "return_controller.py": "48c629f2b402be74ee9ad17128efdec86d850ee0644155bde16ff160a31882ba",
+    "return_trials.py": "7e65d1f2c0dee6d10d3b1f2981a335f316e9ad31d20f01e6a3c93bedee96f65e",
+    "return_analysis.py": "fb34368dccc46e91e6925e2a65b8cabba6973e1411b89add04a1f2ce0e5ddc87",
+    "verify_returns.py": "f9dd1d65b900c109b804e59745e06086f7c866b3961025ac21d333c13a6af069",
+    "return_studies.py": "7d09d8691bae967924ae5f38fffd6a6aa06b8bb4d04f9ebb51ee1b6f00dd400d"
+  },
+  "adaptationSource": "6e9c507b8a4474bf4005a6230bf4855b88ed436293a06ad0d466d5932a942e38",
+  "methods": {
+    "Current": {
+      "fixed": 1,
+      "bits": [
+        24,
+        24
+      ]
+    },
+    "Original": {
+      "fixed": 0,
+      "bits": [
+        24,
+        24
+      ]
+    },
+    "Known": {
+      "identity": true,
+      "bits": [
+        48,
+        48
+      ]
+    },
+    "Toggle": {
+      "sender": [
+        1,
+        1
+      ],
+      "receiver": [
+        1,
+        1
+      ],
+      "skip_equal": false,
+      "consecutive": true,
+      "bits": [
+        49,
+        49
+      ]
+    },
+    "Miss2": {
+      "sender": [
+        2,
+        2
+      ],
+      "receiver": [
+        2,
+        2
+      ],
+      "skip_equal": false,
+      "consecutive": true,
+      "bits": [
+        50,
+        50
+      ]
+    },
+    "Conflict2": {
+      "sender": [
+        2,
+        2
+      ],
+      "receiver": [
+        2,
+        2
+      ],
+      "skip_equal": true,
+      "consecutive": true,
+      "bits": [
+        50,
+        50
+      ]
+    },
+    "Vote2": {
+      "sender": [
+        2,
+        2
+      ],
+      "receiver": [
+        2,
+        2
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        50,
+        50
+      ]
+    },
+    "AllVote2": {
+      "sender": [
+        2,
+        2
+      ],
+      "receiver": [
+        2,
+        2
+      ],
+      "skip_equal": false,
+      "consecutive": false,
+      "bits": [
+        50,
+        50
+      ]
+    },
+    "Miss3": {
+      "sender": [
+        3,
+        3
+      ],
+      "receiver": [
+        3,
+        3
+      ],
+      "skip_equal": false,
+      "consecutive": true,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Conflict3": {
+      "sender": [
+        3,
+        3
+      ],
+      "receiver": [
+        3,
+        3
+      ],
+      "skip_equal": true,
+      "consecutive": true,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Vote3": {
+      "sender": [
+        3,
+        3
+      ],
+      "receiver": [
+        3,
+        3
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "AllVote3": {
+      "sender": [
+        3,
+        3
+      ],
+      "receiver": [
+        3,
+        3
+      ],
+      "skip_equal": false,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Miss4": {
+      "sender": [
+        4,
+        4
+      ],
+      "receiver": [
+        4,
+        4
+      ],
+      "skip_equal": false,
+      "consecutive": true,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Conflict4": {
+      "sender": [
+        4,
+        4
+      ],
+      "receiver": [
+        4,
+        4
+      ],
+      "skip_equal": true,
+      "consecutive": true,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Vote4": {
+      "sender": [
+        4,
+        4
+      ],
+      "receiver": [
+        4,
+        4
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "AllVote4": {
+      "sender": [
+        4,
+        4
+      ],
+      "receiver": [
+        4,
+        4
+      ],
+      "skip_equal": false,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Roles23": {
+      "sender": [
+        2,
+        2
+      ],
+      "receiver": [
+        3,
+        3
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        50,
+        51
+      ]
+    },
+    "Banks23": {
+      "sender": [
+        2,
+        3
+      ],
+      "receiver": [
+        2,
+        3
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Roles32": {
+      "sender": [
+        3,
+        3
+      ],
+      "receiver": [
+        2,
+        2
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        50
+      ]
+    },
+    "Banks32": {
+      "sender": [
+        3,
+        2
+      ],
+      "receiver": [
+        3,
+        2
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Roles34": {
+      "sender": [
+        3,
+        3
+      ],
+      "receiver": [
+        4,
+        4
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Banks34": {
+      "sender": [
+        3,
+        4
+      ],
+      "receiver": [
+        3,
+        4
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Roles43": {
+      "sender": [
+        4,
+        4
+      ],
+      "receiver": [
+        3,
+        3
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    },
+    "Banks43": {
+      "sender": [
+        4,
+        3
+      ],
+      "receiver": [
+        4,
+        3
+      ],
+      "skip_equal": true,
+      "consecutive": false,
+      "bits": [
+        51,
+        51
+      ]
+    }
+  },
+  "candidates": [
+    "Miss2",
+    "Conflict2",
+    "Vote2",
+    "AllVote2",
+    "Miss3",
+    "Conflict3",
+    "Vote3",
+    "AllVote3",
+    "Miss4",
+    "Conflict4",
+    "Vote4",
+    "AllVote4",
+    "Roles23",
+    "Banks23",
+    "Roles32",
+    "Banks32",
+    "Roles34",
+    "Banks34",
+    "Roles43",
+    "Banks43"
+  ],
+  "winner": null,
+  "registeredUtc": "2026-12-26T05:32:23+00:00"
+}

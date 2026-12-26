@@ -17,6 +17,8 @@ import json
 import sys
 from pathlib import Path
 
+from study_archive import read_study
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from verify_q50_block1_independent import analytic_acc, diff_lists, get_pt, mean_ci_lopo19, mean_ci_t19, softmax_mat
@@ -24,8 +26,7 @@ from verify_q50_block1_independent import analytic_acc, diff_lists, get_pt, mean
 
 def verify_block3(run_dir: Path, cfg_path: Path) -> tuple[dict, list[dict]]:
     cfg_doc = json.loads(cfg_path.read_text(encoding="utf-8"))
-    manifest = json.loads((run_dir / "run_manifest.json").read_text(encoding="utf-8"))
-    store = json.loads((run_dir / "results.json").read_text(encoding="utf-8"))
+    manifest, store = read_study(run_dir, 26)
     spec = manifest["effectiveSpec"]
     assert store["planHash"] == manifest["planHash"]
     assert spec["baseSeedA"] == cfg_doc["baseSeedA"] and spec["baseSeedB"] == cfg_doc["baseSeedB"]

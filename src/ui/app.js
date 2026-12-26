@@ -18,8 +18,11 @@
   };
 
   // ==================== Application State ====================
+  const pageOptions = new URLSearchParams(root.location?.search || '');
+  const incomingCase = pageOptions.get('guide');
+  const showGuide = ['049','059','067','070','071','072'].includes(incomingCase);
   const state = {
-    lang: 'zh',
+    lang: pageOptions.get('lang') === 'en' ? 'en' : 'zh',
     reducedMotion: false,
     sourceMode: 'snapshot', // 'snapshot' | 'scratch' | 'imported'
     config: SL.mergeConfig({}),
@@ -64,7 +67,8 @@
 
     // Replay & Batch tabs
     replayStep: 0,
-    activeBatchTab: 'swap',
+    activeBatchTab: showGuide ? 'v080' : 'swap',
+    guideStudy: showGuide ? incomingCase : '049',
 
     // Recoverable in-browser mini-batch runner (authoritative memory store + localStorage persistence)
     browserBatchRunning: false,
@@ -703,6 +707,8 @@
     document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
     $('brand-title').textContent = tr('appTitle');
     $('brand-tag').textContent = tr('appTag');
+    $('partners-link').textContent = state.lang === 'en' ? 'Partners ↗' : '换人实验 ↗';
+    $('partners-link').href = 'partners.html?lang=' + (state.lang === 'en' ? 'en' : 'zh');
     $('btn-lang').textContent = tr('langSwitch');
     $('btn-help').textContent = tr('helpBtn');
 
@@ -750,6 +756,7 @@
     if ($('tab-mechanisms')) $('tab-mechanisms').textContent = tr('tabMechanisms');
     if ($('tab-retention')) $('tab-retention').textContent = tr('tabRetention');
     if ($('tab-v070')) $('tab-v070').textContent = tr('tabV070');
+    if ($('tab-v080')) $('tab-v080').textContent = tr('tabV080');
     $('tab-pop').textContent = tr('tabPop');
     $('tab-noise').textContent = tr('tabNoise');
     $('tab-browser-batch').textContent = tr('tabBrowserBatch');
@@ -2104,6 +2111,82 @@
       return;
     }
 
+    if (tab === 'v080') {
+      const guide = exp.v080PartnerStudies?.guide;
+      const en = state.lang === 'en';
+      const local = (zh, english) => en ? english : zh;
+      const cases = {
+        '049': [local('换人后还要回原队','Return to the original teams'), 'N10', 'Keep65',
+          local('八个暗号。每方保留自己的八个旧首选。对原搭档的较差侧有帮助，代价是磨合中少答对一些。','Eight signals. Both roles remember their old favorites. The weaker return improves at a cost in training hits.'),
+          'partners.html?study=049'],
+        '059': [local('更在意磨合过程','Prioritize early rewards'), 'Keep65', 'Ease16',
+          local('八个暗号。先提高学习率，再回到原节奏。这一批在磨合期多答对，终点较差侧相近。','Eight signals. A higher initial learning rate improved training success here. Weaker-role scores finished close together.'),
+          'partners.html?study=059'],
+        '067': [local('八个目标只有四个暗号','Use four signals for eight targets'), 'N10', 'UL10@90',
+          local('只训练发送方。把握不足时恢复自己的旧首选。这个规则在八暗号下失效，不能跨条件照搬。','Train only the sender. Restore old favorites where confidence is low. This failed to transfer to eight signals.'),
+          'partners.html?study=052#confidence'],
+        '070': [local('回访时突然有噪声','Handle noise on a return visit'), 'Cal1', 'Track',
+          local('长回访，不告知换人时间。训练时无噪声，回访时有 20% 噪声。继续跟踪反馈能改善全程得分，但换人后的前八次更差。','Long visits with unannounced changes. Noise rises from zero to 20%. Tracking feedback helps overall but hurts the first eight interactions.'),
+          'returns.html?test=20#calibration'],
+        '071': [local('可以约定轮流试探','Agree on a probing schedule'), 'Ease16', 'Split800',
+          local('无噪声，磨合后双方都用首选，原搭档仍按概率选。Split800 包括每方 800 次示范，另需约 131 字节记忆。','No noise. Both active players take their top action. Original partners keep sampling. Split800 includes 800 demonstrations and about 131 extra bytes per role.'),
+          'partners.html?study=056#deployment'],
+        '072': [local('想更早结束磨合','Stop adapting earlier'), 'Full', 'Short',
+          local('无噪声。完整磨合与每方示范 350 次后固定动作的比较。两种方法都实际互动 5,000 次。页面可切换 20% 噪声，并试用紧凑计数器。',
+          'Clean conditions. Compare full training with freezing after 350 demonstrations per role. Both run 5,000 interactions. Explore 20% noise and try the compact counter.'),
+          'partners.html?study=056#compact']
+      };
+      const key = state.guideStudy || '049';
+      const number = guide?.[key];
+      if (!number || !number.measures || !Object.keys(cases).every(id=>guide[id])) {
+        body.textContent = local('请检查换人实验汇总文件是否完整。','Check the partner summary for missing studies.');
+        return;
+      }
+      const item = cases[key];
+      const names = {
+        N: local('新搭档 N','New partner N'), W: local('旧搭档较差侧 W','Weaker old role W'),
+        success: local('磨合成功率','Training success'), total: local('全程成功率','Overall success'),
+        first8: local('换人后前八次','First eight after a switch'), later: local('第九次起','From interaction nine')
+      };
+      if (key === '072') names.success=local('全程成功率','Overall success');
+      const fields = key === '070' ? ['total','first8','later'] : ['N','W','success'];
+      const measures = fields.map(k=>[k,number.measures[k]]);
+      const expectedMethods = key === '067' ? ['N10','Restore'] :
+        key === '071' ? ['Ease16/both','Split800/both'] : item.slice(1,3);
+      const valid = number.reference === expectedMethods[0] && number.candidate === expectedMethods[1] &&
+        number.n * (['070','071','072'].includes(key)?2:1) === exp.v080PartnerStudies.studies?.[key]?.n &&
+        Object.keys(number.measures).length === fields.length && measures.every(([k,v])=>
+          Array.isArray(v) && v.length === 2 && v.every(x=>Number.isFinite(x)&&x>=0&&x<=1));
+      if (!valid || !Number.isInteger(number.n) || number.n<=0) {
+        body.textContent = local('比较数据不完整。','Study data incomplete.');
+        return;
+      }
+      const tiles = measures.map(([k,[oldValue,newValue]])=>{
+        const delta = (newValue-oldValue)*100;
+        const sign = Math.abs(delta)<.005 ? (delta===0?'0.00':'≈0.00') : (delta>0?'+':'') + delta.toFixed(2);
+        return '<div data-guide-measure="'+k+'"><dt>'+names[k]+'</dt><dd><span>'+fmtPct(oldValue,2)+
+          '</span> → <strong>'+fmtPct(newValue,2)+'</strong></dd><dd class="'+(delta<0?'cost':'')+'">'+
+          sign+local(' 个百分点',' pp')+'</dd></div>';
+      }).join('');
+      const [destination, fragment] = item[4].split('#');
+      const href = destination+'&amp;lang='+(en?'en':'zh')+(fragment?'#'+fragment:'');
+      body.innerHTML = '<div id="partner-guide"><div class="guide-head"><h3>'+
+        local('换人之后，该选哪种方法？','What helps after changing partners?')+
+        '</h3><label>'+local('想解决的问题','Situation')+' <select id="guide-case">'+
+        Object.entries(cases).map(([id,info])=>'<option value="'+id+'"'+(id===key?' selected':'')+'>'+info[0]+'</option>').join('')+
+        '</select></label></div><div aria-live="polite"><div class="guide-compare">'+key+' · '+number.n+
+        local(' 对队伍',' pairs')+' · '+item[1]+' → '+item[2]+'</div><dl>'+tiles+'</dl>'+
+        '<p>'+item[3]+'</p></div><a class="btn btn-primary btn-sm" id="guide-link" href="'+href+'">'+
+        local('查看逐对结果与限制','Inspect results and limits')+' ↗</a></div>';
+      $('guide-case').onchange=function(event) {
+        if (!Object.hasOwn(cases,event.target.value)) return;
+        state.guideStudy=event.target.value;
+        renderBatchPanel();
+        $('guide-case').focus({preventScroll:true});
+      };
+      return;
+    }
+
     if (tab === 'v070') {
       const v7 = exp.v070BilateralStudies;
       const isEn = state.lang === 'en';
@@ -2336,35 +2419,45 @@
 
           const bullets = [];
           const h2 = y11.partB_causalHop2NormMatch;
+          const h2Delta = fmtPp7(h2.contrasts.NORM_MATCH_minus_RAW_W_B1vsC);
           bullets.push(isEn
-            ? ('<li><strong>Y11 Gradient-Norm Bifurcation &amp; Causal Hop-2 Rescue (runs/039):</strong> Mild 0.54 norm ratio (AS_35_65) flips into 80%/20% gradient share by ep 25–500 (W=9.5%). At Hop 2 (A→B→C), veteran/fresh norm ratio is ' + h2.vetOverFreshNormRatio.mean.toFixed(3) + '; restoring norm parity (P50_HOP2_NORM_MATCH, 0 extra policy backups) lifts Hop-2 bilateral W from ' + fmtPct(h2.byMode.P50_HOP2_RAW.hop2_W_vetB1_vs_freshC.mean) + ' to <strong>' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.hop2_W_vetB1_vs_freshC.mean) + '</strong> (' + fmtPp7(h2.contrasts.NORM_MATCH_minus_RAW_W_B1vsC) + ') and doubles 2-hop Team A retention (' + fmtPct(h2.byMode.P50_HOP2_RAW.vetBack0_mean.mean) + ' → ' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.vetBack0_mean.mean) + ').</li>')
-            : ('<li><strong>Y11 梯度范数分叉与 Hop-2 因果验证（runs/039）：</strong>轻微 0.54 范数比（AS_35_65）在 25–500 回合即放大为 80%/20% 梯度失衡（W=9.5%）。三队连续迁移第 2 跳（A→B→C）中，老兵与新搭档范数比为 ' + h2.vetOverFreshNormRatio.mean.toFixed(3) + '；匹配范数（P50_HOP2_NORM_MATCH，0 权重备份）将双侧 W 从 ' + fmtPct(h2.byMode.P50_HOP2_RAW.hop2_W_vetB1_vs_freshC.mean) + ' 因果提升至 <strong>' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.hop2_W_vetB1_vs_freshC.mean) + '</strong>（' + fmtPp7(h2.contrasts.NORM_MATCH_minus_RAW_W_B1vsC) + '），2 跳原搭档保留率翻倍（' + fmtPct(h2.byMode.P50_HOP2_RAW.vetBack0_mean.mean) + ' → ' + fmtPct(h2.byMode.P50_HOP2_NORM_MATCH.vetBack0_mean.mean) + '）。</li>'));
+            ? '<li><strong>Y11 · Three teams (runs/039).</strong> The change in W after the second switch was ' + h2Delta + '. Matching used the other agent’s norm. Training draws differed across methods, so the effect of matching alone is uncertain.</li>'
+            : '<li><strong>Y11 · 三队连续换人（runs/039）</strong> 第二次换人时，匹配范数组与对照的 W 差为 ' + h2Delta + '。匹配时需要另一方的范数，各组训练随机序列也不同，尚不能单独确定匹配带来的收益。</li>');
           if (y7b) {
             const p15 = y7b.at15000.byArm.P50, u15 = y7b.at15000.byArm.UL_S;
-            bullets.push(isEn
-              ? ('<li><strong>Y7b Long-Horizon 15,000-Ep Stability (runs/035):</strong> At 15k ep, canonical P50 completely closes the N gap (' + fmtPct(p15.N.mean) + ' vs UL_S ' + fmtPct(u15.N.mean) + ', +0.00 pp) while holding W=' + fmtPct(p15.W.mean) + ' (zero late forgetting drift from 30.67% at 5k).</li>')
-              : ('<li><strong>Y7b 15,000 回合长时稳定性（runs/035）：</strong>在 15k 回合，标准 P50 完全追平新搭档 N（' + fmtPct(p15.N.mean) + ' 对 UL_S ' + fmtPct(u15.N.mean) + '，差 +0.00 pp），同时 W 稳定在 ' + fmtPct(p15.W.mean) + '（相对 5k 的 30.67% 零遗忘漂移）。</li>'));
+            bullets.push('<li><strong>Y7b · 15,000 ' + (isEn ? 'episodes' : '回合') +
+              ' (runs/035)</strong> P50 N ' + fmtPct(p15.N.mean) + ', W ' + fmtPct(p15.W.mean) +
+              ' · UL_S N ' + fmtPct(u15.N.mean) + ', W ' + fmtPct(u15.W.mean) + '.</li>');
           }
           if (y8) {
             const k2 = y8.regimes.k2_p0.byArmAt5000, p1 = y8.regimes.k8_p01.byArmAt5000;
-            bullets.push(isEn
-              ? ('<li><strong>Y8 Full Capacity &amp; Noise Phase Diagram (runs/036):</strong> At K=2 (ceil 25%), no-shrink A (' + fmtPct(k2.A.N.mean) + ' / ' + fmtPct(k2.A.W.mean) + ') dominates P50 (' + fmtPct(k2.P50.N.mean) + ' / ' + fmtPct(k2.P50.W.mean) + '); at K=8 p=0.1 (ceil 90%), P50−UL_S N is −3.78 pp, W +17.29 pp (' + fmtPct(p1.P50.N.mean) + ' / ' + fmtPct(p1.P50.W.mean) + ').</li>')
-              : ('<li><strong>Y8 容量与噪声完整相图（runs/036）：</strong>在 K=2（上限 25%）下，不收缩 A（' + fmtPct(k2.A.N.mean) + ' / ' + fmtPct(k2.A.W.mean) + '）全面优于 P50（' + fmtPct(k2.P50.N.mean) + ' / ' + fmtPct(k2.P50.W.mean) + '）；在 K=8 p=0.1（上限 90%）下，P50−UL_S 为 N −3.78 pp、W +17.29 pp。</li>'));
+            bullets.push('<li><strong>Y8 · K=2 / p=0.1 (runs/036)</strong> ' +
+              (isEn ? 'Two of 20 pairs reused pilot seeds. Descriptive P50 scores (N / W)' : '20 对中有两对复用了试跑种子。下列为 P50 的描述性均值（N / W）') +
+              ' · K=2, p=0 ' + fmtPct(k2.P50.N.mean) + ' / ' + fmtPct(k2.P50.W.mean) +
+              ' · K=8, p=0.1 ' + fmtPct(p1.P50.N.mean) + ' / ' + fmtPct(p1.P50.W.mean) + '.</li>');
           }
-
+          const accepted = cp10.N.ci95Low > -0.01 && cp10.W.ci95Low > 0.02;
+          const consistent = y13b.gates && Number.isFinite(cp10.N.ci95Low) && Number.isFinite(cp10.W.ci95Low) &&
+            y13b.gates.vs_P50_LR10_W_superiority_gt_2pp === (cp10.W.ci95Low > 0.02) &&
+            y13b.gates.vs_P50_LR10_N_nonInferior_gt_neg1pp === (cp10.N.ci95Low > -0.01);
+          const title = !consistent ? (isEn ? 'Inconsistent evidence' : '判据与数据矛盾') :
+            (accepted ? (isEn ? 'Both thresholds passed' : '两项均通过') : (isEn ? 'Thresholds not both met' : '未同时过关'));
           viewHtml =
-            '<div class="batch-banner" style="background:#EEF6F2;border-left:4px solid #2A7F62;color:#18212B;margin-bottom:0.65rem;">' +
-              '<strong>' + (isEn ? 'Post-Q51 Discovery &amp; Large-Sample Confirmation (Y13b runs/043, n=40 unseen pairs / 80 dirs, strictly separate from frozen Q50–Q51): ' : 'Q51 后机制发现与大样本独立确认（Y13b runs/043，全新 n=40 对 / 80 方向，与冻结 Q50–Q51 严格分列）：') + '</strong>' +
-              '<strong>P50_NORM_1000_LR10</strong> (' + (isEn ? '1 scalar float ||L(0+)||_F per agent, 0 weight backups, 0 opponent access' : '每方仅存 1 个自身标量范数 ||L(0+)||_F，0 权重备份，0 搭档访问') + ') → ' +
-              'vs P50: N <strong>' + fmtPp7(cp50.N) + '</strong>, W <strong>' + fmtPp7(cp50.W) + '</strong> (' + cp50.W.posCount + '/40+); ' +
-              'vs UL_S: N ' + fmtPp7(culs.N) + ', W ' + fmtPp7(culs.W) + '; ' +
-              'vs matched UL_S_LR10: N ' + fmtPp7(culs10.N) + '; vs matched P50_LR10: W <strong>' + fmtPp7(cp10.W) + '</strong>, N ' + fmtPp7(cp10.N) + '.' +
+            '<div class="batch-banner" id="v7-matched" style="background:#fff6e6;border-left:4px solid #b97516;color:#18212B;margin-bottom:0.65rem;">' +
+            '<strong>Y13b · runs/043 · ' + (isEn ? 'Matched learning rate 10' : '双方学习率同为 10') + ' · ' + title + '</strong><br>' +
+            'P50_NORM_1000_LR10 − P50_LR10 · N ' + fmtPp7(cp10.N) + ' · W <strong>' + fmtPp7(cp10.W) + '</strong>' +
+            '<br>' + (isEn ? 'The 95% lower bounds must exceed −1 pp for N and +2 pp for W. W improved in ' : '要求 95% 区间下限超过 N −1、W +2 个百分点。W 提升的样本有 ') +
+            cp10.W.posCount + '/' + cp10.W.n + (isEn ? ' pairs.' : ' 对。') +
+            '<br>' + (isEn ? 'Other comparisons' : '其余对照') + ' · P50 (lr 8) N ' + fmtPp7(cp50.N) + ', W ' + fmtPp7(cp50.W) +
+            ' · UL_S N ' + fmtPp7(culs.N) + ', W ' + fmtPp7(culs.W) +
+            ' · UL_S_LR10 N ' + fmtPp7(culs10.N) + ', W ' + fmtPp7(culs10.W) +
+            '<br>' + (isEn ? 'Each agent retains one local norm. No access to partner weights.' : '每方仅额外记录自身的一个范数，不能读取搭档权重。') +
             '</div>' +
-            '<div class="chart-img-frame"><img src="reports/charts/v070_y11_y13_discovery.svg" alt="Gradient-Norm Bifurcation, Causal Hop-2 Rescue, and Large-Sample Sphere-Norm Confirmation" /></div>' +
-            '<h4 style="margin:0.65rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Y13b · Fair-Matched Large-Sample Confirmation (runs/043, n=40 unseen pairs / 80 dirs, raw-logits max|err|=' + y13b.rawLogitsMaxAbsError.toExponential(1) + ')' : 'Y13b · 公平匹配大样本独立确认（runs/043，全新 n=40 对 / 80 方向，原始 logits 复算误差 ' + y13b.rawLogitsMaxAbsError.toExponential(1) + '）') + '</h4>' +
+            '<div class="chart-img-frame"><img src="reports/charts/v070_y11_y13_discovery.svg" alt="' + (isEn ? 'Y11 switching and Y13b paired controls' : 'Y11 连续换人与 Y13b 配对对照') + '" /></div>' +
+            '<h4 style="margin:0.65rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Y13b · Matched controls (runs/043, n=40 unseen pairs / 80 dirs, raw-logits max|err|=' + y13b.rawLogitsMaxAbsError.toExponential(1) + ')' : 'Y13b · 同学习率对照（runs/043，全新 n=40 对 / 80 方向，原始 logits 复算误差 ' + y13b.rawLogitsMaxAbsError.toExponential(1) + '）') + '</h4>' +
             '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Arm</th><th>N @5k</th><th>S / R @5k</th><th>W @5k</th><th>Low-Score Risk (≤12.5%)</th><th>7/8 Collisions</th></tr></thead><tbody>' + y13bRows + '</tbody></table></div>' +
-            (stressRows ? ('<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Y13c · Multi-Regime Stress Tests (runs/044, n=20 unseen pairs)' : 'Y13c · 多边界压力测试（runs/044，全新 n=20 对）') + '</h4><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Regime</th><th>P50 (N / W)</th><th>P50_NORM_1000_LR10 (N / W)</th><th>Paired Δ (N / W)</th></tr></thead><tbody>' + stressRows + '</tbody></table></div>') : '') +
-            '<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Key Mechanistic Findings (Y6–Y11)' : '核心机制发现（Y6–Y11）') + '</h4>' +
+            (stressRows ? ('<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Y13c · Boundary checks with different learning rates (runs/044, n=20 unseen pairs)' : 'Y13c · 学习率不同的边界测试（runs/044，全新 n=20 对）') + '</h4><div class="data-table-wrap"><table class="data-table"><thead><tr><th>Regime</th><th>P50 (N / W)</th><th>P50_NORM_1000_LR10 (N / W)</th><th>Paired Δ (N / W)</th></tr></thead><tbody>' + stressRows + '</tbody></table></div>') : '') +
+            '<h4 style="margin:0.75rem 0 0.3rem;font-size:0.9rem;">' + (isEn ? 'Exploratory results (Y6–Y11)' : '探索结果（Y6–Y11）') + '</h4>' +
             '<ul style="font-size:0.83rem;margin:0.2rem 0 0.4rem 1.2rem;line-height:1.5;">' + bullets.join('') + '</ul>';
         }
       } else {
@@ -3107,4 +3200,7 @@
   // Boot
   wireEvents();
   loadCanonicalSnapshot();
+  if (showGuide && root.location?.hash === '#partner-guide') {
+    root.requestAnimationFrame(()=> $('partner-guide')?.scrollIntoView({block:'start'}));
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,218 @@
+{
+  "schema": "signallab.frozen-evidence.v1",
+  "source": "347c091",
+  "registry": "1002bd99133696a23af37438879631a46808ce0b47d425a10fbe9cba5a7de6d0",
+  "runs": {
+    "024": {
+      "runner": "run_v070_study.py",
+      "runnerAtCreation": "ceb3377fbe4ed0ac888ab86be08131623b69b4abd1f0baa1e6d7cafc9e863b9b",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "da92a4ccef10fa41ef31077fda8fbe2878523ddea81ed33410ac3b6ab18aaedd",
+      "config": "48743da3afba9ab8d5354d603edb8900dddc998fa8377659d2c095deeab5e089",
+      "envelope": "da92a4ccef10fa41ef31077fda8fbe2878523ddea81ed33410ac3b6ab18aaedd"
+    },
+    "025": {
+      "runner": "run_v070_study.py",
+      "runnerAtCreation": "ceb3377fbe4ed0ac888ab86be08131623b69b4abd1f0baa1e6d7cafc9e863b9b",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "12199a1bb6ac9bb154e61d74be71cafa97ac2551422674836b3c01d100c9eb6e",
+      "config": "10b1f7dc16954cc529676eba48f10b6ba97685cb3efb1f1acbe007eea20e8a32",
+      "envelope": "12199a1bb6ac9bb154e61d74be71cafa97ac2551422674836b3c01d100c9eb6e"
+    },
+    "026": {
+      "runner": "run_v070_study.py",
+      "runnerAtCreation": "ceb3377fbe4ed0ac888ab86be08131623b69b4abd1f0baa1e6d7cafc9e863b9b",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "ab94e0361c81d8d5b35d7e49c5c1137f99e942c8ea29b19301e75eb3299f4290",
+      "config": "903159a3e3f1e543641b0ce497c002e0c5b1094b9b526296e7e53d32b469bca0",
+      "envelope": "ab94e0361c81d8d5b35d7e49c5c1137f99e942c8ea29b19301e75eb3299f4290"
+    },
+    "027": {
+      "runner": "run_v070_block4_return_switch.py",
+      "runnerAtCreation": "185b1c01382afbda5bb2ebc67ab2c03b2fc5c0f95193d119ce4318889ecdcb51",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "b5dafd75499d3501ef36666df3e6c1bb0d86e85366a0cdf47f9d9acfbbeb3d5f",
+      "config": "db23899473f5670627ff58f8e3f3e76e275d4305de3d673aa509dfe387fc9100",
+      "envelope": "172e76b3ea9c61e65335cd69f897331eb860f4ae960e3f7c6b33a9248824d73f"
+    },
+    "028": {
+      "runner": "run_v070_block4_return_switch.py",
+      "runnerAtCreation": "57d4affee1d05d9ce175f8df72f0994773f0f9aed0c1900daafc108d484dc4ea",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "821f75824561578e43b1d9d3e9e7b4e5cc37726ec2b0b3ad75621c84a3c4ddf2",
+      "config": "db23899473f5670627ff58f8e3f3e76e275d4305de3d673aa509dfe387fc9100",
+      "envelope": "6e6a718d7198f283710758562ebddc99e2e512964820fe30f229d2d21c4c9cd8"
+    },
+    "029": {
+      "runner": "run_v070_study.py",
+      "runnerAtCreation": "ceb3377fbe4ed0ac888ab86be08131623b69b4abd1f0baa1e6d7cafc9e863b9b",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "1b661c36aafc6c5bff6a304ce5733f7533f49ef6b5ab7c31ec762b8a1d350875",
+      "config": "0cdba364401fa121a72402fc4982fba87afc349a7fba3010d4553499bb503dbe",
+      "envelope": "1b661c36aafc6c5bff6a304ce5733f7533f49ef6b5ab7c31ec762b8a1d350875"
+    },
+    "030": {
+      "runner": "run_v070_study.py",
+      "runnerAtCreation": "ceb3377fbe4ed0ac888ab86be08131623b69b4abd1f0baa1e6d7cafc9e863b9b",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "305692845e8b261d5f68d0e11aeaeaa42f25d8a28b5bb5f780e59518c0e60d48",
+      "config": "475456d3ffa85b4a96244fbc58f7a5d1729b5e8cde4820f822d9a0e10847fc60",
+      "envelope": "fde76b3780eb7467a83ee5fb02dfd3b2b2292dfefe96b8e074baaee675200521"
+    },
+    "031": {
+      "runner": "run_y3_old_rehearsal.py",
+      "runnerAtCreation": "ac6c6402409617a4a0df530c6a631c8f0702991d99bd9bc42801a82aa95392a6",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "5b536ce7c32fd5e03458ff292884e0fa5d77562dc4385c8701937e2069051372",
+      "config": null,
+      "envelope": "ba7d2fd6e8d32aa380025fbcfcf0e65ed82fd158ec0b87ab05ac12533f28f152"
+    },
+    "032": {
+      "runner": "run_y4_switch_sensitivity.py",
+      "runnerAtCreation": "5b2bc6145b72a889839d46b7e2747a250a93a7450c5d3ffd06569e2b7f92ba88",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "376cb46ab63584259fab2f4b4a99f376639af5eb524cf9e5fea572a6d6f3f688",
+      "config": null,
+      "envelope": "4feefff59a23085a8aeccf38ce68a55267fb6ebb8c04d0d746e9324ee410e200"
+    },
+    "033": {
+      "runner": "run_y6_gentle_and_decayed_anchor.py",
+      "runnerAtCreation": "5cf56e49f31ccd6d12cd6640a163ceb737d8279060482530c884ffc36e64166d",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "b1bd99a672a813c6ec858cb84fdbf13816dda3c583f5f65a15b457469ff284ca",
+      "config": null,
+      "envelope": "b1bd99a672a813c6ec858cb84fdbf13816dda3c583f5f65a15b457469ff284ca"
+    },
+    "034": {
+      "runner": "run_y7_zero_storage_mechanisms.py",
+      "runnerAtCreation": "dbeb1f8c29727599e9919d1b9b594890fef74448e91e2eacc4a6da40d9460d04",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "de39e811d6c610df39a798c523006ee2da505767dc25eac91f3fe5d6c31052cc",
+      "config": null,
+      "envelope": "de39e811d6c610df39a798c523006ee2da505767dc25eac91f3fe5d6c31052cc"
+    },
+    "035": {
+      "runner": "run_y7b_lr_horizon_confirm.py",
+      "runnerAtCreation": "c42339ecc08ea9c991ba35aba316cd211050376fe32cbbbe487f24ece6ca55e0",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "c6e8285a46e19c2fc95407e495705f2388c230b6542c8f4796012dc4c8b2da0d",
+      "config": null,
+      "envelope": "c6e8285a46e19c2fc95407e495705f2388c230b6542c8f4796012dc4c8b2da0d"
+    },
+    "036": {
+      "runner": "run_y8_phase_diagram.py",
+      "runnerAtCreation": "0b5568b2db36bc729563c510088ffa77642537303238855cfa1e64a10e09470a",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "3c8ca4113ec848d9ed00c484659a99802d5400d8db07541ddbb7fe2f8bfa5f60",
+      "config": null,
+      "envelope": "3c8ca4113ec848d9ed00c484659a99802d5400d8db07541ddbb7fe2f8bfa5f60"
+    },
+    "037": {
+      "runner": "run_y9_continual_chain.py",
+      "runnerAtCreation": "e13bf2c4088f406720189bf035c76cd69a7a2efd793b2f04208a2625a92060ec",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "0d557a357e3b22da69f7cab0c0cc3a3e93e1719ffbf06dc2348dca325aebefb0",
+      "config": null,
+      "envelope": "0d557a357e3b22da69f7cab0c0cc3a3e93e1719ffbf06dc2348dca325aebefb0"
+    },
+    "038": {
+      "runner": "run_y10_noisy_3cycle.py",
+      "runnerAtCreation": "f6c060780d3af75757e50f07ccce95bdfb01e5b5d19f6924f51612e95c7b9026",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "96b305b609ca1e731824b6e151e21c89a148c4ccb340cf591521a8ae8386b329",
+      "config": null,
+      "envelope": "96b305b609ca1e731824b6e151e21c89a148c4ccb340cf591521a8ae8386b329"
+    },
+    "039": {
+      "runner": "run_y11_gradient_bifurcation.py",
+      "runnerAtCreation": "1e2ec66ee6dd7bfb69da7ffaa576a33d59d4835c6bc0d76f884e8bea3ca245ff",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "ae1bf8a34a831b619c1511751a0fe9664fc872432146863c4ae6408571357212",
+      "config": null,
+      "envelope": "ae1bf8a34a831b619c1511751a0fe9664fc872432146863c4ae6408571357212"
+    },
+    "040": {
+      "runner": "run_y12_norm_clamp_test.py",
+      "runnerAtCreation": "e400a11a4449fef8bd126c4d4a5c7b0b969046b8018f5625ea87991ddda7c33d",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "c795c17f2af862a8b4992ba49e26af736e3f7e4aa081a9824892ba79c6ea7c08",
+      "config": null,
+      "envelope": "c795c17f2af862a8b4992ba49e26af736e3f7e4aa081a9824892ba79c6ea7c08"
+    },
+    "041": {
+      "runner": "run_y12b_confirm_local_norm.py",
+      "runnerAtCreation": "fa9a8521eed5d0709c16da6cbb938803cbdf7f0d8488c306802b55267063a852",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "b33947f8fce5e2b2a8d2108da4806fceb2041653444d76aaa17fb0e8ef13b124",
+      "config": "e6ed5733d16090db19da380fc4bb40b875236d3aaccddfee1fa42156b10773f9",
+      "envelope": "b33947f8fce5e2b2a8d2108da4806fceb2041653444d76aaa17fb0e8ef13b124"
+    },
+    "042": {
+      "runner": "run_y13_collision_free_norm_control.py",
+      "runnerAtCreation": null,
+      "coreAtCreation": null,
+      "manifest": "b03c983203c7baabf2306ca343218149cebd233c17b227cb30e66b756b22e803",
+      "config": null,
+      "envelope": "b03c983203c7baabf2306ca343218149cebd233c17b227cb30e66b756b22e803"
+    },
+    "043": {
+      "runner": "run_y13b_confirm.py",
+      "runnerAtCreation": "0e3bee57edde357bd3bc34d289433124bc5b9e9163899324a90841518564122c",
+      "coreAtCreation": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+      "manifest": "4de593842143fdfd2f352cec7d595563e7edaa0e03900b9190a3645e0ea0b048",
+      "config": "50d7f59a8a79adb3998e41d548148f141e7bc84fac87dbf4c1d510ca792c2f95",
+      "envelope": "4de593842143fdfd2f352cec7d595563e7edaa0e03900b9190a3645e0ea0b048"
+    },
+    "044": {
+      "runner": "run_y13c_stress_test.py",
+      "runnerAtCreation": null,
+      "coreAtCreation": null,
+      "manifest": "a414dc79280b49d4456325741267c88c93293d7bc38711048e23c7e203cb563c",
+      "config": null,
+      "envelope": "a414dc79280b49d4456325741267c88c93293d7bc38711048e23c7e203cb563c"
+    },
+    "045": {
+      "runner": "run_y14_sphere_robustness_and_horizon.py",
+      "runnerAtCreation": null,
+      "coreAtCreation": null,
+      "manifest": "6916038112b1e0fdc7c02d433675fcf8341c309f4314fdda7c66b359138982c5",
+      "config": null,
+      "envelope": "6916038112b1e0fdc7c02d433675fcf8341c309f4314fdda7c66b359138982c5"
+    }
+  },
+  "studies": {
+    "q49_v060_independent_audit.json": "7868e7aca426651e29a9303e68ee4c22deefb42ce9d8882f122d021b54d076db",
+    "q50_block1_p50_confirm.json": "97f844850db67b295872fe8e8e08867da520ee289712f02314df56c69e9a5c95",
+    "q51_block2_screening.json": "66cc7cbc9f3f00446957a178bf59a4cab6ddd2f0d5c130cb2e3c7856dae37fa0",
+    "q51_block3_confirm.json": "c4420dd62f204cb4dd695edc7a3f193538bf07cd1194feb0c31bb6a6bba36d2d",
+    "q52_return_and_switching.json": "a3fe20bca2067fc50cd5eefafec069cd54fd707115ac6e2b1608ea11dbd5c7ad",
+    "q53_boundaries.json": "f54c8b639dae629be0a963129563c2d120af6f6cca97d66b509931ed63a8b747",
+    "y10_noisy_3cycle.json": "26c6fe444755d981410f8ce75e27f066794f3c044e8c10cbfe6e7c6dcab37828",
+    "y11_gradient_bifurcation.json": "1b11749aa5eb2c0017c4378f03ec75b0477db9eaa426e23967fc4f0653ade52c",
+    "y12_norm_clamp.json": "a5f9a7d9324fbd9901a6c9fa59c78565795b12bce208ca0b0763ea0edfbb4e56",
+    "y12b_local_norm_confirm.json": "f3784fd51c7fc675db0b1a82bade16aef2bcba4a0ba3b6b36494ef8b5639356e",
+    "y13_norm_control_screen.json": "42a2d44aec0a2e2509c1d2fe37b56c1d8911243f677c2acaf3cff721e09dcd69",
+    "y13b_norm1000_lr10_confirm.json": "98efe37c5afab759db0c018aa2bdd17e25070ed6b3b41b0c9132f320500dca96",
+    "y13c_stress_test.json": "6ec5546a0116edacbf52b29b163ed929a22140789c47a34c7163a4b40c42d85c",
+    "y14_sphere_robustness.json": "346a7b466fd7c0966288e62703af4bad33cbcd397c6ceda84cec5f1fef294a40",
+    "y1_recoding_and_frontier.json": "004c6982abd4d1634cc2a424fa7f8c43ce272f46de5f5b445dbf82d7b4c83601",
+    "y2_p50_failure_analysis.json": "9b4d59648a0b12f0c0ad04dc2036e42f4b1c1756872ae318ef9009fa617859fa",
+    "y3_old_rehearsal.json": "040022191c749904f217332a3b8e7addfac082eef06a8449c2553770217edabd",
+    "y4_switch_sensitivity.json": "a944de16908d546e548bb29a9d4d1d45b5723360f43921b94f40e49471bec288",
+    "y5_external_audit.json": "518617d16f0f187e3f797ed29879c961807e599deecdde7400ebf7746902643b",
+    "y6_gentle_anchor_screen.json": "45fa20cc8e6be31850d0afad36da435df1616ac1fe45a7d805475bfc36e6bdcc",
+    "y7_zero_storage_screen.json": "b45364ee948d02b212bf288c5881452a4e5bae28cf86e6c40d9b5755a477e454",
+    "y7b_lr_horizon_confirm.json": "5f9143c458296c287d6776f6f7707b61fbde360a0c81df116e92725d05b426f0",
+    "y8_phase_diagram.json": "976dad32f33bd5f6eed080181bc5f88e21df03650838365831ad45155276cff9",
+    "y9_continual_chain.json": "c23df09e428aedc3f1d97a2fcbcd3dc9eb0b0cc3bcdadfdd44586e12ccfee352"
+  },
+  "previous": {
+    "q40_confidence_and_reversibility.json": "ebdfc7e15f422900665280df6e8d7bf8bc6bade09a1150ab9a80ec82012e85e4",
+    "q42_screening_selection.json": "d679a1048a7c5184fcf69a158eb03ed837ac74d977ac9b587dc417113a82efe1",
+    "q43_confirmation_results.json": "288f19748e59521f6fd17e27dcc7983a3ef2aa088dc7aebf39d41364b09b09dd",
+    "q44_return_retrain_results.json": "e4ac758634e36833a6203cd3ecf4ff2fbeba224fcf7e88dbbb8fdb7b6f5c0ef8",
+    "x1_k4_who_changes_first.json": "d55e48284d53f92eff8eb1b6966c081b3d723fda0dde2b2d20f17ee7c5cce56d",
+    "x2_schedule_decomposition.json": "03d707887aae8f3162ff82958c4a2bc55a39e412e460abb50f356952427fffd6",
+    "x3_boundary_generalization.json": "9a20a29b8a6c2cfb86caca67d9ff12c58c87bd775ff754a850b08856f6a857b7"
+  }
+}

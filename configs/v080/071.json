@@ -1,0 +1,1366 @@
+{
+  "schema": "signallab-active-deployment-1",
+  "block": "071",
+  "n": 160,
+  "samples": [
+    {
+      "teams": {
+        "A": 610001,
+        "B": 612001
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610011,
+        "B": 612011
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610021,
+        "B": 612021
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610031,
+        "B": 612031
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610041,
+        "B": 612041
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610051,
+        "B": 612051
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610061,
+        "B": 612061
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610071,
+        "B": 612071
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610081,
+        "B": 612081
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610091,
+        "B": 612091
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610101,
+        "B": 612101
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610111,
+        "B": 612111
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610121,
+        "B": 612121
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610131,
+        "B": 612131
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610141,
+        "B": 612141
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610151,
+        "B": 612151
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610161,
+        "B": 612161
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610171,
+        "B": 612171
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610181,
+        "B": 612181
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610191,
+        "B": 612191
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610201,
+        "B": 612201
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610211,
+        "B": 612211
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610221,
+        "B": 612221
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610231,
+        "B": 612231
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610241,
+        "B": 612241
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610251,
+        "B": 612251
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610261,
+        "B": 612261
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610271,
+        "B": 612271
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610281,
+        "B": 612281
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610291,
+        "B": 612291
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610301,
+        "B": 612301
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610311,
+        "B": 612311
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610321,
+        "B": 612321
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610331,
+        "B": 612331
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610341,
+        "B": 612341
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610351,
+        "B": 612351
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610361,
+        "B": 612361
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610371,
+        "B": 612371
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610381,
+        "B": 612381
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610391,
+        "B": 612391
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610401,
+        "B": 612401
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610411,
+        "B": 612411
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610421,
+        "B": 612421
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610431,
+        "B": 612431
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610441,
+        "B": 612441
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610451,
+        "B": 612451
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610461,
+        "B": 612461
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610471,
+        "B": 612471
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610481,
+        "B": 612481
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610491,
+        "B": 612491
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610501,
+        "B": 612501
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610511,
+        "B": 612511
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610521,
+        "B": 612521
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610531,
+        "B": 612531
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610541,
+        "B": 612541
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610551,
+        "B": 612551
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610561,
+        "B": 612561
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610571,
+        "B": 612571
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610581,
+        "B": 612581
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610591,
+        "B": 612591
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610601,
+        "B": 612601
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610611,
+        "B": 612611
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610621,
+        "B": 612621
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610631,
+        "B": 612631
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610641,
+        "B": 612641
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610651,
+        "B": 612651
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610661,
+        "B": 612661
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610671,
+        "B": 612671
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610681,
+        "B": 612681
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610691,
+        "B": 612691
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610701,
+        "B": 612701
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610711,
+        "B": 612711
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610721,
+        "B": 612721
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610731,
+        "B": 612731
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610741,
+        "B": 612741
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610751,
+        "B": 612751
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610761,
+        "B": 612761
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610771,
+        "B": 612771
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610781,
+        "B": 612781
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 610791,
+        "B": 612791
+      },
+      "noiseP": 0.0
+    },
+    {
+      "teams": {
+        "A": 620001,
+        "B": 622001
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620011,
+        "B": 622011
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620021,
+        "B": 622021
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620031,
+        "B": 622031
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620041,
+        "B": 622041
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620051,
+        "B": 622051
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620061,
+        "B": 622061
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620071,
+        "B": 622071
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620081,
+        "B": 622081
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620091,
+        "B": 622091
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620101,
+        "B": 622101
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620111,
+        "B": 622111
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620121,
+        "B": 622121
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620131,
+        "B": 622131
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620141,
+        "B": 622141
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620151,
+        "B": 622151
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620161,
+        "B": 622161
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620171,
+        "B": 622171
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620181,
+        "B": 622181
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620191,
+        "B": 622191
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620201,
+        "B": 622201
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620211,
+        "B": 622211
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620221,
+        "B": 622221
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620231,
+        "B": 622231
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620241,
+        "B": 622241
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620251,
+        "B": 622251
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620261,
+        "B": 622261
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620271,
+        "B": 622271
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620281,
+        "B": 622281
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620291,
+        "B": 622291
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620301,
+        "B": 622301
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620311,
+        "B": 622311
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620321,
+        "B": 622321
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620331,
+        "B": 622331
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620341,
+        "B": 622341
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620351,
+        "B": 622351
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620361,
+        "B": 622361
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620371,
+        "B": 622371
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620381,
+        "B": 622381
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620391,
+        "B": 622391
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620401,
+        "B": 622401
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620411,
+        "B": 622411
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620421,
+        "B": 622421
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620431,
+        "B": 622431
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620441,
+        "B": 622441
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620451,
+        "B": 622451
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620461,
+        "B": 622461
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620471,
+        "B": 622471
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620481,
+        "B": 622481
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620491,
+        "B": 622491
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620501,
+        "B": 622501
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620511,
+        "B": 622511
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620521,
+        "B": 622521
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620531,
+        "B": 622531
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620541,
+        "B": 622541
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620551,
+        "B": 622551
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620561,
+        "B": 622561
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620571,
+        "B": 622571
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620581,
+        "B": 622581
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620591,
+        "B": 622591
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620601,
+        "B": 622601
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620611,
+        "B": 622611
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620621,
+        "B": 622621
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620631,
+        "B": 622631
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620641,
+        "B": 622641
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620651,
+        "B": 622651
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620661,
+        "B": 622661
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620671,
+        "B": 622671
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620681,
+        "B": 622681
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620691,
+        "B": 622691
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620701,
+        "B": 622701
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620711,
+        "B": 622711
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620721,
+        "B": 622721
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620731,
+        "B": 622731
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620741,
+        "B": 622741
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620751,
+        "B": 622751
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620761,
+        "B": 622761
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620771,
+        "B": 622771
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620781,
+        "B": 622781
+      },
+      "noiseP": 0.2
+    },
+    {
+      "teams": {
+        "A": 620791,
+        "B": 622791
+      },
+      "noiseP": 0.2
+    }
+  ],
+  "pretrain": 15000,
+  "steps": [
+    0,
+    5000
+  ],
+  "directions": [
+    "AB",
+    "BA"
+  ],
+  "config": {
+    "algoVersion": "py-ref-v1",
+    "K": 8,
+    "noiseP": 0.0,
+    "lr": 8.0,
+    "batchSize": 25,
+    "baselineWindow": 20,
+    "entropyStart": 0.15,
+    "entropyEnd": 0.0,
+    "entropyDecayEpisodes": 8000,
+    "marginalEntropyStart": 0.25,
+    "marginalEntropyEnd": 0.0,
+    "marginalEntropyDecayEpisodes": 8000,
+    "initScale": 0.05
+  },
+  "arms": [
+    "N10",
+    "Keep65",
+    "Ease16",
+    "Whole",
+    "Split800"
+  ],
+  "readouts": [
+    "sampled",
+    "sender",
+    "receiver",
+    "both"
+  ],
+  "methods": {
+    "N10": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 1000,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Keep65": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1500,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Ease16": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": 11.0,
+      "radiusR": 11.0,
+      "until": 1000,
+      "equalize": true,
+      "balance": 0.25,
+      "balanceUntil": 1500,
+      "floor": 0.65,
+      "strength": 1.5,
+      "guardUntil": 1250,
+      "earlyLR": 16.0,
+      "earlyUntil": 1500
+    },
+    "Whole": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    },
+    "Split800": {
+      "lr": 10.0,
+      "unilateral": false,
+      "radiusS": "self",
+      "radiusR": "self",
+      "until": 0,
+      "equalize": false,
+      "balance": 0.0,
+      "balanceUntil": 0,
+      "floor": 0.0,
+      "strength": 0.0,
+      "guardUntil": 0,
+      "earlyLR": 0.0,
+      "earlyUntil": 0
+    }
+  },
+  "memory": {
+    "N10": {
+      "sender": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      },
+      "receiver": {
+        "float64": 1,
+        "indices": 0,
+        "bitsIfPacked": 64
+      }
+    },
+    "Keep65": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      }
+    },
+    "Ease16": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "bitsIfPacked": 24
+      }
+    },
+    "Whole": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      }
+    },
+    "Split800": {
+      "sender": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      },
+      "receiver": {
+        "float64": 0,
+        "indices": 8,
+        "int16": 64,
+        "bitsIfPacked": 1048
+      }
+    }
+  },
+  "details": {
+    "players": {
+      "Split800": {
+        "length": 800,
+        "rule": "split"
+      },
+      "Whole": {
+        "length": 800,
+        "rule": "whole"
+      }
+    }
+  },
+  "references": {
+    "method": "Ease16/both",
+    "readout": "Split800/sampled",
+    "allocation": "Whole/both",
+    "keep": "Keep65/both",
+    "norm": "N10/both"
+  },
+  "gates": {
+    "method": {
+      "N": -0.01,
+      "W": 0.02,
+      "success": 0.1
+    },
+    "readout": {
+      "N": 0.01,
+      "W": -0.01
+    }
+  },
+  "previous": {
+    "056": "ec266cdd5a93b9a31b8f79fcf90e8bcbcaa0767bfbb0bd3153de56cdd4d45f42",
+    "057": "17bf2e55e8a61f848578d6081ed68baec8ec6d47e46a681e972c29d3152f5aae",
+    "059": "6e9c507b8a4474bf4005a6230bf4855b88ed436293a06ad0d466d5932a942e38",
+    "070": "25f5c43002d2e6ff99c44e077ac7c29a06c36028a1a4a1661a8ee39edf763a24"
+  },
+  "protocol": "8ec280fac8ba06d8922893de99f57826b3cf39b781f763178f8c70543b411651",
+  "sourceSha256": {
+    "signallab_py.py": "8a821ff9e7b244ce6ffc26c6f816912682f3186c4e70e8328e0cf0c1503c01fa",
+    "bilateral_design.py": "bc44a3e7af755829ed8f04cdb7882eea4f6d651c822e0aebe630c71cc1c3ff93",
+    "bilateral_io.py": "7b7fb55ce50edc595d9dcf5de1fde2abd23a54c7013764cf9332db1f0ec24b3e",
+    "study_archive.py": "a5666a86717905adf0ca0faa81dad3a16b716bbbed2fd4b4c87617e33e2723f0",
+    "bilateral_methods.py": "ca132c564be3107e17427fd58966e0ac5da81cd134e5acf460a2047af96371be",
+    "run_bilateral.py": "94ae15b981a8b96153215875dfcf7248d8c48207cf8539ab4abe5e3ffb3928fe",
+    "bilateral_conventions.py": "d05959d895d18796a00627ff08e646641ae66951279a4e3a3c695394a0526386",
+    "deployment_study.py": "f73fbd72b84ae4301140cb64fc41bcae6d3b64c787352c3d59fd6d098a65b7bb",
+    "deployment_analysis.py": "a231ea71b0f0193cd092da21251edc64a43977a0022f8fc0148835f1bd67ae64",
+    "deployment_trials.py": "7e36acc2e485c0ccf6f0d463da57d27a5dbd81c4cb403741ac9ef0739a33c20c",
+    "verify_deployment.py": "47e0ce94cb730f8d2a120486bcbae05e23b7566ab51308f19e32561349aa788b",
+    "verify_conventions.py": "ea709d653c2d9582152c27a28f65c0e52dd3ba4f9599d2078141dea4571b33a8",
+    "verify_bilateral.py": "2834546059d47a1d7597feadb46583acda906d5c00c5e7d92e592cb9784deb82",
+    "analyze_bilateral.py": "bfb459c5dc88898102d828ecc75b9ee53f19d3678a7bca7cfd9adfe76aca07db",
+    "audit_bilateral_seeds.py": "10a8abd71dc2a7120d95de915c64b212633ba805bedff26dfb5c32a0c22265e1",
+    "return_studies.py": "7d09d8691bae967924ae5f38fffd6a6aa06b8bb4d04f9ebb51ee1b6f00dd400d",
+    "calibration_study.py": "c83a5fc4018a0f4abf3f68612d1dd76d0e200519acc566d4bebc612588a9af57",
+    "selective_studies.py": "6027b5d1f43d4c9594be550585d326cbf08488da88be48c08b098766e7fe44bb",
+    "bilateral_capacity.py": "05fa0810415bc52ebb89f4076fc49e10f5e7a4d4ff4e3c722d97b3a60ceb3e1d"
+  },
+  "registeredUtc": "2026-12-26T06:51:17+00:00"
+}
